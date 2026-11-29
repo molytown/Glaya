@@ -69,22 +69,144 @@ workflows:
         auth: integration
         submit_to_testflight: true
 
-  macos-app-store:
-    name: macOS App Store
+  macos-direct:
+    name: macOS Direct (.app zip, unsigned)
     instance_type: mac_mini_m2
     max_build_duration: 60
-    integrations:
-      app_store_connect: codemagic
     environment:
       flutter: stable
       xcode: latest
+      cocoapods: default
     scripts:
       - name: Get Flutter packages
         script: flutter pub get
       - name: Build macOS app
         script: flutter build macos --release
+      - name: Ad-hoc sign and zip
+        script: |
+          APP_PATH=$(find build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -1)
+          codesign --force --deep --sign - "$APP_PATH"
+          cd "$(dirname "$APP_PATH")"
+          zip -r -y "Glaya-macos.zip" "$(basename "$APP_PATH")"
+          mkdir -p "$CM_BUILD_DIR/artifacts"
+          mv "Glaya-macos.zip" "$CM_BUILD_DIR/artifacts/"
     artifacts:
-      - build/macos/Build/Products/Release/*.app
+      - $CM_BUILD_DIR/artifacts/*.zip
+
+  macos-dmg:
+    name: macOS DMG (Developer ID signed + notarized)
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      groups:
+        - apple_signing
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Build macOS app
+        script: flutter build macos --release
+      - name: Sign, notarize and package DMG
+        script: |
+          set -e
+          APP_PATH=$(find build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -1)
+          echo "App bundle: $APP_PATH"
+
+          if [ -n "$CM_CERTIFICATE" ]; then
+            echo "=== Developer ID signing ==="
+            keychain initialize
+            echo "$CM_CERTIFICATE" | base64 --decode > /tmp/developer_id.p12
+            if [ -n "$CM_CERTIFICATE_PASSWORD" ]; then
+              keychain add-certificates --certificate /tmp/developer_id.p12 --certificate-password "$CM_CERTIFICATE_PASSWORD"
+            else
+              keychain add-certificates --certificate /tmp/developer_id.p12
+            fi
+            IDENTITY=$(security find-identity -v -p codesigning | grep "Developer ID Application" | head -1 | sed 's/.*"\(.*\)".*/\1/')
+            if [ -z "$IDENTITY" ]; then
+              echo "ERROR: No 'Developer ID Application' identity found in keychain"
+              exit 1
+            fi
+            echo "Signing with: $IDENTITY"
+            codesign --force --deep --options runtime --timestamp --sign "$IDENTITY" "$APP_PATH"
+            codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+
+            echo "=== Notarization ==="
+            TEMP_ZIP=$(mktemp -d)/Glaya-notarize.zip
+            ditto -c -k --keepParent "$APP_PATH" "$TEMP_ZIP"
+            mkdir -p "$HOME/private_keys"
+            KEY_PATH="$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_IDENTIFIER}.p8"
+            printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$KEY_PATH"
+            xcrun notarytool submit "$TEMP_ZIP" \
+              --key "$KEY_PATH" \
+              --key-id "$APP_STORE_CONNECT_KEY_IDENTIFIER" \
+              --issuer "$APP_STORE_CONNECT_ISSUER_ID" \
+              --wait
+            xcrun stapler staple "$APP_PATH"
+            rm -f "$TEMP_ZIP"
+          else
+            echo "WARNING: CM_CERTIFICATE not set — ad-hoc signing only (Gatekeeper will warn users)"
+            codesign --force --deep --sign - "$APP_PATH"
+          fi
+
+          echo "=== Creating DMG ==="
+          DMG_DIR=$(mktemp -d)
+          mkdir -p "$DMG_DIR/Glaya"
+          cp -R "$APP_PATH" "$DMG_DIR/Glaya/"
+          ln -s /Applications "$DMG_DIR/Applications"
+          hdiutil create -volname "Glaya" -srcfolder "$DMG_DIR/Glaya" -ov -format UDZO "Glaya-macos.dmg"
+          mkdir -p "$CM_BUILD_DIR/artifacts"
+          mv Glaya-macos.dmg "$CM_BUILD_DIR/artifacts/"
+    artifacts:
+      - $CM_BUILD_DIR/artifacts/*.dmg
+
+  macos-app-store:
+    name: macOS App Store
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    integrations:
+      app_store_connect: codemagic
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      groups:
+        - appstore_credentials
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Set up keychain
+        script: keychain initialize
+      - name: Fetch signing files
+        script: app-store-connect fetch-signing-files "com.glaya.app" --platform MAC_OS --type MAC_APP_STORE --create
+      - name: Fetch installer distribution certificate
+        script: app-store-connect certificates list --type MAC_INSTALLER_DISTRIBUTION --save || app-store-connect certificates create --type MAC_INSTALLER_DISTRIBUTION --save
+      - name: Set up signing certificate
+        script: keychain add-certificates
+      - name: Set up code signing settings on Xcode project
+        script: xcode-project use-profiles
+      - name: Build macOS app
+        script: flutter build macos --release
+      - name: Package signed installer
+        script: |
+          set -e
+          APP_PATH=$(find build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -1)
+          cd "$(dirname "$APP_PATH")"
+          xcrun productbuild --component "$(basename "$APP_PATH")" /Applications/ unsigned.pkg
+          INSTALLER_CERT_NAME=$(keychain list-certificates | jq -r '.[] | select(.common_name | contains("Mac Installer Distribution") or contains("Mac App Distribution")) | .common_name' | head -1)
+          if [ -z "$INSTALLER_CERT_NAME" ]; then
+            echo "ERROR: No installer distribution certificate found in keychain"
+            exit 1
+          fi
+          echo "Signing package with: $INSTALLER_CERT_NAME"
+          xcrun productsign --sign "$INSTALLER_CERT_NAME" unsigned.pkg Glaya-macos.pkg
+          rm -f unsigned.pkg
+          mkdir -p "$CM_BUILD_DIR/artifacts"
+          mv Glaya-macos.pkg "$CM_BUILD_DIR/artifacts/"
+    artifacts:
+      - $CM_BUILD_DIR/artifacts/*.pkg
     publishing:
       app_store_connect:
         auth: integration
+        submit_to_testflight: true
