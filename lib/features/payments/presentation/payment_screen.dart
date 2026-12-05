@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../../../shared/services/api_service.dart';
 import '../../../../shared/services/currency_service.dart';
+import '../../../../shared/services/payment_gateway_service.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/theme/text_styles.dart';
 
@@ -24,6 +25,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   bool _bookingLoading = true;
   Map<String, dynamic>? _booking;
   double? _walletBalance;
+  String _gateway = 'pawapay';
+  final _phoneController = TextEditingController();
+  String _provider = 'MTN_MOMO_CM';
 
   @override
   void initState() {
@@ -64,6 +68,16 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       }
     }
     _loadWalletBalance();
+    _resolveGateway();
+  }
+
+  /// Ask the backend which payment gateway this booking's zone uses, so the
+  /// correct payment flow renders without an app update.
+  Future<void> _resolveGateway() async {
+    try {
+      final g = await PaymentGatewayService.resolve(bookingId: widget.bookingId);
+      if (mounted) setState(() => _gateway = g.gateway);
+    } catch (_) {}
   }
 
   Future<void> _loadWalletBalance() async {
@@ -98,18 +112,51 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   Future<void> _pay() async {
     setState(() => _isLoading = true);
     try {
-      print('[Payment] Initiating payment for booking ${widget.bookingId}, type: $_payType, method: $_method');
+      print('[Payment] Initiating payment for booking ${widget.bookingId}, type: $_payType, method: $_method, gateway: $_gateway');
+      final isWallet = _method == 'wallet';
+      final isPawapay = _gateway == 'pawapay';
+      if (isPawapay && !isWallet) {
+        final phone = _phoneController.text.trim();
+        if (phone.length < 6) {
+          throw Exception('Enter the mobile money phone number');
+        }
+      }
       final res = await ApiService.dio.post('/payments/initiate', data: {
         'bookingId': widget.bookingId,
         'type': _payType,
-        'method': _method == 'wallet' ? 'wallet' : 'notchpay',
+        'method': isWallet ? 'wallet' : _gateway,
+        if (!isWallet && isPawapay) ...{
+          'phoneNumber': _phoneController.text.trim(),
+          'provider': _provider,
+        },
       });
       print('[Payment] Response: ${res.data}');
       final data = res.data['data'] as Map<String, dynamic>? ?? {};
 
-      if (_method == 'wallet' || data['gateway'] == 'wallet') {
+      if (isWallet || data['gateway'] == 'wallet') {
         // Wallet debit is instant — booking is confirmed server-side
         if (mounted) {
+          await _showBookingConfirmedDialog();
+        }
+        return;
+      }
+
+      // Pawapay deposit = USSD push — no checkout page. Poll verify until
+      // the customer approves the prompt on their phone.
+      if (data['gateway'] == 'pawapay' || isPawapay) {
+        final ref = data['reference'] as String?;
+        if (ref == null || ref.isEmpty) {
+          throw Exception('Payment could not be initiated');
+        }
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+                content: Text(
+                    'Check your phone and approve the mobile money prompt')),
+          );
+        }
+        final paid = await _pollPawapay(ref);
+        if (paid && mounted) {
           await _showBookingConfirmedDialog();
         }
         return;
@@ -122,9 +169,10 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         final paid = await showDialog<bool>(
           context: context,
           barrierDismissible: false,
-          builder: (_) => NotchPayCheckoutDialog(
+          builder: (_) => GatewayCheckoutDialog(
             authorizationUrl: authUrl,
             reference: reference,
+            gateway: data['gateway'] as String? ?? _gateway,
             bookingId: widget.bookingId,
           ),
         );
@@ -309,8 +357,84 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
             ),
           ),
         ],
+        if (_method == 'mobile_money' && _gateway == 'pawapay') ...[
+          const SizedBox(height: 16),
+          TextField(
+            controller: _phoneController,
+            keyboardType: TextInputType.phone,
+            decoration: InputDecoration(
+              labelText: 'Mobile Money Phone Number',
+              hintText: 'e.g. 2376XXXXXXXX',
+              prefixIcon: const Icon(Icons.phone_outlined, size: 20),
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              isDense: true,
+            ),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            initialValue: _provider,
+            decoration: InputDecoration(
+              labelText: 'Provider',
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              isDense: true,
+            ),
+            items: PaymentGatewayService.providersForCurrency(
+                    ((_booking?['service']?['currency'] ??
+                            _booking?['currency'] ??
+                            'XAF') as String))
+                .map((p) =>
+                    DropdownMenuItem(value: p['value'], child: Text(p['label']!)))
+                .toList(),
+            onChanged: (v) => setState(() => _provider = v ?? _provider),
+          ),
+        ],
       ],
     );
+  }
+
+  /// Polls the Pawapay verify endpoint until the USSD prompt is approved,
+  /// rejected, or ~2 minutes elapse. Returns true only on success.
+  Future<bool> _pollPawapay(String depositId) async {
+    for (var i = 0; i < 24; i++) {
+      await Future.delayed(const Duration(seconds: 5));
+      if (!mounted) return false;
+      try {
+        final res = await ApiService.dio
+            .get('/payments/verify/pawapay/$depositId');
+        final data = res.data['data'];
+        final status =
+            (data is Map ? (data['status'] ?? data['transactionStatus']) : null)
+                ?.toString()
+                .toUpperCase();
+        if (status == 'SUCCESSFUL' ||
+            status == 'COMPLETED' ||
+            status == 'COMPLETE') {
+          return true;
+        }
+        if (status == 'FAILED' || status == 'REJECTED') {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                  content: Text('Payment was declined or failed'),
+                  backgroundColor: GlayaColors.error),
+            );
+          }
+          return false;
+        }
+      } catch (_) {
+        // Transient errors — keep polling
+      }
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text(
+                'Payment is still pending. If you approved the prompt it will confirm shortly.')),
+      );
+    }
+    return false;
   }
 
   String _formatAmount(double amount) {
@@ -430,25 +554,28 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   }
 }
 
-/// In-app NotchPay checkout. Watches navigation for the return URL and offers
-/// a manual "verify" action — closes with `true` only when payment completed.
-class NotchPayCheckoutDialog extends StatefulWidget {
+/// In-app hosted checkout for redirect-based gateways (e.g. Pawapay checkout,
+/// Stripe). Watches navigation for the return URL and offers a manual
+/// "verify" action — closes with `true` only when payment completed.
+class GatewayCheckoutDialog extends StatefulWidget {
   final String authorizationUrl;
   final String? reference;
+  final String? gateway;
   final String bookingId;
 
-  const NotchPayCheckoutDialog({
+  const GatewayCheckoutDialog({
     super.key,
     required this.authorizationUrl,
     required this.reference,
     required this.bookingId,
+    this.gateway,
   });
 
   @override
-  State<NotchPayCheckoutDialog> createState() => NotchPayCheckoutDialogState();
+  State<GatewayCheckoutDialog> createState() => GatewayCheckoutDialogState();
 }
 
-class NotchPayCheckoutDialogState extends State<NotchPayCheckoutDialog> {
+class GatewayCheckoutDialogState extends State<GatewayCheckoutDialog> {
   late final WebViewController _controller;
   bool _verifying = false;
   bool _finished = false;
@@ -462,12 +589,14 @@ class NotchPayCheckoutDialogState extends State<NotchPayCheckoutDialog> {
         NavigationDelegate(
           onNavigationRequest: (request) {
             final url = request.url;
-            // Payment finished when NotchPay redirects off its own domain
-            // (return/callback URL points back to Glaya).
+            // Payment finished when the gateway redirects back to Glaya
+            // (return/callback URL points back to the app/web).
             final host = Uri.tryParse(url)?.host ?? '';
-            final isNotchpay =
-                host.contains('notchpay') || host.contains('notch');
-            if (!isNotchpay &&
+            final isGatewayHost = host.contains('pawapay') ||
+                host.contains('notchpay') ||
+                host.contains('stripe') ||
+                host.contains('flutterwave');
+            if (!isGatewayHost &&
                 (host.contains('glaya') ||
                     url.contains('payment') ||
                     url.contains('return'))) {
@@ -485,26 +614,37 @@ class NotchPayCheckoutDialogState extends State<NotchPayCheckoutDialog> {
     if (_finished || _verifying) return;
     setState(() => _verifying = true);
     try {
-      // Ask the backend to verify the transaction directly with NotchPay.
+      // Ask the backend to verify the transaction directly with the gateway.
       final ref = widget.reference;
+      final gw = widget.gateway ?? '';
       if (ref != null && ref.isNotEmpty) {
-        final res = await ApiService.dio.get(
-          '/payments/verify/notchpay/$ref',
-        );
-        final data = res.data['data'] ?? res.data;
-        final tx = data is Map ? (data['transaction'] ?? data) : null;
-        final status =
-            tx is Map ? (tx['status'] ?? data?['status'])?.toString() : null;
-        if (status == 'complete' ||
-            status == 'completed' ||
-            status == 'success') {
-          _finished = true;
-          if (mounted) Navigator.pop(context, true);
-          return;
+        String? verifyPath;
+        if (gw == 'pawapay') {
+          verifyPath = '/payments/verify/pawapay/$ref';
+        }
+        if (verifyPath != null) {
+          try {
+            final res = await ApiService.dio.get(verifyPath);
+            final data = res.data['data'] ?? res.data;
+            final status = data is Map
+                ? (data['status'] ?? data['transactionStatus'])?.toString()
+                : null;
+            if (status == 'SUCCESSFUL' ||
+                status == 'COMPLETED' ||
+                status == 'COMPLETE' ||
+                status == 'complete' ||
+                status == 'completed' ||
+                status == 'success') {
+              _finished = true;
+              if (mounted) Navigator.pop(context, true);
+              return;
+            }
+          } catch (_) {
+            // Fall through to the booking-payments check below
+          }
         }
       }
-      // Reference unknown or still pending — ask NotchPay via booking payment
-      // fallback: check booking payments through the API.
+      // Reference unknown or still pending — check booking payments via API.
       final bookingRes =
           await ApiService.dio.get('/bookings/${widget.bookingId}');
       final booking = bookingRes.data['data'] as Map<String, dynamic>?;
@@ -558,8 +698,9 @@ class NotchPayCheckoutDialogState extends State<NotchPayCheckoutDialog> {
                   const Icon(Icons.lock_outline,
                       color: GlayaColors.berry, size: 20),
                   const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text('Secure Checkout — NotchPay',
+                  Expanded(
+                    child: Text(
+                        'Secure Checkout — ${(widget.gateway ?? 'Payment').toString().replaceAll('_', ' ')}',
                         style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,

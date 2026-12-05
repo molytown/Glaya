@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../shared/services/api_service.dart';
 import '../../../../shared/services/currency_service.dart';
+import '../../../../shared/services/payment_gateway_service.dart';
 import '../../../../shared/theme/colors.dart';
 import '../payment_screen.dart';
 import 'cod_payment_dialog.dart';
@@ -27,6 +28,9 @@ class _PaymentDepositDialogState extends State<PaymentDepositDialog> {
   String _method = 'mobile_money'; // 'mobile_money' | 'wallet' | 'cod'
   Map<String, dynamic>? _booking;
   double? _walletBalance;
+  String _gateway = 'pawapay';
+  final _phoneController = TextEditingController();
+  String _provider = 'MTN_MOMO_CM';
 
   bool get _isRemaining => widget.paymentType == 'remaining';
 
@@ -97,15 +101,25 @@ class _PaymentDepositDialogState extends State<PaymentDepositDialog> {
       final res = await ApiService.dio.get('/bookings/${widget.bookingId}');
       final booking = res.data['data'] as Map<String, dynamic>?;
       double? balance;
+      String gateway = 'pawapay';
       try {
         final w = await ApiService.dio.get('/payments/wallets/me');
         final bal = w.data['data']?['balance'];
         balance = bal == null ? null : double.tryParse(bal.toString());
       } catch (_) {}
+      try {
+        final g = await PaymentGatewayService.resolve(bookingId: widget.bookingId);
+        gateway = g.gateway;
+        if (g.gateways.isNotEmpty &&
+            !g.gateways.any((x) => x.key == gateway)) {
+          gateway = g.gateways.first.key;
+        }
+      } catch (_) {}
       if (mounted) {
         setState(() {
           _booking = booking;
           _walletBalance = balance;
+          _gateway = gateway;
           _loading = false;
         });
       }
@@ -126,15 +140,46 @@ class _PaymentDepositDialogState extends State<PaymentDepositDialog> {
     }
     setState(() => _paying = true);
     try {
+      final isWallet = _method == 'wallet';
+      final isPawapay = _gateway == 'pawapay';
+      if (isPawapay && !isWallet) {
+        final phone = _phoneController.text.trim();
+        if (phone.length < 6) {
+          throw Exception('Enter the mobile money phone number');
+        }
+      }
       final res = await ApiService.dio.post('/payments/initiate', data: {
         'bookingId': widget.bookingId,
         'type': widget.paymentType,
-        'method': _method == 'wallet' ? 'wallet' : 'notchpay',
+        'method': isWallet ? 'wallet' : _gateway,
+        if (!isWallet && isPawapay) ...{
+          'phoneNumber': _phoneController.text.trim(),
+          'provider': _provider,
+        },
       });
       final data = res.data['data'] as Map<String, dynamic>? ?? {};
 
-      if (_method == 'wallet' || data['gateway'] == 'wallet') {
+      if (isWallet || data['gateway'] == 'wallet') {
         if (mounted) Navigator.pop(context, true);
+        return;
+      }
+
+      // Pawapay deposit = USSD push to the customer's phone — no checkout
+      // page. Poll the verify endpoint until the customer approves.
+      if (data['gateway'] == 'pawapay' || isPawapay) {
+        final ref = data['reference'] as String?;
+        if (ref == null || ref.isEmpty) {
+          throw Exception('Payment could not be initiated');
+        }
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+                content: Text(
+                    'Check your phone and approve the mobile money prompt')),
+          );
+        }
+        final paid = await _pollPawapay(ref);
+        if (paid && mounted) Navigator.pop(context, true);
         return;
       }
 
@@ -145,9 +190,10 @@ class _PaymentDepositDialogState extends State<PaymentDepositDialog> {
         final paid = await showDialog<bool>(
           context: context,
           barrierDismissible: false,
-          builder: (_) => NotchPayCheckoutDialog(
+          builder: (_) => GatewayCheckoutDialog(
             authorizationUrl: authUrl,
             reference: reference,
+            gateway: data['gateway'] as String? ?? _gateway,
             bookingId: widget.bookingId,
           ),
         );
@@ -214,6 +260,49 @@ class _PaymentDepositDialogState extends State<PaymentDepositDialog> {
     } finally {
       if (mounted) setState(() => _paying = false);
     }
+  }
+
+  /// Polls the Pawapay verify endpoint until the USSD prompt is approved,
+  /// rejected, or ~2 minutes elapse. Returns true only on success.
+  Future<bool> _pollPawapay(String depositId) async {
+    for (var i = 0; i < 24; i++) {
+      await Future.delayed(const Duration(seconds: 5));
+      if (!mounted) return false;
+      try {
+        final res = await ApiService.dio
+            .get('/payments/verify/pawapay/$depositId');
+        final data = res.data['data'];
+        final status =
+            (data is Map ? (data['status'] ?? data['transactionStatus']) : null)
+                ?.toString()
+                .toUpperCase();
+        if (status == 'SUCCESSFUL' ||
+            status == 'COMPLETED' ||
+            status == 'COMPLETE') {
+          return true;
+        }
+        if (status == 'FAILED' || status == 'REJECTED') {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                  content: Text('Payment was declined or failed'),
+                  backgroundColor: GlayaColors.error),
+            );
+          }
+          return false;
+        }
+      } catch (_) {
+        // Transient errors — keep polling
+      }
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text(
+                'Payment is still pending. If you approved the prompt it will confirm shortly.')),
+      );
+    }
+    return false;
   }
 
   Widget _methodOption(
@@ -354,6 +443,37 @@ class _PaymentDepositDialogState extends State<PaymentDepositDialog> {
                           'Cash (COD)',
                           'Pay your professional in cash — they give you a 5-digit code',
                           Icons.payments_outlined),
+                    ],
+                    if (_method == 'mobile_money' && _gateway == 'pawapay') ...[
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                        decoration: InputDecoration(
+                          labelText: 'Mobile Money Phone Number',
+                          hintText: 'e.g. 2376XXXXXXXX',
+                          prefixIcon: const Icon(Icons.phone_outlined, size: 20),
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          isDense: true,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      DropdownButtonFormField<String>(
+                        initialValue: _provider,
+                        decoration: InputDecoration(
+                          labelText: 'Provider',
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          isDense: true,
+                        ),
+                        items: PaymentGatewayService.providersForCurrency(_currency)
+                            .map((p) => DropdownMenuItem(
+                                value: p['value'], child: Text(p['label']!)))
+                            .toList(),
+                        onChanged: (v) =>
+                            setState(() => _provider = v ?? _provider),
+                      ),
                     ],
                     if (_walletBalance != null) ...[
                       const SizedBox(height: 6),

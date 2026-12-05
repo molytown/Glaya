@@ -273,22 +273,24 @@ class PaymentGatewayForm extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    if (gateway['key_name'] == 'notchpay') ...[
+                    if (gateway['key_name'] == 'pawapay') ...[
                       _buildTextField(
-                        label: 'API Key',
-                        value: values?['api_key'] ?? '',
+                        label: 'API Token',
+                        value: values?['pawapay_api_secret'] ??
+                            values?['api_secret'] ??
+                            '',
                         onChanged: (value) => notifier.updateGateway(
                           gateway['key_name'],
-                          {...values, 'api_key': value},
+                          {...values, 'pawapay_api_secret': value},
                         ),
                       ),
                       const SizedBox(height: 16),
                       _buildTextField(
-                        label: 'Currency',
-                        value: values?['currency'] ?? 'XAF',
+                        label: 'Environment (sandbox / production)',
+                        value: values?['pawapay_environment'] ?? 'sandbox',
                         onChanged: (value) => notifier.updateGateway(
                           gateway['key_name'],
-                          {...values, 'currency': value},
+                          {...values, 'pawapay_environment': value},
                         ),
                       ),
                     ],
