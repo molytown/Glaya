@@ -9,7 +9,7 @@ class GlayaAppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      colorScheme: const ColorScheme.light(
+      colorScheme: ColorScheme.light(
         primary: GlayaColors.berry,
         onPrimary: Colors.white,
         secondary: GlayaColors.vibrantPink,
@@ -36,7 +36,7 @@ class GlayaAppTheme {
         elevation: 0,
         backgroundColor: GlayaColors.background,
         titleTextStyle: GlayaTextStyles.titleLarge(),
-        iconTheme: const IconThemeData(color: GlayaColors.textPrimary),
+        iconTheme: IconThemeData(color: GlayaColors.textPrimary),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -52,7 +52,7 @@ class GlayaAppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: GlayaColors.berry,
-          side: const BorderSide(color: GlayaColors.berry),
+          side: BorderSide(color: GlayaColors.berry),
           textStyle: GlayaTextStyles.button(color: GlayaColors.berry),
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
           shape:
@@ -79,7 +79,7 @@ class GlayaAppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: GlayaColors.berry, width: 2),
+          borderSide: BorderSide(color: GlayaColors.berry, width: 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -92,13 +92,13 @@ class GlayaAppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: GlayaColors.pinkBorder),
+          side: BorderSide(color: GlayaColors.pinkBorder),
         ),
         color: GlayaColors.surface,
         shadowColor: GlayaColors.shadow,
         margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
       ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: GlayaColors.surface,
         selectedItemColor: GlayaColors.berry,
         unselectedItemColor: Color(0xFF000000),
@@ -115,7 +115,7 @@ class GlayaAppTheme {
   static ThemeData get darkTheme {
     return lightTheme.copyWith(
       brightness: Brightness.dark,
-      colorScheme: const ColorScheme.dark(
+      colorScheme: ColorScheme.dark(
         primary: GlayaColors.vibrantPink,
         onPrimary: Colors.white,
         secondary: GlayaColors.accentPink,

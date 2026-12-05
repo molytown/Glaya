@@ -43,7 +43,7 @@ class ExclusiveOffersSection extends ConsumerWidget {
               ),
               GestureDetector(
                 onTap: () => context.push('/offers'),
-                child: const Row(
+                child: Row(
                   children: [
                     Text(
                       'View all',
@@ -54,7 +54,7 @@ class ExclusiveOffersSection extends ConsumerWidget {
                       ),
                     ),
                     SizedBox(width: 4),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right,
                       size: 13,
                       color: GlayaColors.berry,
@@ -169,7 +169,7 @@ class _OfferCard extends StatelessWidget {
                 children: [
                   Text(
                     offer.discountLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                       color: GlayaColors.berry,

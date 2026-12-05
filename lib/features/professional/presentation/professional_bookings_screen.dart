@@ -323,7 +323,7 @@ class _ProfessionalBookingsScreenState
               color: GlayaColors.berry.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.notifications_outlined,
+            child: Icon(Icons.notifications_outlined,
                 color: GlayaColors.berry, size: 20),
           ),
         ],
@@ -333,7 +333,7 @@ class _ProfessionalBookingsScreenState
           _buildFilters(),
           Expanded(
             child: _loading
-                ? const Center(
+                ? Center(
                     child: CircularProgressIndicator(color: GlayaColors.berry))
                 : _filteredBookings.isEmpty
                     ? _buildEmptyState()
@@ -486,7 +486,7 @@ class _ProfessionalBookingsScreenState
                         borderRadius: BorderRadius.circular(12),
                         color: GlayaColors.berry.withValues(alpha: 0.1),
                       ),
-                      child: const Icon(Icons.spa_outlined,
+                      child: Icon(Icons.spa_outlined,
                           color: GlayaColors.berry, size: 24),
                     ),
                     const SizedBox(width: 12),
@@ -509,7 +509,7 @@ class _ProfessionalBookingsScreenState
                     ),
                     Text(
                       '${_currencySym()}${(service?['price'] ?? service?['basePrice'] ?? 0).toString()}',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: GlayaColors.berry),
@@ -522,7 +522,7 @@ class _ProfessionalBookingsScreenState
                     CircleAvatar(
                       radius: 20,
                       backgroundColor: GlayaColors.berry.withValues(alpha: 0.1),
-                      child: const Icon(Icons.person,
+                      child: Icon(Icons.person,
                           color: GlayaColors.berry, size: 20),
                     ),
                     const SizedBox(width: 12),
@@ -550,7 +550,7 @@ class _ProfessionalBookingsScreenState
                       icon: const Icon(Icons.chat_bubble_outline, size: 16),
                       label: const Text('Contact'),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: GlayaColors.berry),
+                        side: BorderSide(color: GlayaColors.berry),
                         foregroundColor: GlayaColors.berry,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 8),

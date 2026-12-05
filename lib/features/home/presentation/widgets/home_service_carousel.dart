@@ -121,14 +121,14 @@ class _HomeServiceListCard extends ConsumerWidget {
                           errorWidget: (_, __, ___) => Container(
                             color:
                                 GlayaColors.vibrantPink.withValues(alpha: 0.25),
-                            child: const Icon(Icons.person,
+                            child: Icon(Icons.person,
                                 size: 32, color: GlayaColors.berry),
                           ),
                         )
                       : Container(
                           color:
                               GlayaColors.vibrantPink.withValues(alpha: 0.25),
-                          child: const Icon(Icons.person,
+                          child: Icon(Icons.person,
                               size: 32, color: GlayaColors.berry),
                         ),
                 ),

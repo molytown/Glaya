@@ -69,7 +69,7 @@ class _CodCodeDisplayDialogState extends State<CodCodeDisplayDialog> {
       title: const Text('Cash Payment Code',
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
       content: _loading
-          ? const Padding(
+          ? Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
               child: Center(child: CircularProgressIndicator(color: GlayaColors.berry)),
             )
@@ -109,7 +109,7 @@ class _CodCodeDisplayDialogState extends State<CodCodeDisplayDialog> {
                         ),
                         child: Text(
                           _code ?? '—',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 8,
@@ -238,11 +238,11 @@ class _CodCodeEntryDialogState extends State<CodCodeEntryDialog> {
               fillColor: GlayaColors.blushPink,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: GlayaColors.berry),
+                borderSide: BorderSide(color: GlayaColors.berry),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: GlayaColors.berry),
+                borderSide: BorderSide(color: GlayaColors.berry),
               ),
             ),
           ),

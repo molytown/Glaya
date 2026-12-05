@@ -147,7 +147,7 @@ class _PortfolioUploadDialogState extends ConsumerState<PortfolioUploadDialog> {
       leading: Icon(category.icon, size: 20, color: Colors.grey[700]),
       title: Text(category.label, style: const TextStyle(fontSize: 14)),
       trailing: selected
-          ? const Icon(Icons.check, color: GlayaColors.berry, size: 18)
+          ? Icon(Icons.check, color: GlayaColors.berry, size: 18)
           : null,
       onTap: () {
         setState(() {
@@ -490,7 +490,7 @@ class _PortfolioUploadDialogState extends ConsumerState<PortfolioUploadDialog> {
               // Upload Counter
               Text(
                 '$_photoCount photos / 5, $_videoCount videos / 1',
-                style: const TextStyle(
+                style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: GlayaColors.vibrantPink),
               ),

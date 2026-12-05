@@ -195,7 +195,7 @@ class PortfolioGallery extends ConsumerWidget {
                         else
                           Container(
                             color: GlayaColors.berry.withValues(alpha: 0.1),
-                            child: const Icon(
+                            child: Icon(
                               Icons.photo_library,
                               color: GlayaColors.berry,
                             ),
@@ -215,7 +215,7 @@ class PortfolioGallery extends ConsumerWidget {
                     // Navigate to full portfolio view
                     context.push('/professional/$professionalId/portfolio');
                   },
-                  child: const Text(
+                  child: Text(
                     'See More',
                     style: TextStyle(
                       fontSize: 14,

@@ -5,7 +5,7 @@ import '../utils/responsive_helper.dart';
 import 'portfolio_upload_dialog.dart';
 import '../../features/reels/presentation/widgets/reel_upload_dialog.dart';
 
-const Color _navPink = GlayaColors.vibrantPink;
+final Color _navPink = GlayaColors.vibrantPink;
 const Color _navGray = Color(0xFF000000);
 
 class GlayaBottomNav extends StatelessWidget {
@@ -423,7 +423,7 @@ class _FabItem extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(label,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                     color: _navPink)),

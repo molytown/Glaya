@@ -21,7 +21,7 @@ class HomeLocationBar extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         child: Row(
           children: [
-            const Icon(Icons.location_on, color: GlayaColors.berry, size: 16),
+            Icon(Icons.location_on, color: GlayaColors.berry, size: 16),
             const SizedBox(width: 4),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,13 +34,13 @@ class HomeLocationBar extends StatelessWidget {
                   children: [
                     Text(
                       locationLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: GlayaColors.textPrimary,
                       ),
                     ),
-                    const Icon(Icons.keyboard_arrow_down, size: 16, color: GlayaColors.textPrimary),
+                    Icon(Icons.keyboard_arrow_down, size: 16, color: GlayaColors.textPrimary),
                   ],
                 ),
               ],

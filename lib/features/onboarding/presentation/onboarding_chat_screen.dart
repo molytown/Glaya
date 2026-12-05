@@ -180,7 +180,7 @@ class _OnboardingChatScreenState extends ConsumerState<OnboardingChatScreen> {
             },
             style: OutlinedButton.styleFrom(
               foregroundColor: GlayaColors.berry,
-              side: const BorderSide(color: GlayaColors.berry),
+              side: BorderSide(color: GlayaColors.berry),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
@@ -206,7 +206,7 @@ class _OnboardingChatScreenState extends ConsumerState<OnboardingChatScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
-                      borderSide: const BorderSide(color: GlayaColors.berry),
+                      borderSide: BorderSide(color: GlayaColors.berry),
                     ),
                   ),
                   onSubmitted: (_) => _sendMessage(),

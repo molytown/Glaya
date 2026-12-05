@@ -8,8 +8,8 @@ import '../../../../shared/services/config_service.dart';
 import '../data/ambassador_repository.dart';
 import 'ambassador_withdraw_screen.dart';
 
-const _pink = GlayaColors.berry;
-const _pinkDark = GlayaColors.pinkDark;
+final _pink = GlayaColors.berry;
+final _pinkDark = GlayaColors.pinkDark;
 const _gold = Color(0xFFD4AF37);
 const _goldDark = Color(0xFFB8860B);
 const _bronze = Color(0xFF8B6914);
@@ -198,7 +198,7 @@ class _AmbassadorScreenState extends State<AmbassadorScreen>
         elevation: 0,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: _pink))
+          ? Center(child: CircularProgressIndicator(color: _pink))
           : !_isAmbassador
               ? _buildNotAmbassador()
               : RefreshIndicator(
@@ -525,7 +525,7 @@ class _AmbassadorScreenState extends State<AmbassadorScreen>
                   label: const Text('To Wallet'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: _pinkDark,
-                    side: const BorderSide(color: _pink),
+                    side: BorderSide(color: _pink),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10)),

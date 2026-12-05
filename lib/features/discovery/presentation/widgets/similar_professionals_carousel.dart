@@ -53,7 +53,7 @@ class SimilarProfessionalsCarousel extends ConsumerWidget {
                 ),
               );
             },
-            loading: () => const Center(
+            loading: () => Center(
                 child: CircularProgressIndicator(color: GlayaColors.berry)),
             error: (_, __) => const Text('Failed to load similar professionals',
                 style: TextStyle(fontSize: 14, color: Color(0xFF000000))),

@@ -22,7 +22,7 @@ class HomeSectionTitle extends StatelessWidget {
     final titleChild = titleWidget ??
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.bold,
             color: GlayaColors.textPrimary,
@@ -58,7 +58,7 @@ class HomeSectionTitle extends StatelessWidget {
           if (showSeeAll)
             GestureDetector(
               onTap: onSeeAll,
-              child: const Row(
+              child: Row(
                 children: [
                   Text(
                     'See all',

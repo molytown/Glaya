@@ -44,7 +44,7 @@ class CategoryProfessionalsPage extends ConsumerWidget {
             ),
           );
         },
-        loading: () => const Center(
+        loading: () => Center(
             child: CircularProgressIndicator(color: GlayaColors.berry)),
         error: (e, _) => const Center(
           child: Padding(
@@ -121,7 +121,7 @@ class _ProfessionalTile extends StatelessWidget {
                           professional.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                             color: GlayaColors.textPrimary,
@@ -150,7 +150,7 @@ class _ProfessionalTile extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         rating.toStringAsFixed(1),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: GlayaColors.textPrimary,
@@ -159,7 +159,7 @@ class _ProfessionalTile extends StatelessWidget {
                       const SizedBox(width: 12),
                       Text(
                         priceLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: GlayaColors.berry,
@@ -179,7 +179,7 @@ class _ProfessionalTile extends StatelessWidget {
 
   Widget _placeholder() => Container(
         color: GlayaColors.vibrantPink.withValues(alpha: 0.25),
-        child: const Icon(Icons.person, size: 32, color: GlayaColors.berry),
+        child: Icon(Icons.person, size: 32, color: GlayaColors.berry),
       );
 }
 

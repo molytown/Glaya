@@ -467,7 +467,7 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen>
           Container(
             width: 44,
             height: 44,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
                 color: GlayaColors.berry, shape: BoxShape.circle),
             child: Center(
               child: Text(step,

@@ -220,7 +220,7 @@ class _ContentActionsSheetState extends ConsumerState<_ContentActionsSheet> {
             ),
             const SizedBox(height: 14),
             if (_busy)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(24),
                 child: CircularProgressIndicator(color: GlayaColors.berry),
               )
@@ -260,7 +260,7 @@ class _ContentActionsSheetState extends ConsumerState<_ContentActionsSheet> {
                 width: double.infinity,
                 child: TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel',
+                  child: Text('Cancel',
                       style: TextStyle(color: GlayaColors.berry)),
                 ),
               ),

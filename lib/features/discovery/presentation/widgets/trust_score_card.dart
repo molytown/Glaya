@@ -51,11 +51,11 @@ class TrustScoreCard extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.star,
+                        Icon(Icons.star,
                             color: GlayaColors.berry, size: 16),
                         const SizedBox(width: 4),
                         Text(avgRating.toStringAsFixed(1),
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: GlayaColors.berry)),
@@ -103,7 +103,7 @@ class TrustScoreCard extends StatelessWidget {
           LinearProgressIndicator(
             value: value,
             backgroundColor: const Color(0xFFEEEEEE),
-            valueColor: const AlwaysStoppedAnimation<Color>(GlayaColors.berry),
+            valueColor: AlwaysStoppedAnimation<Color>(GlayaColors.berry),
             minHeight: 6,
             borderRadius: BorderRadius.circular(3),
           ),

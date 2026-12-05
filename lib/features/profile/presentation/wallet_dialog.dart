@@ -214,7 +214,7 @@ class _WalletDialogState extends ConsumerState<WalletDialog> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.account_balance_wallet_outlined,
+                  Icon(Icons.account_balance_wallet_outlined,
                       color: GlayaColors.berry, size: 26),
                   const SizedBox(width: 10),
                   Expanded(
@@ -314,7 +314,7 @@ class _WalletDialogState extends ConsumerState<WalletDialog> {
                           label: const Text('Withdraw'),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: GlayaColors.berry,
-                            side: const BorderSide(color: GlayaColors.berry),
+                            side: BorderSide(color: GlayaColors.berry),
                             padding: const EdgeInsets.symmetric(vertical: 13),
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12)),

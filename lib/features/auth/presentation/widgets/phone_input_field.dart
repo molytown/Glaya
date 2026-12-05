@@ -14,7 +14,7 @@ class PhoneInputField extends StatelessWidget {
       keyboardType: TextInputType.phone,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       maxLength: 15,
-      decoration: const InputDecoration(
+      decoration: InputDecoration(
         labelText: 'Phone Number',
         hintText: '7XX XXX XXX',
         prefixIcon: Icon(Icons.phone, color: GlayaColors.berry),

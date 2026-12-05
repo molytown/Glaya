@@ -232,7 +232,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                     label: const Text('Convert'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: GlayaColors.berry,
-                      side: const BorderSide(color: GlayaColors.berry),
+                      side: BorderSide(color: GlayaColors.berry),
                     ),
                   ),
                 ),
@@ -248,7 +248,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                     label: const Text('Withdraw'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: GlayaColors.berry,
-                      side: const BorderSide(color: GlayaColors.berry),
+                      side: BorderSide(color: GlayaColors.berry),
                     ),
                   ),
                 ),
@@ -313,7 +313,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
 
   Widget _buildPayoutList() {
     if (_loadingPayouts) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 16),
         child:
             Center(child: CircularProgressIndicator(color: GlayaColors.berry)),

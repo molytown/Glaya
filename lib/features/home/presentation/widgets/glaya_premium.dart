@@ -99,7 +99,7 @@ class GlayaPremiumSection extends StatelessWidget {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(24),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
@@ -111,7 +111,7 @@ class GlayaPremiumSection extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 5),
-                          const Icon(
+                          Icon(
                             Icons.arrow_forward,
                             size: 14,
                             color: GlayaColors.berry,

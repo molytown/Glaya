@@ -363,7 +363,7 @@ class _PaymentDepositDialogState extends State<PaymentDepositDialog> {
         constraints: BoxConstraints(
             maxHeight: MediaQuery.of(context).size.height * 0.75),
         child: _loading
-            ? const Padding(
+            ? Padding(
                 padding: EdgeInsets.symmetric(vertical: 40),
                 child: Center(
                     child: CircularProgressIndicator(color: GlayaColors.berry)),
@@ -403,7 +403,7 @@ class _PaymentDepositDialogState extends State<PaymentDepositDialog> {
                                   fontSize: 12, color: Color(0xFF000000))),
                           const SizedBox(height: 4),
                           Text(_format(_payAmount),
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.w800,
                                   color: GlayaColors.berry)),

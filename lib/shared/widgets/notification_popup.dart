@@ -104,7 +104,7 @@ class _NotificationPopupState extends ConsumerState<NotificationPopup> {
                 if (_notifications.any((n) => !(n['read'] as bool? ?? true)))
                   TextButton(
                     onPressed: _markAllAsRead,
-                    child: const Text(
+                    child: Text(
                       'Mark all',
                       style: TextStyle(
                         fontSize: 12,
@@ -119,7 +119,7 @@ class _NotificationPopupState extends ConsumerState<NotificationPopup> {
                     Navigator.of(context).pop();
                     context.push('/notifications');
                   },
-                  child: const Text(
+                  child: Text(
                     'See All',
                     style: TextStyle(
                       fontSize: 12,
@@ -134,7 +134,7 @@ class _NotificationPopupState extends ConsumerState<NotificationPopup> {
           // Content
           Expanded(
             child: _isLoading
-                ? const Center(
+                ? Center(
                     child: CircularProgressIndicator(
                         color: GlayaColors.vibrantPink))
                 : _notifications.isEmpty

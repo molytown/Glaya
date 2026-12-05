@@ -232,7 +232,7 @@ class _HomeServiceScreenState extends ConsumerState<HomeServiceScreen> {
                 ),
                 child: Text(
                   '${professionals.length}',
-                  style: const TextStyle(
+                  style: TextStyle(
                       color: GlayaColors.berry,
                       fontWeight: FontWeight.bold,
                       fontSize: 12),
@@ -259,7 +259,7 @@ class _HomeServiceScreenState extends ConsumerState<HomeServiceScreen> {
                         : null,
                     child: pro.photoUrl == null
                         ? Text((pro.name ?? '?')[0].toUpperCase(),
-                            style: const TextStyle(
+                            style: TextStyle(
                                 color: GlayaColors.berry,
                                 fontWeight: FontWeight.bold))
                         : null,
@@ -313,7 +313,7 @@ class _HomeServiceScreenState extends ConsumerState<HomeServiceScreen> {
                     color: GlayaColors.berry.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.home, color: GlayaColors.berry),
+                  child: Icon(Icons.home, color: GlayaColors.berry),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -336,7 +336,7 @@ class _HomeServiceScreenState extends ConsumerState<HomeServiceScreen> {
                 ),
                 Text(
                   '\$${(s['price'] as num?)?.toStringAsFixed(0) ?? '0'}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: GlayaColors.berry,
                     fontSize: 16,

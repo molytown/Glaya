@@ -348,7 +348,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
-                      borderSide: const BorderSide(
+                      borderSide: BorderSide(
                           color: GlayaColors.berry, width: 1.5),
                     ),
                   ),
@@ -442,7 +442,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.close, color: GlayaColors.textPrimary),
+            icon: Icon(Icons.close, color: GlayaColors.textPrimary),
             onPressed: widget.onClose ?? () => Navigator.of(context).maybePop(),
           ),
           Expanded(
@@ -564,7 +564,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               onPressed: _showCodCode,
               style: OutlinedButton.styleFrom(
                 foregroundColor: GlayaColors.berry,
-                side: const BorderSide(color: GlayaColors.berry),
+                side: BorderSide(color: GlayaColors.berry),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 shape: RoundedRectangleBorder(
@@ -603,7 +603,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 onPressed: _verifyCod,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: GlayaColors.berry,
-                  side: const BorderSide(color: GlayaColors.berry),
+                  side: BorderSide(color: GlayaColors.berry),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   shape: RoundedRectangleBorder(
@@ -939,7 +939,7 @@ class _ProposeTermsDialogState extends State<_ProposeTermsDialog> {
             const SizedBox(height: 16),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.calendar_today_outlined,
+              leading: Icon(Icons.calendar_today_outlined,
                   color: GlayaColors.berry),
               title: Text(
                 _date != null
@@ -953,7 +953,7 @@ class _ProposeTermsDialogState extends State<_ProposeTermsDialog> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading:
-                  const Icon(Icons.schedule_outlined, color: GlayaColors.berry),
+                  Icon(Icons.schedule_outlined, color: GlayaColors.berry),
               title: Text(
                 _time != null ? _time!.format(context) : 'Select time',
                 style: const TextStyle(fontSize: 14),
@@ -974,7 +974,7 @@ class _ProposeTermsDialogState extends State<_ProposeTermsDialog> {
                     OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: GlayaColors.berry),
+                  borderSide: BorderSide(color: GlayaColors.berry),
                 ),
               ),
               onChanged: (_) => setState(() => _error = null),

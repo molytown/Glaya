@@ -360,7 +360,7 @@ class _JustFinishedSectionState extends ConsumerState<JustFinishedSection>
               ),
               GestureDetector(
                 onTap: () => context.push('/all-galleries'),
-                child: const Text(
+                child: Text(
                   'See All',
                   style: TextStyle(
                     fontSize: 14,

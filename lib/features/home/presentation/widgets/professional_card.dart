@@ -142,7 +142,7 @@ class ProfessionalCard extends ConsumerWidget {
                             professional.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: GlayaColors.textPrimary,
@@ -177,7 +177,7 @@ class ProfessionalCard extends ConsumerWidget {
                         if (priceLabel != null)
                           Text(
                             priceLabel!,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: GlayaColors.berry,
@@ -199,7 +199,7 @@ class ProfessionalCard extends ConsumerWidget {
         height: 120,
         width: 140,
         color: GlayaColors.vibrantPink.withValues(alpha: 0.25),
-        child: const Icon(Icons.person, size: 48, color: GlayaColors.berry),
+        child: Icon(Icons.person, size: 48, color: GlayaColors.berry),
       );
 }
 
@@ -251,7 +251,7 @@ class ProfessionalCardRow extends StatelessWidget {
           children: [
             Container(
               height: 130,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: GlayaColors.blushPink,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
               ),
@@ -500,14 +500,14 @@ class _TopRatedFullImageCard extends StatelessWidget {
                           errorWidget: (_, __, ___) => Container(
                             color:
                                 GlayaColors.vibrantPink.withValues(alpha: 0.25),
-                            child: const Icon(Icons.person,
+                            child: Icon(Icons.person,
                                 size: 48, color: GlayaColors.berry),
                           ),
                         )
                       : Container(
                           color:
                               GlayaColors.vibrantPink.withValues(alpha: 0.25),
-                          child: const Icon(Icons.person,
+                          child: Icon(Icons.person,
                               size: 48, color: GlayaColors.berry),
                         ),
                 ),
@@ -734,7 +734,7 @@ class RecommendedProfessionalRow extends StatelessWidget {
                             height: 95,
                             width: 105,
                             color: GlayaColors.blushPink,
-                            child: const Icon(Icons.person,
+                            child: Icon(Icons.person,
                                 color: GlayaColors.berry, size: 40),
                           ),
                   ),
@@ -743,7 +743,7 @@ class RecommendedProfessionalRow extends StatelessWidget {
                     pro.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: GlayaColors.textPrimary,
@@ -831,7 +831,7 @@ class RecommendedProListRow extends StatelessWidget {
                             width: 44,
                             height: 44,
                             color: GlayaColors.berry.withValues(alpha: 0.15),
-                            child: const Icon(Icons.person,
+                            child: Icon(Icons.person,
                                 size: 20, color: GlayaColors.berry),
                           ),
                         ),

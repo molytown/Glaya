@@ -22,7 +22,7 @@ class HowItWorksSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'How Glaya Works',
             style: TextStyle(
               fontSize: 18,
@@ -89,7 +89,7 @@ class _StepItem extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: GlayaColors.textPrimary,

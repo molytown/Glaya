@@ -109,7 +109,7 @@ class _ProfessionalProfileScreenState
       backgroundColor: const Color(0xFFF8F0F4),
       body: professionalAsync.when(
         data: (professional) => _buildProfile(context, professional),
-        loading: () => const Center(
+        loading: () => Center(
           child: CircularProgressIndicator(color: GlayaColors.berry),
         ),
         error: (e, _) => Center(
@@ -382,7 +382,7 @@ class _ProfessionalProfileScreenState
                             ),
                             if (isOwnProfile)
                               IconButton(
-                                icon: const Icon(Icons.edit, size: 12, color: GlayaColors.berry),
+                                icon: Icon(Icons.edit, size: 12, color: GlayaColors.berry),
                                 onPressed: () {},
                                 padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(),
@@ -499,7 +499,7 @@ class _ProfessionalProfileScreenState
   Widget _buildPhotoPlaceholder() {
     return Container(
       color: const Color(0xFFFCE4EC),
-      child: const Center(
+      child: Center(
         child: Icon(Icons.check_circle, color: GlayaColors.berry, size: 48),
       ),
     );
@@ -610,8 +610,8 @@ class _ProfessionalProfileScreenState
               if (isOwnProfile)
                 TextButton.icon(
                   onPressed: () {},
-                  icon: const Icon(Icons.edit, size: 16, color: GlayaColors.berry),
-                  label: const Text('Edit', style: TextStyle(color: GlayaColors.berry, fontSize: 13)),
+                  icon: Icon(Icons.edit, size: 16, color: GlayaColors.berry),
+                  label: Text('Edit', style: TextStyle(color: GlayaColors.berry, fontSize: 13)),
                 ),
             ],
           ),
@@ -645,7 +645,7 @@ class _ProfessionalProfileScreenState
         ),
         child: Column(
           children: [
-            Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: GlayaColors.berry)),
+            Text(value, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: GlayaColors.berry)),
             const SizedBox(height: 4),
             Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF000000))),
           ],
@@ -705,7 +705,7 @@ class _ProfessionalProfileScreenState
           const Text('Reels', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A))),
           const SizedBox(height: 12),
           if (_isLoadingReels)
-            const Center(child: CircularProgressIndicator(color: GlayaColors.berry))
+            Center(child: CircularProgressIndicator(color: GlayaColors.berry))
           else if (_reels.isEmpty)
             const Text('No reels yet', style: TextStyle(fontSize: 13, color: Color(0xFF000000)))
           else
@@ -740,8 +740,8 @@ class _ProfessionalProfileScreenState
               if (isOwnProfile)
                 TextButton.icon(
                   onPressed: () => context.push('/portfolio'),
-                  icon: const Icon(Icons.edit, size: 16, color: GlayaColors.berry),
-                  label: const Text('Manage', style: TextStyle(color: GlayaColors.berry, fontSize: 13)),
+                  icon: Icon(Icons.edit, size: 16, color: GlayaColors.berry),
+                  label: Text('Manage', style: TextStyle(color: GlayaColors.berry, fontSize: 13)),
                 ),
             ],
           ),

@@ -92,7 +92,7 @@ class ChatListScreen extends ConsumerWidget {
                         ? Text(
                             ((other?['name'] as String?) ?? '?')[0]
                                 .toUpperCase(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: GlayaColors.berry,
                               fontWeight: FontWeight.bold,
                               fontSize: 20,
@@ -120,7 +120,7 @@ class ChatListScreen extends ConsumerWidget {
                     children: [
                       Text(
                         room['serviceName'] as String? ?? '',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 12,
                             color: GlayaColors.berry,
                             fontWeight: FontWeight.w500),
@@ -144,7 +144,7 @@ class ChatListScreen extends ConsumerWidget {
                       ? Container(
                           width: 22,
                           height: 22,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                               color: GlayaColors.berry, shape: BoxShape.circle),
                           child: Center(
                             child: Text(

@@ -217,7 +217,7 @@ class _ReelUploadDialogState extends State<ReelUploadDialog> {
         style: const TextStyle(fontSize: 14),
       ),
       trailing: selected
-          ? const Icon(Icons.check, color: GlayaColors.berry, size: 18)
+          ? Icon(Icons.check, color: GlayaColors.berry, size: 18)
           : null,
       onTap: () {
         setState(() {
@@ -599,7 +599,7 @@ class _ReelUploadDialogState extends State<ReelUploadDialog> {
                                           style: const TextStyle(fontSize: 14),
                                         ),
                                         trailing: selected
-                                            ? const Icon(Icons.check,
+                                            ? Icon(Icons.check,
                                                 color: GlayaColors.berry,
                                                 size: 18)
                                             : null,

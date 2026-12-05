@@ -64,7 +64,7 @@ class _UpcomingAppointmentState extends ConsumerState<UpcomingAppointment> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: const Color(0xFFEEEEEE)),
         ),
-        child: const Center(child: CircularProgressIndicator(color: GlayaColors.berry)),
+        child: Center(child: CircularProgressIndicator(color: GlayaColors.berry)),
       );
     }
 
@@ -86,7 +86,7 @@ class _UpcomingAppointmentState extends ConsumerState<UpcomingAppointment> {
               onPressed: () => context.push('/bookings'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: GlayaColors.berry,
-                side: const BorderSide(color: GlayaColors.berry),
+                side: BorderSide(color: GlayaColors.berry),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
               child: const Text('View Bookings'),
@@ -116,7 +116,7 @@ class _UpcomingAppointmentState extends ConsumerState<UpcomingAppointment> {
               ),
               TextButton(
                 onPressed: () => context.push('/bookings'),
-                child: const Text('View all', style: TextStyle(color: GlayaColors.berry, fontSize: 13)),
+                child: Text('View all', style: TextStyle(color: GlayaColors.berry, fontSize: 13)),
               ),
             ],
           ),
@@ -174,7 +174,7 @@ class _UpcomingAppointmentState extends ConsumerState<UpcomingAppointment> {
             child: Center(
               child: Text(
                 customerName.toString().isNotEmpty ? customerName.toString()[0].toUpperCase() : 'C',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: GlayaColors.berry),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: GlayaColors.berry),
               ),
             ),
           ),

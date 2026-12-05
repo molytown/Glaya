@@ -210,8 +210,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: const [GlayaColors.berry, GlayaColors.roseGold],
+                  gradient: LinearGradient(
+                    colors: [GlayaColors.berry, GlayaColors.roseGold],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -314,7 +314,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                             child: const JustFinishedSection(),
                           ),
                           right: _boxSection(
-                            titleWidget: const Text.rich(
+                            titleWidget: Text.rich(
                               TextSpan(
                                 children: [
                                   TextSpan(
@@ -368,7 +368,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                           ),
                           right: _boxSection(
                             title: 'Home Service Pros',
-                            titleWidget: const Text.rich(
+                            titleWidget: Text.rich(
                               TextSpan(
                                 children: [
                                   TextSpan(
@@ -411,7 +411,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       SliverToBoxAdapter(
                         child: SideBySideSection(
                           left: _boxSection(
-                            titleWidget: const Text.rich(
+                            titleWidget: Text.rich(
                               TextSpan(
                                 children: [
                                   TextSpan(
@@ -441,7 +441,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                             ),
                           ),
                           right: _boxSection(
-                            titleWidget: const Text.rich(
+                            titleWidget: Text.rich(
                               TextSpan(
                                 children: [
                                   TextSpan(
@@ -475,7 +475,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       const SliverToBoxAdapter(child: SizedBox(height: 28)),
                       // Top Manicure & Pedicure Artists - vertical on tablet
                       _section(
-                        titleWidget: const Text.rich(
+                        titleWidget: Text.rich(
                           TextSpan(
                             children: [
                               TextSpan(
@@ -536,7 +536,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     ] else ...[
                       // Mobile layout: original vertical stack
                       _section(
-                        titleWidget: const Text.rich(
+                        titleWidget: Text.rich(
                           TextSpan(
                             children: [
                               TextSpan(
@@ -580,7 +580,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                       _section(
                         title: 'Home Service Pros',
-                        titleWidget: const Text.rich(
+                        titleWidget: Text.rich(
                           TextSpan(
                             children: [
                               TextSpan(
@@ -620,7 +620,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         ),
                       ),
                       _section(
-                        titleWidget: const Text.rich(
+                        titleWidget: Text.rich(
                           TextSpan(
                             children: [
                               TextSpan(
@@ -650,7 +650,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         ),
                       ),
                       _section(
-                        titleWidget: const Text.rich(
+                        titleWidget: Text.rich(
                           TextSpan(
                             children: [
                               TextSpan(
@@ -679,7 +679,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         ),
                       ),
                       _section(
-                        titleWidget: const Text.rich(
+                        titleWidget: Text.rich(
                           TextSpan(
                             children: [
                               TextSpan(

@@ -212,7 +212,7 @@ class _WithdrawSheetState extends State<WithdrawSheet> {
                           _withdrawAll ? Colors.white : GlayaColors.berry,
                       backgroundColor:
                           _withdrawAll ? GlayaColors.berry : null,
-                      side: const BorderSide(color: GlayaColors.berry),
+                      side: BorderSide(color: GlayaColors.berry),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),

@@ -200,20 +200,20 @@ class PopularServicesRow extends ConsumerWidget {
                             placeholder: (_, __) => Container(
                               color: GlayaColors.vibrantPink
                                   .withValues(alpha: 0.15),
-                              child: const Icon(Icons.spa,
+                              child: Icon(Icons.spa,
                                   size: 36, color: GlayaColors.berry),
                             ),
                             errorWidget: (_, __, ___) => Container(
                               color: GlayaColors.vibrantPink
                                   .withValues(alpha: 0.15),
-                              child: const Icon(Icons.spa,
+                              child: Icon(Icons.spa,
                                   size: 36, color: GlayaColors.berry),
                             ),
                           )
                         : Container(
                             color:
                                 GlayaColors.vibrantPink.withValues(alpha: 0.15),
-                            child: const Icon(Icons.spa,
+                            child: Icon(Icons.spa,
                                 size: 36, color: GlayaColors.berry),
                           ),
                     // Bottom scrim for readability
@@ -436,7 +436,7 @@ class HowItWorksRow extends StatelessWidget {
                 Text(
                   step['title'] as String? ?? '',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: GlayaColors.textPrimary),
@@ -530,7 +530,7 @@ class _MiniPromoCard extends StatelessWidget {
           Icon(icon, color: GlayaColors.berry, size: 28),
           const SizedBox(height: 8),
           Text(title,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   color: GlayaColors.textPrimary)),
@@ -543,7 +543,7 @@ class _MiniPromoCard extends StatelessWidget {
           GestureDetector(
             onTap: onTap,
             child: Text(ctaText,
-                style: const TextStyle(
+                style: TextStyle(
                     color: GlayaColors.berry,
                     fontSize: 12,
                     fontWeight: FontWeight.bold)),
@@ -604,7 +604,7 @@ class NearbyProfessionalsList extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(pro.name,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
                                 color: GlayaColors.textPrimary)),
@@ -655,7 +655,7 @@ class NearbyProfessionalsList extends StatelessWidget {
                 child: CachedNetworkImage(
                     imageUrl: ConfigService().replaceLocalhost(photoUrl!),
                     fit: BoxFit.cover))
-            : const Icon(Icons.person, size: 14, color: GlayaColors.berry),
+            : Icon(Icons.person, size: 14, color: GlayaColors.berry),
       );
 }
 
@@ -673,7 +673,7 @@ class BnplBanner extends StatelessWidget {
           border: Border.all(color: GlayaColors.vibrantPink),
         ),
         padding: const EdgeInsets.all(18),
-        child: const Row(
+        child: Row(
           children: [
             Expanded(
               child: Column(
@@ -766,7 +766,7 @@ class CustomerReviewsRow extends StatelessWidget {
                           GlayaColors.vibrantPink.withValues(alpha: 0.2),
                       child: Text(
                         name[0].toUpperCase(),
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: GlayaColors.berry,
                             fontSize: 12,
                             fontWeight: FontWeight.bold),
@@ -776,7 +776,7 @@ class CustomerReviewsRow extends StatelessWidget {
                     Expanded(
                       child: Text(
                         name,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                             color: GlayaColors.textPrimary),
@@ -890,7 +890,7 @@ class TrendingNowRow extends StatelessWidget {
                             color:
                                 GlayaColors.vibrantPink.withValues(alpha: 0.25),
                           ),
-                          child: const Icon(Icons.spa,
+                          child: Icon(Icons.spa,
                               size: 40, color: GlayaColors.berry),
                         ),
                       ),
@@ -903,7 +903,7 @@ class TrendingNowRow extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                         color: GlayaColors.vibrantPink.withValues(alpha: 0.25),
                       ),
-                      child: const Icon(Icons.spa,
+                      child: Icon(Icons.spa,
                           size: 40, color: GlayaColors.berry),
                     ),
                   Positioned(
@@ -961,7 +961,7 @@ class NeverMissDealBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             colors: [GlayaColors.berry, GlayaColors.accentPink],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -1008,7 +1008,7 @@ class NeverMissDealBanner extends StatelessWidget {
                       decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(20)),
-                      child: const Text(
+                      child: Text(
                         'Enable Notifications',
                         style: TextStyle(
                             color: GlayaColors.berry,
@@ -1083,7 +1083,7 @@ class WhyChooseGlayaGrid extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Why Choose Glaya?',
             style: TextStyle(
                 fontSize: 17,
@@ -1126,7 +1126,7 @@ class WhyChooseGlayaGrid extends StatelessWidget {
                         children: [
                           Text(
                             entry['title']?.toString() ?? '',
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                                 color: GlayaColors.textPrimary),
@@ -1179,7 +1179,7 @@ class UpcomingAppointmentCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 20),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             colors: [GlayaColors.berry, GlayaColors.accentPink],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,

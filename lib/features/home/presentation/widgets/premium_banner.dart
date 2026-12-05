@@ -61,7 +61,7 @@ class PremiumBanner extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               description,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: GlayaColors.textPrimary,
@@ -73,7 +73,7 @@ class PremiumBanner extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 4),
                     child: Row(
                       children: [
-                        const Icon(Icons.check_circle, color: GlayaColors.berry, size: 14),
+                        Icon(Icons.check_circle, color: GlayaColors.berry, size: 14),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(

@@ -115,17 +115,17 @@ class _GuestLocationPickerScreenState
                 children: [
                   IconButton(
                     onPressed: () => context.pop(),
-                    icon: const Icon(Icons.arrow_back,
+                    icon: Icon(Icons.arrow_back,
                         color: GlayaColors.textPrimary),
                   ),
                   const SizedBox(width: 16),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Set Your Location',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.w800,
                             color: GlayaColors.textPrimary,
@@ -163,15 +163,15 @@ class _GuestLocationPickerScreenState
                 ),
                 child: Column(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.my_location,
                       size: 48,
                       color: GlayaColors.berry,
                     ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'Use Current Location',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: GlayaColors.textPrimary,
@@ -269,15 +269,15 @@ class _GuestLocationPickerScreenState
                 ),
                 child: Column(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.map_outlined,
                       size: 48,
                       color: GlayaColors.berry,
                     ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'Pick on Map',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: GlayaColors.textPrimary,
@@ -299,7 +299,7 @@ class _GuestLocationPickerScreenState
                         onPressed: _openMapPicker,
                         style: OutlinedButton.styleFrom(
                           foregroundColor: GlayaColors.berry,
-                          side: const BorderSide(color: GlayaColors.berry),
+                          side: BorderSide(color: GlayaColors.berry),
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -347,16 +347,16 @@ class _GuestLocationPickerScreenState
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.check_circle,
+                      Icon(Icons.check_circle,
                           color: GlayaColors.berry, size: 20),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Location Set',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                                 color: GlayaColors.berry,

@@ -452,7 +452,7 @@ class _ReelScreenState extends ConsumerState<ReelScreen> {
                   color: GlayaColors.berry.withValues(alpha: 0.3),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.favorite,
                   color: GlayaColors.berry,
                   size: 80,

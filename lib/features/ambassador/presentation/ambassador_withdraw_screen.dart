@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import '../../../../shared/theme/colors.dart';
 import '../data/ambassador_repository.dart';
 
-const _pink = GlayaColors.berry;
+final _pink = GlayaColors.berry;
 
 final _numFmt = _NF();
 class _NF {
@@ -153,7 +153,7 @@ class _AmbassadorWithdrawScreenState extends State<AmbassadorWithdrawScreen> {
         elevation: 0,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: _pink))
+          ? Center(child: CircularProgressIndicator(color: _pink))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [

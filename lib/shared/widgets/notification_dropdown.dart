@@ -168,7 +168,7 @@ class _NotificationDropdownState extends ConsumerState<NotificationDropdown> {
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Mark all read',
                       style: TextStyle(
                         fontSize: 12,

@@ -23,6 +23,7 @@ import 'shared/widgets/floating_chat_bubble.dart';
 import 'shared/widgets/glaya_scroll_behavior.dart';
 import 'shared/widgets/booking_chat_dialog.dart';
 import 'shared/widgets/booking_detail_slide_out.dart';
+import 'shared/widgets/snowfall_overlay.dart';
 import 'shared/providers/chat_bubble_provider.dart';
 import 'shared/providers/location_provider.dart';
 import 'shared/providers/notification_provider.dart';
@@ -269,8 +270,7 @@ Map<String, dynamic>? _parseNotificationData(Map<String, dynamic> data) {
     return {'route': explicit, 'bookingId': null, 'isChat': false};
   }
 
-  final albumId =
-      data['albumId']?.toString() ?? data['album_id']?.toString();
+  final albumId = data['albumId']?.toString() ?? data['album_id']?.toString();
   if (albumId != null && albumId.isNotEmpty) {
     return {
       'route': '/portfolio?albumId=$albumId',
@@ -573,7 +573,7 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.notifications_active,
+            Icon(Icons.notifications_active,
                 color: GlayaColors.vibrantPink, size: 22),
             const SizedBox(width: 8),
             Expanded(
@@ -663,9 +663,7 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
                 if (!mounted || !navContext.mounted) return;
                 ref.read(notificationCountProvider.notifier).refresh();
                 try {
-                  ref
-                      .read(routerProvider)
-                      .push('/portfolio?albumId=$albumId');
+                  ref.read(routerProvider).push('/portfolio?albumId=$albumId');
                 } catch (_) {}
               },
               child: const Text('View'),
@@ -761,15 +759,24 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
       });
     }
 
-    if (widget.user == null) return widget.child;
+    final Widget body;
+    if (widget.user == null || ResponsiveHelper.isDesktop(context)) {
+      body = widget.child;
+    } else {
+      body = Stack(
+        children: [
+          widget.child,
+          const Positioned.fill(child: FloatingChatBubble()),
+        ],
+      );
+    }
 
-    final isDesktop = ResponsiveHelper.isDesktop(context);
-    if (isDesktop) return widget.child;
-
+    // Christmas snowfall overlay (Nov 1 → Jan 5) — covers the whole app,
+    // ignores touches, renders nothing outside the season.
     return Stack(
       children: [
-        widget.child,
-        const Positioned.fill(child: FloatingChatBubble()),
+        body,
+        const Positioned.fill(child: SnowfallOverlay()),
       ],
     );
   }

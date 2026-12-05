@@ -254,7 +254,7 @@ class _ServicesReviewsGridState extends ConsumerState<ServicesReviewsGrid> {
           colors: [Color(0xFFFCE7F3), Color(0xFFFDF2F8)],
         ),
       ),
-      child: const Center(
+      child: Center(
         child: Icon(Icons.content_cut, size: 28, color: GlayaColors.berry),
       ),
     );
@@ -299,7 +299,7 @@ class _ServicesReviewsGridState extends ConsumerState<ServicesReviewsGrid> {
                     _showAllReviews
                         ? 'Show less'
                         : 'See all ${reviews.length} reviews',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: GlayaColors.berry),
@@ -328,7 +328,7 @@ class _ServicesReviewsGridState extends ConsumerState<ServicesReviewsGrid> {
               Container(
                 width: 36,
                 height: 36,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: GlayaColors.berry,
                   shape: BoxShape.circle,
                 ),

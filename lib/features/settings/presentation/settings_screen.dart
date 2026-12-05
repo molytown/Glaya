@@ -166,7 +166,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             : null),
                     child: (_pickedPhotoBytes == null && photoUrl == null)
                         ? Text(initials,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 36,
                                 fontWeight: FontWeight.bold,
                                 color: GlayaColors.berry))

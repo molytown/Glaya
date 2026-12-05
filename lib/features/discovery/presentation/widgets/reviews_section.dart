@@ -77,7 +77,7 @@ class ReviewsSection extends StatelessWidget {
             ),
           TextButton(
             onPressed: () => context.push('/reviews', extra: professional.id),
-            child: const Text('See All Reviews →',
+            child: Text('See All Reviews →',
                 style: TextStyle(
                     color: GlayaColors.berry, fontWeight: FontWeight.w700)),
           ),
@@ -128,7 +128,7 @@ class _ReviewCard extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: GlayaColors.berry,
                   shape: BoxShape.circle,
                 ),

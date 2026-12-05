@@ -77,7 +77,7 @@ class HomeAppHeader extends ConsumerWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.location_on,
                     color: GlayaColors.berry,
                     size: 14,
@@ -85,13 +85,13 @@ class HomeAppHeader extends ConsumerWidget {
                   const SizedBox(width: 4),
                   Text(
                     locationLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: GlayaColors.textPrimary,
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.keyboard_arrow_down,
                     size: 16,
                     color: GlayaColors.textPrimary,
@@ -123,7 +123,7 @@ class HomeAppHeader extends ConsumerWidget {
                       ),
                     );
                   },
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.notifications_outlined,
                     color: GlayaColors.textPrimary,
                     size: 26,
@@ -136,7 +136,7 @@ class HomeAppHeader extends ConsumerWidget {
                     child: Container(
                       width: 16,
                       height: 16,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: GlayaColors.berry,
                         shape: BoxShape.circle,
                       ),
@@ -186,7 +186,7 @@ class HomeAppHeader extends ConsumerWidget {
                     ? NetworkImage(ConfigService().replaceLocalhost(photoUrl!))
                     : null,
                 child: photoUrl == null
-                    ? const Icon(Icons.person,
+                    ? Icon(Icons.person,
                         color: GlayaColors.berry, size: 22)
                     : null,
               ),
@@ -528,10 +528,10 @@ class _LocationPickerDialogContentState
               children: [
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close, color: GlayaColors.textPrimary),
+                  icon: Icon(Icons.close, color: GlayaColors.textPrimary),
                 ),
                 const SizedBox(width: 8),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Set Your Location',
                     style: TextStyle(
@@ -639,7 +639,7 @@ class _LocationPickerDialogContentState
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.location_on,
+                      Icon(Icons.location_on,
                           size: 16, color: GlayaColors.berry),
                       const SizedBox(width: 8),
                       Expanded(
@@ -677,7 +677,7 @@ class _LocationPickerDialogContentState
                                 child:
                                     CircularProgressIndicator(strokeWidth: 2),
                               )
-                            : const Text(
+                            : Text(
                                 'Use Current Location',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -756,11 +756,11 @@ class _MapPickerDialogContentState
                 children: [
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back,
+                    icon: Icon(Icons.arrow_back,
                         color: GlayaColors.textPrimary),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Pick Location on Map',
                       style: TextStyle(
@@ -1007,7 +1007,7 @@ class _SimpleMapPickerState extends ConsumerState<SimpleMapPicker> {
                 ),
               ],
             ),
-            child: const Icon(
+            child: Icon(
               Icons.location_on,
               size: 50,
               color: GlayaColors.berry,
@@ -1034,7 +1034,7 @@ class _SimpleMapPickerState extends ConsumerState<SimpleMapPicker> {
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.location_on,
                   size: 25,
                   color: GlayaColors.berry,
@@ -1147,7 +1147,7 @@ class _SimpleMapPickerState extends ConsumerState<SimpleMapPicker> {
             mini: true,
             backgroundColor: Colors.white,
             onPressed: _getCurrentLocation,
-            child: const Icon(
+            child: Icon(
               Icons.my_location,
               color: GlayaColors.berry,
             ),

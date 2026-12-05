@@ -96,7 +96,7 @@ class _ReferCustomersScreenState extends ConsumerState<ReferCustomersScreen> {
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: [GlayaColors.berry, Color(0xFF880E4F)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -160,7 +160,7 @@ class _ReferCustomersScreenState extends ConsumerState<ReferCustomersScreen> {
                                   referralCode.isEmpty
                                       ? 'Loading...'
                                       : referralCode,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
                                     color: GlayaColors.berry,

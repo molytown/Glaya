@@ -216,13 +216,13 @@ class _CustomerSignupScreenState extends ConsumerState<CustomerSignupScreen> {
                                   hintText: 'Jane Doe',
                                   hintStyle:
                                       const TextStyle(color: Color(0xFF000000)),
-                                  prefixIcon: const Icon(Icons.person_outline,
+                                  prefixIcon: Icon(Icons.person_outline,
                                       color: GlayaColors.berry),
                                   border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12)),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(
+                                    borderSide: BorderSide(
                                         color: GlayaColors.berry, width: 2),
                                   ),
                                 ),
@@ -260,7 +260,7 @@ class _CustomerSignupScreenState extends ConsumerState<CustomerSignupScreen> {
                                       showOnlyCountryWhenClosed: false,
                                       alignLeft: false,
                                       padding: EdgeInsets.zero,
-                                      textStyle: const TextStyle(
+                                      textStyle: TextStyle(
                                         fontSize: 14,
                                         color: GlayaColors.textPrimary,
                                       ),
@@ -273,7 +273,7 @@ class _CustomerSignupScreenState extends ConsumerState<CustomerSignupScreen> {
                                         hintText: 'Search country...',
                                         hintStyle: const TextStyle(
                                             color: Color(0xFF000000)),
-                                        prefixIcon: const Icon(Icons.search,
+                                        prefixIcon: Icon(Icons.search,
                                             color: GlayaColors.berry),
                                         border: OutlineInputBorder(
                                             borderRadius:
@@ -324,7 +324,7 @@ class _CustomerSignupScreenState extends ConsumerState<CustomerSignupScreen> {
                                   hintText: 'Enter password',
                                   hintStyle:
                                       const TextStyle(color: Color(0xFF000000)),
-                                  prefixIcon: const Icon(Icons.lock_outline,
+                                  prefixIcon: Icon(Icons.lock_outline,
                                       color: GlayaColors.berry),
                                   suffixIcon: IconButton(
                                     icon: Icon(
@@ -339,7 +339,7 @@ class _CustomerSignupScreenState extends ConsumerState<CustomerSignupScreen> {
                                       borderRadius: BorderRadius.circular(12)),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(
+                                    borderSide: BorderSide(
                                         color: GlayaColors.berry, width: 2),
                                   ),
                                 ),
@@ -355,14 +355,14 @@ class _CustomerSignupScreenState extends ConsumerState<CustomerSignupScreen> {
                                   hintText: 'Enter referral code (optional)',
                                   hintStyle:
                                       const TextStyle(color: Color(0xFF000000)),
-                                  prefixIcon: const Icon(
+                                  prefixIcon: Icon(
                                       Icons.card_giftcard_outlined,
                                       color: GlayaColors.berry),
                                   border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12)),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(
+                                    borderSide: BorderSide(
                                         color: GlayaColors.berry, width: 2),
                                   ),
                                 ),
@@ -410,7 +410,7 @@ class _CustomerSignupScreenState extends ConsumerState<CustomerSignupScreen> {
                                         ),
                                       ),
                                       if (_selectedLocation != null)
-                                        const Icon(
+                                        Icon(
                                           Icons.check_circle,
                                           size: 20,
                                           color: GlayaColors.berry,

@@ -60,7 +60,7 @@ class _ReviewsListScreenState extends ConsumerState<ReviewsListScreen> {
         ),
       ),
       body: _isLoading
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: GlayaColors.berry))
           : _reviews.isEmpty
               ? const Center(

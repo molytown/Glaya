@@ -118,7 +118,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: [GlayaColors.berry, Color(0xFF880E4F)],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -349,7 +349,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                 ),
                 Text(
                   '\$$price',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                     color: GlayaColors.berry,

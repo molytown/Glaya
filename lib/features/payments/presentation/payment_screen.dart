@@ -467,7 +467,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 color: Color(0xFF1A1A1A))),
       ),
       body: _bookingLoading
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: GlayaColors.berry))
           : Padding(
               padding: const EdgeInsets.all(16),
@@ -689,13 +689,13 @@ class GatewayCheckoutDialogState extends State<GatewayCheckoutDialog> {
             // Header
             Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: GlayaColors.blushPink,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.lock_outline,
+                  Icon(Icons.lock_outline,
                       color: GlayaColors.berry, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
@@ -836,7 +836,7 @@ class _BookingConfirmedDialog extends StatelessWidget {
               border: Border.all(
                   color: GlayaColors.accentPurple.withValues(alpha: 0.3)),
             ),
-            child: const Text(
+            child: Text(
               'Warning: Please arrive on time. Late cancellations or no-shows may result in penalties on your account.',
               textAlign: TextAlign.center,
               style: TextStyle(

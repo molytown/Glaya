@@ -381,7 +381,7 @@ class _GigiChatScreenState extends ConsumerState<GigiChatScreen> {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: GlayaColors.border),
             ),
-            child: const SizedBox(
+            child: SizedBox(
               width: 40,
               height: 14,
               child: Center(
@@ -417,7 +417,7 @@ class _GigiChatScreenState extends ConsumerState<GigiChatScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_humanMessages.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -531,7 +531,7 @@ class _GigiChatScreenState extends ConsumerState<GigiChatScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
-                      borderSide: const BorderSide(color: GlayaColors.berry),
+                      borderSide: BorderSide(color: GlayaColors.berry),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 20, vertical: 12),
@@ -543,7 +543,7 @@ class _GigiChatScreenState extends ConsumerState<GigiChatScreen> {
               ),
               const SizedBox(width: 12),
               Container(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                     color: GlayaColors.berry, shape: BoxShape.circle),
                 child: IconButton(
                   icon: const Icon(Icons.send, color: Colors.white),

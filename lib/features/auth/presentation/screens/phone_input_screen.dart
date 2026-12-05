@@ -216,7 +216,7 @@ class _PhoneInputScreenState extends ConsumerState<PhoneInputScreen> {
                               showOnlyCountryWhenClosed: false,
                               alignLeft: false,
                               padding: EdgeInsets.zero,
-                              textStyle: const TextStyle(
+                              textStyle: TextStyle(
                                   fontSize: 14, color: GlayaColors.textPrimary),
                               dialogTextStyle: const TextStyle(
                                   fontSize: 14, color: Color(0xFF000000)),
@@ -225,7 +225,7 @@ class _PhoneInputScreenState extends ConsumerState<PhoneInputScreen> {
                                 hintText: 'Search country...',
                                 hintStyle:
                                     const TextStyle(color: Color(0xFF000000)),
-                                prefixIcon: const Icon(Icons.search,
+                                prefixIcon: Icon(Icons.search,
                                     color: GlayaColors.berry),
                                 border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8)),
@@ -272,7 +272,7 @@ class _PhoneInputScreenState extends ConsumerState<PhoneInputScreen> {
                             hintText: 'Enter password',
                             hintStyle:
                                 const TextStyle(color: Color(0xFF000000)),
-                            prefixIcon: const Icon(Icons.lock_outline,
+                            prefixIcon: Icon(Icons.lock_outline,
                                 color: GlayaColors.berry),
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -287,7 +287,7 @@ class _PhoneInputScreenState extends ConsumerState<PhoneInputScreen> {
                                 borderRadius: BorderRadius.circular(12)),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
+                              borderSide: BorderSide(
                                   color: GlayaColors.berry, width: 2),
                             ),
                           ),
@@ -304,7 +304,7 @@ class _PhoneInputScreenState extends ConsumerState<PhoneInputScreen> {
                                 });
                               },
                               activeColor: GlayaColors.berry,
-                              side: const BorderSide(
+                              side: BorderSide(
                                   color: GlayaColors.berry, width: 2),
                             ),
                             const Text('Stay signed in',
@@ -375,7 +375,7 @@ class _PhoneInputScreenState extends ConsumerState<PhoneInputScreen> {
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        child: const Text('Sign Up',
+                        child: Text('Sign Up',
                             style: TextStyle(
                                 color: GlayaColors.berry,
                                 fontWeight: FontWeight.w700,

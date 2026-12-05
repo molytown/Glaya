@@ -66,7 +66,7 @@ class _DepositInvoiceFormState extends State<DepositInvoiceForm> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Deposit Invoice',
                   style: TextStyle(
                     fontSize: 18,
@@ -86,7 +86,7 @@ class _DepositInvoiceFormState extends State<DepositInvoiceForm> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Require Deposit?',
                   style: TextStyle(
                     fontSize: 14,
@@ -132,7 +132,7 @@ class _DepositInvoiceFormState extends State<DepositInvoiceForm> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: GlayaColors.berry),
+                    borderSide: BorderSide(color: GlayaColors.berry),
                   ),
                   errorText: _error,
                 ),

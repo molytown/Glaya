@@ -107,7 +107,7 @@ class AppVersionService {
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Row(
             children: [
-              const Icon(Icons.system_update_alt,
+              Icon(Icons.system_update_alt,
                   color: GlayaColors.vibrantPink, size: 26),
               const SizedBox(width: 8),
               const Expanded(

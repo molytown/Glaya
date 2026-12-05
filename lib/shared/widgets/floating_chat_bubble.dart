@@ -311,7 +311,7 @@ class _FloatingChatBubbleState extends ConsumerState<FloatingChatBubble>
                 children: [
                   Text(
                     state.latestSenderName ?? 'Admin',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                       color: GlayaColors.textPrimary,
@@ -363,7 +363,7 @@ class _FloatingChatBubbleState extends ConsumerState<FloatingChatBubble>
       
       return Text(
         (state.latestSenderName ?? '?')[0].toUpperCase(),
-        style: const TextStyle(
+        style: TextStyle(
           color: GlayaColors.berry,
           fontWeight: FontWeight.bold,
           fontSize: 24,

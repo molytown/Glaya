@@ -56,7 +56,7 @@ class _OpeningHoursDisplayState extends ConsumerState<OpeningHoursDisplay> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: const Color(0xFFEEEEEE)),
         ),
-        child: const Center(child: CircularProgressIndicator(color: GlayaColors.berry)),
+        child: Center(child: CircularProgressIndicator(color: GlayaColors.berry)),
       );
     }
 
@@ -83,7 +83,7 @@ class _OpeningHoursDisplayState extends ConsumerState<OpeningHoursDisplay> {
               if (widget.isOwnProfile && widget.onEditClick != null)
                 TextButton(
                   onPressed: widget.onEditClick,
-                  child: const Text('Edit', style: TextStyle(color: GlayaColors.berry, fontWeight: FontWeight.w600)),
+                  child: Text('Edit', style: TextStyle(color: GlayaColors.berry, fontWeight: FontWeight.w600)),
                 ),
             ],
           ),
@@ -176,7 +176,7 @@ class _OpeningHoursDisplayState extends ConsumerState<OpeningHoursDisplay> {
                 color: GlayaColors.berry.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(4),
               ),
-              child: const Text(
+              child: Text(
                 'Today',
                 style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: GlayaColors.berry),
               ),

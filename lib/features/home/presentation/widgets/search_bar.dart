@@ -172,7 +172,7 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
                         width: 1,
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(

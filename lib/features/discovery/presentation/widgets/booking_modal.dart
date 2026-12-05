@@ -153,7 +153,7 @@ class _BookingModalState extends ConsumerState<BookingModal> {
             color: GlayaColors.berry.withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
-          child: const Icon(Icons.check_circle, color: GlayaColors.berry, size: 32),
+          child: Icon(Icons.check_circle, color: GlayaColors.berry, size: 32),
         ),
         const SizedBox(height: 16),
         const Text(

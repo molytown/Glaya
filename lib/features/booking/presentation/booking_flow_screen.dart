@@ -275,7 +275,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                 color: GlayaColors.berry.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.person_outline,
+              child: Icon(Icons.person_outline,
                   color: GlayaColors.berry, size: 40),
             ),
             const SizedBox(height: 16),
@@ -432,7 +432,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                     fontWeight: FontWeight.w800,
                     color: Color(0xFF1A1A1A))),
             Text(_stepTitles[_step],
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 12,
                     color: GlayaColors.berry,
                     fontWeight: FontWeight.w600)),
@@ -444,7 +444,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
           _buildStepper(),
           Expanded(
             child: _loadingServices
-                ? const Center(
+                ? Center(
                     child: CircularProgressIndicator(color: GlayaColors.berry))
                 : SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
@@ -772,7 +772,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
           _infoBox(Icons.touch_app_outlined,
               'Pick a date above to see available time slots')
         else if (_loadingSlots)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 24),
             child: Center(
                 child: CircularProgressIndicator(color: GlayaColors.berry)),
@@ -865,7 +865,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
             decoration: InputDecoration(
               hintText: 'Enter your full address...',
               hintStyle: const TextStyle(color: Color(0xFF000000)),
-              prefixIcon: const Icon(Icons.location_on_outlined,
+              prefixIcon: Icon(Icons.location_on_outlined,
                   color: GlayaColors.berry),
               border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -873,7 +873,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
               focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide:
-                      const BorderSide(color: GlayaColors.berry, width: 2)),
+                      BorderSide(color: GlayaColors.berry, width: 2)),
               filled: true,
               fillColor: Colors.white,
             ),
@@ -1029,7 +1029,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide:
-                    const BorderSide(color: GlayaColors.berry, width: 2),
+                    BorderSide(color: GlayaColors.berry, width: 2),
               ),
               filled: true,
               fillColor: Colors.white,
@@ -1046,7 +1046,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide:
-                    const BorderSide(color: GlayaColors.berry, width: 2),
+                    BorderSide(color: GlayaColors.berry, width: 2),
               ),
               filled: true,
               fillColor: Colors.white,
@@ -1063,7 +1063,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide:
-                    const BorderSide(color: GlayaColors.berry, width: 2),
+                    BorderSide(color: GlayaColors.berry, width: 2),
               ),
               filled: true,
               fillColor: Colors.white,
@@ -1084,7 +1084,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.store_outlined, color: GlayaColors.berry),
+                Icon(Icons.store_outlined, color: GlayaColors.berry),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

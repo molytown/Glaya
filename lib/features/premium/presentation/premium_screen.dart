@@ -165,7 +165,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.check_circle, color: GlayaColors.berry, size: 16),
+                Icon(Icons.check_circle, color: GlayaColors.berry, size: 16),
                 const SizedBox(width: 8),
                 Expanded(child: Text(f, style: const TextStyle(fontSize: 14))),
               ],

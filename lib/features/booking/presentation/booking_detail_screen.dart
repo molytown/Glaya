@@ -394,7 +394,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           _embeddedHeader(),
           Expanded(
             child: _isLoading
-                ? const Center(
+                ? Center(
                     child: CircularProgressIndicator(color: GlayaColors.berry))
                 : _booking == null
                     ? _buildEmpty()
@@ -428,7 +428,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         ),
       ),
       body: _isLoading
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: GlayaColors.berry))
           : _booking == null
               ? _buildEmpty()
@@ -599,7 +599,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                     radius: 20,
                     backgroundColor: GlayaColors.berry.withValues(alpha: 0.15),
                     child: Text(proInitial,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: GlayaColors.berry)),
                   ),
@@ -917,7 +917,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           label: Text(label),
           style: OutlinedButton.styleFrom(
             foregroundColor: GlayaColors.berry,
-            side: const BorderSide(color: GlayaColors.berry),
+            side: BorderSide(color: GlayaColors.berry),
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),

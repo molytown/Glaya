@@ -121,7 +121,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _messages.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -193,7 +193,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(24),
-                        borderSide: const BorderSide(color: GlayaColors.berry),
+                        borderSide: BorderSide(color: GlayaColors.berry),
                       ),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 20,
@@ -205,7 +205,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
                 ),
                 const SizedBox(width: 12),
                 Container(
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: GlayaColors.berry,
                     shape: BoxShape.circle,
                   ),

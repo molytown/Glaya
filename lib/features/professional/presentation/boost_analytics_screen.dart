@@ -164,7 +164,7 @@ class _BoostAnalyticsScreenState extends ConsumerState<BoostAnalyticsScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [GlayaColors.berry, Color(0xFF880E4F)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,

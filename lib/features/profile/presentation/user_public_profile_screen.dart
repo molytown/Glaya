@@ -119,7 +119,7 @@ class _UserPublicProfileScreenState extends State<UserPublicProfileScreen> {
                               Flexible(
                                 child: Text(
                                   _displayName,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 22,
                                     fontWeight: FontWeight.w700,
                                     color: GlayaColors.textPrimary,

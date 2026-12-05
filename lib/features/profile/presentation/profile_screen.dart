@@ -297,7 +297,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 child: Text(
                   _error!,
                   style:
-                      const TextStyle(fontSize: 13, color: GlayaColors.berry),
+                      TextStyle(fontSize: 13, color: GlayaColors.berry),
                 ),
               ),
               const SizedBox(height: 14),
@@ -410,7 +410,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.camera_alt,
                               color: GlayaColors.berry,
                               size: 20,
@@ -420,7 +420,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                               _selectedImagePath != null
                                   ? 'Change Photo'
                                   : 'Upload Photo',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 color: GlayaColors.berry,
                                 fontWeight: FontWeight.w600,
@@ -505,7 +505,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                       ),
                     ),
                     if (_selectedLocation != null)
-                      const Icon(Icons.check_circle,
+                      Icon(Icons.check_circle,
                           size: 18, color: GlayaColors.berry)
                     else
                       Icon(
@@ -589,7 +589,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: GlayaColors.berry, width: 2),
+              borderSide: BorderSide(color: GlayaColors.berry, width: 2),
             ),
             filled: true,
             fillColor: const Color(0xFFFAFAFA),
@@ -618,7 +618,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
           obscureText: !_showPassword,
           style: const TextStyle(fontSize: 14, color: Color(0xFF1A1A1A)),
           decoration: InputDecoration(
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.lock_outline,
               color: GlayaColors.berry,
               size: 18,
@@ -643,7 +643,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: GlayaColors.berry, width: 2),
+              borderSide: BorderSide(color: GlayaColors.berry, width: 2),
             ),
             filled: true,
             fillColor: const Color(0xFFFAFAFA),
@@ -674,7 +674,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
           keyboardType: TextInputType.multiline,
           style: const TextStyle(fontSize: 14, color: Color(0xFF1A1A1A)),
           decoration: InputDecoration(
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.edit_note,
               color: GlayaColors.berry,
               size: 18,
@@ -689,7 +689,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: GlayaColors.berry, width: 2),
+              borderSide: BorderSide(color: GlayaColors.berry, width: 2),
             ),
             filled: true,
             fillColor: const Color(0xFFFAFAFA),
@@ -710,7 +710,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: GlayaColors.berry.withValues(alpha: 0.3)),
       ),
-      child: const Icon(Icons.person, size: 40, color: GlayaColors.berry),
+      child: Icon(Icons.person, size: 40, color: GlayaColors.berry),
     );
   }
 }
@@ -1051,7 +1051,7 @@ class _ProfessionalEditSheetState extends State<_ProfessionalEditSheet> {
               ),
               child: Text(
                 _error!,
-                style: const TextStyle(fontSize: 13, color: GlayaColors.berry),
+                style: TextStyle(fontSize: 13, color: GlayaColors.berry),
               ),
             ),
             const SizedBox(height: 14),
@@ -1259,14 +1259,14 @@ class _ProfessionalEditSheetState extends State<_ProfessionalEditSheet> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.camera_alt,
+                    Icon(Icons.camera_alt,
                         color: GlayaColors.berry, size: 20),
                     const SizedBox(width: 8),
                     Text(
                       _selectedImagePath != null
                           ? 'Change Photo'
                           : 'Upload Photo',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         color: GlayaColors.berry,
                         fontWeight: FontWeight.w600,
@@ -1328,7 +1328,7 @@ class _ProfessionalEditSheetState extends State<_ProfessionalEditSheet> {
         ),
         const SizedBox(height: 6),
         if (_categories.isEmpty)
-          const Center(
+          Center(
             child: Padding(
               padding: EdgeInsets.all(16),
               child: CircularProgressIndicator(color: GlayaColors.berry),
@@ -1420,7 +1420,7 @@ class _ProfessionalEditSheetState extends State<_ProfessionalEditSheet> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: GlayaColors.berry),
+              borderSide: BorderSide(color: GlayaColors.berry),
             ),
             contentPadding: const EdgeInsets.symmetric(
                 horizontal: 12, vertical: 14),
@@ -1477,7 +1477,7 @@ class _ProfessionalEditSheetState extends State<_ProfessionalEditSheet> {
               ),
             ),
             if (_selectedLocation != null)
-              const Icon(Icons.check_circle,
+              Icon(Icons.check_circle,
                   size: 18, color: GlayaColors.berry)
             else
               Icon(Icons.arrow_forward_ios,
@@ -1524,7 +1524,7 @@ class _ProfessionalEditSheetState extends State<_ProfessionalEditSheet> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: GlayaColors.berry),
+              borderSide: BorderSide(color: GlayaColors.berry),
             ),
             contentPadding: const EdgeInsets.symmetric(
                 horizontal: 12, vertical: 14),
@@ -1552,7 +1552,7 @@ class _ProfessionalEditSheetState extends State<_ProfessionalEditSheet> {
           obscureText: !_showPassword,
           style: const TextStyle(color: Color(0xFF1A1A1A)),
           decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.lock_outline, color: GlayaColors.berry),
+            prefixIcon: Icon(Icons.lock_outline, color: GlayaColors.berry),
             suffixIcon: IconButton(
               icon: Icon(
                 _showPassword ? Icons.visibility_off : Icons.visibility,
@@ -1572,7 +1572,7 @@ class _ProfessionalEditSheetState extends State<_ProfessionalEditSheet> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: GlayaColors.berry),
+              borderSide: BorderSide(color: GlayaColors.berry),
             ),
             contentPadding: const EdgeInsets.symmetric(
                 horizontal: 12, vertical: 14),
@@ -1591,7 +1591,7 @@ class _ProfessionalEditSheetState extends State<_ProfessionalEditSheet> {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: GlayaColors.berry.withValues(alpha: 0.3)),
       ),
-      child: const Icon(Icons.person, size: 40, color: GlayaColors.berry),
+      child: Icon(Icons.person, size: 40, color: GlayaColors.berry),
     );
   }
 }
@@ -1936,7 +1936,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final isDesktop = MediaQuery.of(context).size.width >= 1024;
     final body = _isLoading
-        ? const Center(
+        ? Center(
             child: CircularProgressIndicator(color: GlayaColors.berry),
           )
         : _role == 'customer'
@@ -2103,7 +2103,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               color: Colors.white,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.edit,
                               size: 15,
                               color: GlayaColors.berry,
@@ -2409,7 +2409,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           await ref.read(authNotifierProvider.notifier).refreshUser();
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                 content: Text('Profile updated successfully'),
                 backgroundColor: GlayaColors.berry,
                 duration: Duration(seconds: 2),
@@ -2502,7 +2502,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 color: GlayaColors.berry.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.edit, size: 16, color: GlayaColors.berry),
@@ -2547,7 +2547,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const Spacer(),
               GestureDetector(
                 onTap: () => context.push('/loyalty'),
-                child: const Row(
+                child: Row(
                   children: [
                     Text(
                       'View Reputation Details',
@@ -2582,7 +2582,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       value: score / 100.0,
                       strokeWidth: 6,
                       backgroundColor: GlayaColors.blushPink,
-                      valueColor: const AlwaysStoppedAnimation<Color>(
+                      valueColor: AlwaysStoppedAnimation<Color>(
                         GlayaColors.roseGold,
                       ),
                     ),
@@ -2622,7 +2622,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     const SizedBox(height: 4),
                     Text(
                       '$score/100',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
                         color: GlayaColors.berry,
@@ -2664,7 +2664,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     const SizedBox(width: 6),
                     Text(
                       tierLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: GlayaColors.berry,
@@ -2699,7 +2699,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   Text(
                     '${(levelProgress * 100).toInt()}%',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: GlayaColors.berry,
@@ -2713,7 +2713,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 child: LinearProgressIndicator(
                   value: levelProgress,
                   backgroundColor: GlayaColors.blushPink,
-                  valueColor: const AlwaysStoppedAnimation<Color>(
+                  valueColor: AlwaysStoppedAnimation<Color>(
                     GlayaColors.roseGold,
                   ),
                   minHeight: 8,
@@ -2740,7 +2740,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             Text(
               '${(pct * 100).toInt()}%',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: GlayaColors.berry,
@@ -2754,7 +2754,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: LinearProgressIndicator(
             value: pct,
             backgroundColor: GlayaColors.blushPink,
-            valueColor: const AlwaysStoppedAnimation<Color>(
+            valueColor: AlwaysStoppedAnimation<Color>(
               GlayaColors.roseGold,
             ),
             minHeight: 8,
@@ -2843,7 +2843,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const Spacer(),
               GestureDetector(
                 onTap: () => context.push('/services'),
-                child: const Row(
+                child: Row(
                   children: [
                     Text(
                       'Manage Services',
@@ -2886,7 +2886,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const Spacer(),
               GestureDetector(
                 onTap: () => context.push('/portfolio'),
-                child: const Row(
+                child: Row(
                   children: [
                     Text(
                       'Manage Portfolio',
@@ -2998,7 +2998,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   color: GlayaColors.berry.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.spa_outlined,
                   color: GlayaColors.berry,
                   size: 22,
@@ -3068,12 +3068,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   onPressed: bookingId != null
                       ? () => showBookingChatDialog(context, bookingId)
                       : null,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.chat_bubble_outline,
                     size: 16,
                     color: GlayaColors.berry,
                   ),
-                  label: const Text(
+                  label: Text(
                     'Chat',
                     style: TextStyle(
                       fontSize: 12,
@@ -3082,7 +3082,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: GlayaColors.berry),
+                    side: BorderSide(color: GlayaColors.berry),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -3096,12 +3096,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   onPressed: bookingId != null
                       ? () => context.push('/call/$bookingId')
                       : null,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.phone_outlined,
                     size: 16,
                     color: GlayaColors.berry,
                   ),
-                  label: const Text(
+                  label: Text(
                     'Call',
                     style: TextStyle(
                       fontSize: 12,
@@ -3110,7 +3110,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: GlayaColors.berry),
+                    side: BorderSide(color: GlayaColors.berry),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -3160,7 +3160,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.account_balance_wallet_outlined,
                 color: GlayaColors.berry,
                 size: 18,
@@ -3241,7 +3241,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Transactions',
                     style: TextStyle(
                       fontSize: 13,
@@ -3393,7 +3393,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           LinearProgressIndicator(
             value: progress,
             backgroundColor: const Color(0xFFEEEEEE),
-            valueColor: const AlwaysStoppedAnimation<Color>(GlayaColors.berry),
+            valueColor: AlwaysStoppedAnimation<Color>(GlayaColors.berry),
             minHeight: 6,
             borderRadius: BorderRadius.circular(3),
           ),
@@ -3585,7 +3585,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget _buildReelsSection() {
     if (_isLoadingReels) {
       return _sectionCard(
-        child: const Center(
+        child: Center(
           child: Padding(
             padding: EdgeInsets.all(16),
             child: CircularProgressIndicator(color: GlayaColors.berry),
@@ -3915,7 +3915,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: Center(
             child: Text(
               msg,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 color: GlayaColors.berry,
                 fontWeight: FontWeight.w600,
@@ -3975,7 +3975,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
 
   // Glaya color scheme — mirrors the React app palette.
   // Ambassadors get the gold theme (matches ambassador_screen.dart / React).
-  static const ink = GlayaColors.textPrimary; // #1A1A2E
+  static final ink = GlayaColors.textPrimary; // #1A1A2E
   static const muted = Color(0xFF000000); // #6B7280
   static const line = GlayaColors.divider; // #E5E7EB
   static const switchOff = Color(0xFF000000); // #9CA3AF
@@ -4171,7 +4171,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
   Widget _header() => Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
+          Text(
             'Profile',
             style: TextStyle(
               fontSize: 30,
@@ -4186,7 +4186,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
             child: IconButton(
               tooltip: 'Settings',
               onPressed: () => context.push('/settings'),
-              icon: const Icon(Icons.settings_outlined, color: ink),
+              icon: Icon(Icons.settings_outlined, color: ink),
               constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
             ),
           ),
@@ -4228,7 +4228,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
                           Flexible(
                             child: Text(
                               widget.displayName,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w700,
                                 color: ink,
@@ -4712,7 +4712,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
           child: Column(
             children: [
-              Text(value, style: const TextStyle(fontSize: 24, color: ink)),
+              Text(value, style: TextStyle(fontSize: 24, color: ink)),
               Text(label, style: const TextStyle(fontSize: 12, color: muted)),
             ],
           ),
@@ -4778,7 +4778,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
                   : _tab == BookingTab.past
                       ? 'No past bookings'
                       : 'No saved professionals',
-              style: const TextStyle(fontSize: 16, color: ink),
+              style: TextStyle(fontSize: 16, color: ink),
             ),
             const SizedBox(height: 8),
             Text(
@@ -4807,7 +4807,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
                     children: [
                       Text(
                         item.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: ink,
@@ -4844,7 +4844,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(item.when,
-                    style: const TextStyle(fontSize: 14, color: ink)),
+                    style: TextStyle(fontSize: 14, color: ink)),
                 FilledButton(
                   onPressed: () => context.push('/bookings'),
                   style: FilledButton.styleFrom(
@@ -4943,7 +4943,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Appointment reminders',
                       style: TextStyle(fontSize: 15, color: ink),
                     ),
@@ -4978,7 +4978,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(label, style: const TextStyle(fontSize: 15, color: ink)),
+                Text(label, style: TextStyle(fontSize: 15, color: ink)),
                 Row(
                   children: [
                     if (trailingText != null)

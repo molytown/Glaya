@@ -64,7 +64,7 @@ class ProServicesPage extends ConsumerWidget {
           );
         },
         loading: () =>
-            const Center(child: CircularProgressIndicator(color: GlayaColors.berry)),
+            Center(child: CircularProgressIndicator(color: GlayaColors.berry)),
         error: (_, __) => const Center(
           child: Text('Could not load services',
               style: TextStyle(color: Color(0xFF000000))),
@@ -126,18 +126,18 @@ class _ServiceImageCard extends ConsumerWidget {
                       fit: BoxFit.cover,
                       placeholder: (_, __) => Container(
                         color: GlayaColors.pinkLight,
-                        child: const Icon(Icons.spa,
+                        child: Icon(Icons.spa,
                             color: GlayaColors.berry, size: 36),
                       ),
                       errorWidget: (_, __, ___) => Container(
                         color: GlayaColors.pinkLight,
-                        child: const Icon(Icons.spa,
+                        child: Icon(Icons.spa,
                             color: GlayaColors.berry, size: 36),
                       ),
                     )
                   : Container(
                       color: GlayaColors.pinkLight,
-                      child: const Icon(Icons.spa,
+                      child: Icon(Icons.spa,
                           color: GlayaColors.berry, size: 36),
                     ),
               // Bottom scrim

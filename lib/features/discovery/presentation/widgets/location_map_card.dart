@@ -213,15 +213,15 @@ class _LocationMapCardState extends ConsumerState<LocationMapCard> {
                       launchUrl(mapUri, mode: LaunchMode.externalApplication);
                     }
                   },
-                  icon: const Icon(Icons.directions_outlined,
+                  icon: Icon(Icons.directions_outlined,
                       size: 18, color: GlayaColors.berry),
-                  label: const Text('Get Directions',
+                  label: Text('Get Directions',
                       style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: GlayaColors.berry)),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: GlayaColors.berry),
+                    side: BorderSide(color: GlayaColors.berry),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10)),

@@ -54,7 +54,7 @@ class ServicesSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text('Services',
                     style: TextStyle(
                         fontSize: 18,
@@ -65,7 +65,7 @@ class ServicesSection extends StatelessWidget {
                 TextButton(
                   onPressed: () =>
                       context.push('/professional/${professional.id}/services'),
-                  child: const Text('See All',
+                  child: Text('See All',
                       style: TextStyle(
                           color: GlayaColors.berry,
                           fontWeight: FontWeight.w700)),
@@ -181,18 +181,18 @@ class ServiceCard extends ConsumerWidget {
                       fit: BoxFit.cover,
                       placeholder: (_, __) => Container(
                         color: GlayaColors.pinkLight,
-                        child: const Icon(Icons.spa,
+                        child: Icon(Icons.spa,
                             color: GlayaColors.berry, size: 32),
                       ),
                       errorWidget: (_, __, ___) => Container(
                         color: GlayaColors.pinkLight,
-                        child: const Icon(Icons.spa,
+                        child: Icon(Icons.spa,
                             color: GlayaColors.berry, size: 32),
                       ),
                     )
                   : Container(
                       color: GlayaColors.pinkLight,
-                      child: const Icon(Icons.spa,
+                      child: Icon(Icons.spa,
                           color: GlayaColors.berry, size: 32),
                     ),
             ),
@@ -205,7 +205,7 @@ class ServiceCard extends ConsumerWidget {
                   children: [
                     Text(
                       service.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: GlayaColors.textPrimary),
@@ -218,7 +218,7 @@ class ServiceCard extends ConsumerWidget {
                             fontSize: 11, color: Color(0xFF000000))),
                     const SizedBox(height: 2),
                     Text('$currencySymbol $displayPrice',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                             color: GlayaColors.berry)),

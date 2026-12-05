@@ -104,11 +104,11 @@ class _TeamMemberCard extends StatelessWidget {
                       imageUrl: photo!,
                       fit: BoxFit.cover,
                       placeholder: (_, __) =>
-                          const Icon(Icons.person, color: GlayaColors.berry),
+                          Icon(Icons.person, color: GlayaColors.berry),
                       errorWidget: (_, __, ___) =>
-                          const Icon(Icons.person, color: GlayaColors.berry),
+                          Icon(Icons.person, color: GlayaColors.berry),
                     )
-                  : const Icon(Icons.person, color: GlayaColors.berry),
+                  : Icon(Icons.person, color: GlayaColors.berry),
             ),
           ),
           const SizedBox(height: 8),

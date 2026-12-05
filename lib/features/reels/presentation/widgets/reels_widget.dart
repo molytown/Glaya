@@ -158,7 +158,7 @@ class _ReelsWidgetState extends State<ReelsWidget> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text.rich(
+              Text.rich(
                 TextSpan(
                   children: [
                     TextSpan(
@@ -182,7 +182,7 @@ class _ReelsWidgetState extends State<ReelsWidget> {
               ),
               TextButton(
                 onPressed: () => context.push('/reels'),
-                child: const Text(
+                child: Text(
                   'View all',
                   style: TextStyle(
                     color: GlayaColors.berry,

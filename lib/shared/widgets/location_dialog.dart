@@ -201,7 +201,7 @@ class _LocationDialogState extends State<LocationDialog> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.location_on, size: 20, color: GlayaColors.berry),
+                    Icon(Icons.location_on, size: 20, color: GlayaColors.berry),
                     const SizedBox(width: 8),
                     const Expanded(
                       child: Text(
@@ -264,7 +264,7 @@ class _LocationDialogState extends State<LocationDialog> {
                                 height: 16,
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
-                            : const Icon(Icons.my_location, color: GlayaColors.berry),
+                            : Icon(Icons.my_location, color: GlayaColors.berry),
                       ),
                     ),
                   ],
@@ -291,7 +291,7 @@ class _LocationDialogState extends State<LocationDialog> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.location_on, size: 16, color: GlayaColors.berry),
+                          Icon(Icons.location_on, size: 16, color: GlayaColors.berry),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -327,7 +327,7 @@ class _LocationDialogState extends State<LocationDialog> {
                                     height: 16,
                                     child: CircularProgressIndicator(strokeWidth: 2),
                                   )
-                                : const Text(
+                                : Text(
                                     'Use current location',
                                     style: TextStyle(
                                       fontSize: 14,

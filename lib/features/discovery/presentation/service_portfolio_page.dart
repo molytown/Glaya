@@ -148,7 +148,7 @@ class _ServicePortfolioPageState extends ConsumerState<ServicePortfolioPage> {
         elevation: 0,
       ),
       body: _isLoading
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: GlayaColors.vibrantPink))
           : _galleries.isEmpty
               ? Center(
@@ -179,7 +179,7 @@ class _ServicePortfolioPageState extends ConsumerState<ServicePortfolioPage> {
                     itemCount: _galleries.length + (_isLoadingMore ? 1 : 0),
                     itemBuilder: (context, index) {
                       if (index == _galleries.length) {
-                        return const Center(
+                        return Center(
                           child: Padding(
                             padding: EdgeInsets.all(16.0),
                             child: CircularProgressIndicator(

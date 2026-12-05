@@ -51,7 +51,7 @@ class TrustBanner extends StatelessWidget {
             style: const TextStyle(fontSize: 12, color: Color(0xFF6B6B6B))),
         const SizedBox(height: 4),
         Text(value,
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: GlayaColors.berry)),

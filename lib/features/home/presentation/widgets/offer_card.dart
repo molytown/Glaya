@@ -37,7 +37,7 @@ class OfferCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: GlayaColors.textPrimary,
@@ -76,7 +76,7 @@ class OfferCard extends StatelessWidget {
           Container(
             width: 50,
             height: 50,
-            decoration: const BoxDecoration(color: GlayaColors.berry, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: GlayaColors.berry, shape: BoxShape.circle),
             child: Center(
               child: Text(
                 discountLabel,

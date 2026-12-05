@@ -120,7 +120,7 @@ class SalonProfileHeader extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.location_on_outlined,
                           size: 14,
                           color: GlayaColors.berry,
@@ -209,12 +209,12 @@ class SalonProfileHeader extends StatelessWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () => context.push('/chat/list'),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.chat_bubble_outline,
                     size: 18,
                     color: GlayaColors.berry,
                   ),
-                  label: const Text(
+                  label: Text(
                     'Message',
                     style: TextStyle(
                       fontSize: 13,
@@ -223,7 +223,7 @@ class SalonProfileHeader extends StatelessWidget {
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: GlayaColors.berry),
+                    side: BorderSide(color: GlayaColors.berry),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -247,12 +247,12 @@ class SalonProfileHeader extends StatelessWidget {
                       launchUrl(mapUri, mode: LaunchMode.externalApplication);
                     }
                   },
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.directions_outlined,
                     size: 18,
                     color: GlayaColors.berry,
                   ),
-                  label: const Text(
+                  label: Text(
                     'Directions',
                     style: TextStyle(
                       fontSize: 13,
@@ -261,7 +261,7 @@ class SalonProfileHeader extends StatelessWidget {
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: GlayaColors.berry),
+                    side: BorderSide(color: GlayaColors.berry),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -281,12 +281,12 @@ class SalonProfileHeader extends StatelessWidget {
                       }
                     }
                   },
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.phone_outlined,
                     size: 18,
                     color: GlayaColors.berry,
                   ),
-                  label: const Text(
+                  label: Text(
                     'Call',
                     style: TextStyle(
                       fontSize: 13,
@@ -295,7 +295,7 @@ class SalonProfileHeader extends StatelessWidget {
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: GlayaColors.berry),
+                    side: BorderSide(color: GlayaColors.berry),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),

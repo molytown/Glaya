@@ -94,7 +94,7 @@ class _PhotoReelsWidgetState extends ConsumerState<PhotoReelsWidget> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text.rich(
+              Text.rich(
                 TextSpan(
                   children: [
                     TextSpan(
@@ -118,7 +118,7 @@ class _PhotoReelsWidgetState extends ConsumerState<PhotoReelsWidget> {
               ),
               TextButton(
                 onPressed: () => context.push('/reels'),
-                child: const Text(
+                child: Text(
                   'View all',
                   style: TextStyle(
                     color: GlayaColors.berry,

@@ -49,7 +49,7 @@ class PopularServicesPage extends ConsumerWidget {
             ),
           );
         },
-        loading: () => const Center(
+        loading: () => Center(
             child: CircularProgressIndicator(color: GlayaColors.berry)),
         error: (_, __) => const Center(
           child: Padding(
@@ -120,7 +120,7 @@ class _ServiceTile extends StatelessWidget {
               alignment: Alignment.center,
               child: Text(
                 '#$rank',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
                   color: GlayaColors.berry,
@@ -140,14 +140,14 @@ class _ServiceTile extends StatelessWidget {
                         width: 64,
                         height: 64,
                         color: GlayaColors.pinkLight,
-                        child: const Icon(Icons.spa,
+                        child: Icon(Icons.spa,
                             color: GlayaColors.berry, size: 24),
                       ),
                       errorWidget: (_, __, ___) => Container(
                         width: 64,
                         height: 64,
                         color: GlayaColors.pinkLight,
-                        child: const Icon(Icons.spa,
+                        child: Icon(Icons.spa,
                             color: GlayaColors.berry, size: 24),
                       ),
                     )
@@ -155,7 +155,7 @@ class _ServiceTile extends StatelessWidget {
                       width: 64,
                       height: 64,
                       color: GlayaColors.pinkLight,
-                      child: const Icon(Icons.spa,
+                      child: Icon(Icons.spa,
                           color: GlayaColors.berry, size: 24),
                     ),
             ),
@@ -167,7 +167,7 @@ class _ServiceTile extends StatelessWidget {
                 children: [
                   Text(
                     name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: GlayaColors.textPrimary,
@@ -184,7 +184,7 @@ class _ServiceTile extends StatelessWidget {
                         backgroundImage:
                             proPhoto != null ? NetworkImage(proPhoto) : null,
                         child: proPhoto == null
-                            ? const Icon(Icons.person,
+                            ? Icon(Icons.person,
                                 size: 12, color: GlayaColors.berry)
                             : null,
                       ),
@@ -212,7 +212,7 @@ class _ServiceTile extends StatelessWidget {
                         Text(
                           num.tryParse(rating.toString())?.toStringAsFixed(1) ??
                               rating.toString(),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: GlayaColors.textPrimary,
@@ -238,7 +238,7 @@ class _ServiceTile extends StatelessWidget {
             if (price != null)
               Text(
                 '$currency ${NumberFormat('#,##0').format(num.tryParse(price.toString()) ?? 0)}+',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
                   color: GlayaColors.berry,

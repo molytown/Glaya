@@ -107,7 +107,7 @@ class _WhyCustomersLoveGlayaSectionState
               ),
               GestureDetector(
                 onTap: () => context.push('/reviews'),
-                child: const Row(
+                child: Row(
                   children: [
                     Text(
                       'View all',
@@ -118,7 +118,7 @@ class _WhyCustomersLoveGlayaSectionState
                       ),
                     ),
                     SizedBox(width: 4),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right,
                       size: 13,
                       color: GlayaColors.berry,
@@ -237,7 +237,7 @@ class _ReviewCard extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: GlayaColors.berry,
                   shape: BoxShape.circle,
                 ),

@@ -62,7 +62,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             border: InputBorder.none,
             suffixIcon: _controller.text.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(Icons.clear, color: GlayaColors.berry),
+                    icon: Icon(Icons.clear, color: GlayaColors.berry),
                     onPressed: () {
                       _controller.clear();
                       setState(() => _query = '');
@@ -189,7 +189,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       : null,
                   child: user?['photoUrl'] == null
                       ? Text((user?['name'] as String? ?? '?')[0].toUpperCase(),
-                          style: const TextStyle(
+                          style: TextStyle(
                               color: GlayaColors.berry,
                               fontWeight: FontWeight.bold))
                       : null,
@@ -274,7 +274,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child:
-                      const Icon(Icons.content_cut, color: GlayaColors.berry),
+                      Icon(Icons.content_cut, color: GlayaColors.berry),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -297,7 +297,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ),
                 Text(
                   '\$${(s['price'] as num?)?.toStringAsFixed(0) ?? '0'}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: GlayaColors.berry,
                     fontSize: 16,
