@@ -112,12 +112,13 @@ class HomeAppHeader extends ConsumerWidget {
                   onPressed: () {
                     showDialog(
                       context: context,
-                      builder: (context) => AlertDialog(
+                      builder: (dialogContext) => AlertDialog(
                         contentPadding: EdgeInsets.zero,
                         backgroundColor: Colors.transparent,
                         elevation: 0,
                         content: NotificationPopup(
-                          onClose: () => Navigator.pop(context),
+                          onClose: () => Navigator.pop(dialogContext),
+                          actionContext: context,
                         ),
                       ),
                     );

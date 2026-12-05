@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -112,8 +113,19 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     }
                     _markAsRead(notification['id'] as String);
                     if (mounted) {
-                      final payload =
-                          notification['payload'] as Map<String, dynamic>?;
+                      final rawPayload = notification['payload'];
+                      Map<String, dynamic>? payload;
+                      if (rawPayload is Map) {
+                        payload = rawPayload.cast<String, dynamic>();
+                      } else if (rawPayload is String &&
+                          rawPayload.isNotEmpty) {
+                        try {
+                          final decoded = jsonDecode(rawPayload);
+                          if (decoded is Map) {
+                            payload = decoded.cast<String, dynamic>();
+                          }
+                        } catch (_) {}
+                      }
                       final reelId = payload?['reelId'] as String?;
                       final albumId = payload?['albumId']?.toString();
                       final bookingId = payload?['bookingId'] as String?;

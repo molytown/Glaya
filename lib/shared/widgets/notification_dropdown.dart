@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -164,7 +165,16 @@ class _NotificationDropdownState extends ConsumerState<NotificationDropdown> {
     }
     _markAsRead(notification['id'] as String);
     if (mounted) {
-      final payload = notification['payload'] as Map<String, dynamic>?;
+      final rawPayload = notification['payload'];
+      Map<String, dynamic>? payload;
+      if (rawPayload is Map) {
+        payload = rawPayload.cast<String, dynamic>();
+      } else if (rawPayload is String && rawPayload.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(rawPayload);
+          if (decoded is Map) payload = decoded.cast<String, dynamic>();
+        } catch (_) {}
+      }
       final reelId = payload?['reelId'] as String?;
       final bookingId = payload?['bookingId'] as String?;
       if (reelId != null) {

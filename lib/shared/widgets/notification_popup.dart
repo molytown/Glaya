@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,7 +13,11 @@ import 'booking_detail_slide_out.dart';
 class NotificationPopup extends ConsumerStatefulWidget {
   final VoidCallback onClose;
 
-  const NotificationPopup({super.key, required this.onClose});
+  /// Context outside the dialog route — used for navigation after [onClose]
+  /// pops the dialog (the popup's own context is deactivated by then).
+  final BuildContext? actionContext;
+
+  const NotificationPopup({super.key, required this.onClose, this.actionContext});
 
   @override
   ConsumerState<NotificationPopup> createState() => _NotificationPopupState();
@@ -48,6 +53,18 @@ class _NotificationPopupState extends ConsumerState<NotificationPopup> {
     } catch (e) {
       // Silently fail
     }
+  }
+
+  Map<String, dynamic>? _payloadOf(Map<String, dynamic> notification) {
+    final payload = notification['payload'];
+    if (payload is Map) return payload.cast<String, dynamic>();
+    if (payload is String && payload.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(payload);
+        if (decoded is Map) return decoded.cast<String, dynamic>();
+      } catch (_) {}
+    }
+    return null;
   }
 
   Future<void> _markAsRead(String id) async {
@@ -164,8 +181,8 @@ class _NotificationPopupState extends ConsumerState<NotificationPopup> {
                             read: read,
                             createdAt: createdAt,
                             onTap: () {
-                              final bookingId = notification['payload']
-                                  ?['bookingId'] as String?;
+                              final payload = _payloadOf(notification);
+                              final bookingId = payload?['bookingId'] as String?;
                               final type = notification['type'] as String?;
                               final isChat = type?.contains('chat') == true ||
                                   type?.contains('message') == true;
@@ -186,11 +203,16 @@ class _NotificationPopupState extends ConsumerState<NotificationPopup> {
                               }
                               if (bookingId != null) {
                                 widget.onClose();
+                                // Use a context outside the dialog — the
+                                // popup's own context is deactivated by onClose
+                                final actionCtx =
+                                    widget.actionContext ?? context;
                                 // Open chat dialog for chat notifications, navigate for others
                                 if (isChat) {
-                                  showBookingChatDialog(context, bookingId);
+                                  showBookingChatDialog(actionCtx, bookingId);
                                 } else {
-                                  showBookingDetailSlideOut(context, bookingId);
+                                  showBookingDetailSlideOut(
+                                      actionCtx, bookingId);
                                 }
                               }
                             },
