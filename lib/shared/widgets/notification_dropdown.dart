@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -6,11 +5,8 @@ import '../services/api_service.dart';
 import '../providers/notification_provider.dart';
 import '../theme/colors.dart';
 import '../theme/text_styles.dart';
-import '../../features/reels/data/models/reel_model.dart';
-import '../../features/reels/presentation/reel_screen.dart';
-import '../services/config_service.dart';
 import '../providers/chat_bubble_provider.dart';
-import 'booking_detail_slide_out.dart';
+import 'notification_actions.dart';
 
 /// Desktop notification dropdown widget — appears below the notification icon
 /// with a scrollable list and "Mark all as read" button.
@@ -90,67 +86,6 @@ class _NotificationDropdownState extends ConsumerState<NotificationDropdown> {
     return Icons.notifications;
   }
 
-  Future<void> _openReelFromNotification(String reelId) async {
-    try {
-      final res = await ApiService.dio.get('/reels/$reelId');
-      final reel = Reel.fromJson(res.data['data'] as Map<String, dynamic>);
-      if (!mounted) return;
-      if (reel.isPhoto) {
-        final url = ConfigService().replaceLocalhost(reel.videoUrl);
-        showDialog(
-          context: context,
-          builder: (_) => Dialog(
-            backgroundColor: Color(0xFF000000),
-            insetPadding: EdgeInsets.zero,
-            child: Stack(
-              children: [
-                InteractiveViewer(
-                  child: Center(
-                    child: Image.network(
-                      url,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Icon(
-                        Icons.broken_image,
-                        color: Colors.white54,
-                        size: 64,
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: 16,
-                  right: 16,
-                  child: IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      } else {
-        if (mounted) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => ReelScreen(
-                reels: [reel],
-                initialIndex: 0,
-                engagement: const {},
-              ),
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to open reel: ${e.toString()}')),
-        );
-      }
-    }
-  }
-
   void _handleNotificationTap(Map<String, dynamic> notification) {
     final type = notification['type'] as String?;
     final isChat =
@@ -165,24 +100,11 @@ class _NotificationDropdownState extends ConsumerState<NotificationDropdown> {
     }
     _markAsRead(notification['id'] as String);
     if (mounted) {
-      final rawPayload = notification['payload'];
-      Map<String, dynamic>? payload;
-      if (rawPayload is Map) {
-        payload = rawPayload.cast<String, dynamic>();
-      } else if (rawPayload is String && rawPayload.isNotEmpty) {
-        try {
-          final decoded = jsonDecode(rawPayload);
-          if (decoded is Map) payload = decoded.cast<String, dynamic>();
-        } catch (_) {}
-      }
-      final reelId = payload?['reelId'] as String?;
-      final bookingId = payload?['bookingId'] as String?;
-      if (reelId != null) {
-        _openReelFromNotification(reelId);
-      } else if (bookingId != null) {
-        widget.onClose();
-        showBookingDetailSlideOut(context, bookingId);
-      }
+      // onClose unmounts this dropdown — defer it until the target route
+      // closes so the context stays valid for async targets (reel fetch).
+      openNotificationTarget(context, notification).whenComplete(() {
+        if (mounted) widget.onClose();
+      });
     }
   }
 

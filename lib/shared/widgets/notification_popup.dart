@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,8 +6,7 @@ import '../../../../shared/services/api_service.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/providers/notification_provider.dart';
 import '../../../../shared/providers/chat_bubble_provider.dart';
-import 'booking_chat_dialog.dart';
-import 'booking_detail_slide_out.dart';
+import 'notification_actions.dart';
 
 class NotificationPopup extends ConsumerStatefulWidget {
   final VoidCallback onClose;
@@ -53,18 +51,6 @@ class _NotificationPopupState extends ConsumerState<NotificationPopup> {
     } catch (e) {
       // Silently fail
     }
-  }
-
-  Map<String, dynamic>? _payloadOf(Map<String, dynamic> notification) {
-    final payload = notification['payload'];
-    if (payload is Map) return payload.cast<String, dynamic>();
-    if (payload is String && payload.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(payload);
-        if (decoded is Map) return decoded.cast<String, dynamic>();
-      } catch (_) {}
-    }
-    return null;
   }
 
   Future<void> _markAsRead(String id) async {
@@ -181,8 +167,6 @@ class _NotificationPopupState extends ConsumerState<NotificationPopup> {
                             read: read,
                             createdAt: createdAt,
                             onTap: () {
-                              final payload = _payloadOf(notification);
-                              final bookingId = payload?['bookingId'] as String?;
                               final type = notification['type'] as String?;
                               final isChat = type?.contains('chat') == true ||
                                   type?.contains('message') == true;
@@ -201,20 +185,12 @@ class _NotificationPopupState extends ConsumerState<NotificationPopup> {
                               } else {
                                 _markAsRead(notification['id'] as String);
                               }
-                              if (bookingId != null) {
-                                widget.onClose();
-                                // Use a context outside the dialog — the
-                                // popup's own context is deactivated by onClose
-                                final actionCtx =
-                                    widget.actionContext ?? context;
-                                // Open chat dialog for chat notifications, navigate for others
-                                if (isChat) {
-                                  showBookingChatDialog(actionCtx, bookingId);
-                                } else {
-                                  showBookingDetailSlideOut(
-                                      actionCtx, bookingId);
-                                }
-                              }
+                              widget.onClose();
+                              // Use a context outside the dialog — the
+                              // popup's own context is deactivated by onClose
+                              final actionCtx =
+                                  widget.actionContext ?? context;
+                              openNotificationTarget(actionCtx, notification);
                             },
                           );
                         },
