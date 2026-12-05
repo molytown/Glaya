@@ -85,7 +85,7 @@ class PriceDisplay extends ConsumerWidget {
   }
 
   Future<double> _convertPrice(double amount, String from, String to) async {
-    if (from == to) return amount;
+    if (from == to || to.isEmpty) return amount;
     try {
       final response = await ApiService.dio.get('/currencies/exchange-rate', queryParameters: {
         'from': from,
@@ -102,7 +102,7 @@ class PriceDisplay extends ConsumerWidget {
 
 // Helper function to convert price synchronously (for use in non-widget contexts)
 Future<double> convertPrice(double amount, String fromCurrency, String toCurrency) async {
-  if (fromCurrency == toCurrency) return amount;
+  if (fromCurrency == toCurrency || toCurrency.isEmpty) return amount;
   
   try {
     final dio = ApiService.dio;

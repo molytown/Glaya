@@ -572,7 +572,9 @@ final convertedPriceProvider =
     FutureProvider.family<double, ({double amount, String fromCurrency})>(
         (ref, params) async {
   final currency = ref.watch(userCurrencyProvider);
-  if (currency == params.fromCurrency) return params.amount;
+  if (currency == null || currency.isEmpty || currency == params.fromCurrency) {
+    return params.amount;
+  }
   try {
     final response =
         await ApiService.dio.get('/currencies/exchange-rate', queryParameters: {

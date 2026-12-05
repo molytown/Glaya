@@ -154,6 +154,7 @@ class _ProfessionalDashboardScreenState
   bool _availabilitySynced = false;
   String _analyticsPeriod = 'week';
   String? _professionalCurrency;
+  final Set<String> _processingBookingIds = {};
 
   // Location picker data
   LatLng? _selectedLocation;
@@ -226,6 +227,8 @@ class _ProfessionalDashboardScreenState
   }
 
   Future<void> _handleBookingAction(String bookingId, String action) async {
+    if (_processingBookingIds.contains(bookingId)) return;
+    setState(() => _processingBookingIds.add(bookingId));
     try {
       await ApiService.dio.put('/bookings/$bookingId/$action');
       ref.invalidate(professionalDashboardProvider);
@@ -234,6 +237,10 @@ class _ProfessionalDashboardScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Action failed: $e'), backgroundColor: _pink),
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _processingBookingIds.remove(bookingId));
       }
     }
   }
@@ -1116,7 +1123,9 @@ class _ProfessionalDashboardScreenState
                     children: [
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () => _handleBookingAction(id, 'accept'),
+                          onPressed: _processingBookingIds.contains(id)
+                              ? null
+                              : () => _handleBookingAction(id, 'accept'),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _green,
                             elevation: 0,
@@ -1139,7 +1148,9 @@ class _ProfessionalDashboardScreenState
                       const SizedBox(width: 8),
                       Expanded(
                         child: OutlinedButton(
-                          onPressed: () => _handleBookingAction(id, 'reject'),
+                          onPressed: _processingBookingIds.contains(id)
+                              ? null
+                              : () => _handleBookingAction(id, 'reject'),
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(color: Colors.grey),
                             minimumSize: const Size(0, 36),
