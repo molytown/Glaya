@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Glaya color palette — magenta theme, with an automatic Christmas theme
-/// (red / white / black) from November 1st through January 5th each year.
+/// (red / green / white) from November 1st through January 5th each year.
 ///   --magenta: #D6006E (vivid magenta)  --magenta-dark: #880E4F
 ///   --magenta-light: #F8BBD0  --magenta-bg: #FCE4EC   --magenta-border: #F48FB1
 ///   --text-dark: #1A1A2E   --text-gray: #6B7280 --text-light: #9CA3AF
@@ -17,22 +17,22 @@ class GlayaColors {
         (now.month == 1 && now.day <= 5);
   }
 
-  // Primary colors — magenta / deep magenta (Christmas: red / deep red)
+  // Primary colors — magenta / deep magenta (Christmas: red / pine green)
   static Color get berry =>
       isChristmasSeason ? const Color(0xFFC8102E) : const Color(0xFFD6006E);
   static Color get vibrantPink =>
       isChristmasSeason ? const Color(0xFFE53935) : const Color(0xFFE91E63);
   static Color get accentPink =>
-      isChristmasSeason ? const Color(0xFF8B0000) : const Color(0xFF880E4F);
+      isChristmasSeason ? const Color(0xFF2E7D32) : const Color(0xFF880E4F);
   static Color get pinkDark =>
-      isChristmasSeason ? const Color(0xFF8B0000) : const Color(0xFF880E4F);
+      isChristmasSeason ? const Color(0xFF1B5E20) : const Color(0xFF880E4F);
   static Color get wineDeep =>
-      isChristmasSeason ? const Color(0xFF1A1A1A) : const Color(0xFF4A0E2E);
+      isChristmasSeason ? const Color(0xFF14532D) : const Color(0xFF4A0E2E);
 
-  // Primary gradient — light → deep (Christmas: bright red → red → black)
+  // Primary gradient — light → deep (Christmas: red → deep red → pine)
   static LinearGradient get berryGradient => isChristmasSeason
       ? const LinearGradient(
-          colors: [Color(0xFFE53935), Color(0xFFC8102E), Color(0xFF1A1A1A)],
+          colors: [Color(0xFFE53935), Color(0xFFC8102E), Color(0xFF1B5E20)],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         )
@@ -85,11 +85,11 @@ class GlayaColors {
   static Color get blushPink =>
       isChristmasSeason ? const Color(0xFFFFF5F5) : const Color(0xFFFCE4EC);
   static Color get mauve =>
-      isChristmasSeason ? const Color(0xFFEF9A9A) : const Color(0xFFE0B0FF);
+      isChristmasSeason ? const Color(0xFF81C784) : const Color(0xFFE0B0FF);
   static Color get accentPurple =>
-      isChristmasSeason ? const Color(0xFF8B0000) : const Color(0xFF7B1FA2);
+      isChristmasSeason ? const Color(0xFF2E7D32) : const Color(0xFF7B1FA2);
   static Color get dustyRose =>
-      isChristmasSeason ? const Color(0xFFB71C1C) : const Color(0xFFD8A7A0);
+      isChristmasSeason ? const Color(0xFF66BB6A) : const Color(0xFFD8A7A0);
   static const Color sageGreen = Color(0xFFBCEAD0);
   static const Color softPeach = Color(0xFFFFDAB9);
 }
