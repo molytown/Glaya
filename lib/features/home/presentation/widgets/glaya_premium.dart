@@ -17,8 +17,8 @@ class GlayaPremiumSection extends StatelessWidget {
           colors: [
             GlayaColors.berry,
             GlayaColors.pinkDark,
-            Color(0xFF7209B7),
-            Color(0xFFB5179E),
+            GlayaColors.accentPurple,
+            GlayaColors.pinkDark,
             GlayaColors.berry,
           ],
         ),

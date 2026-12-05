@@ -376,7 +376,7 @@ class _WalletDialogState extends ConsumerState<WalletDialog> {
                                   radius: 16,
                                   backgroundColor: isCredit
                                       ? const Color(0xFFE8F5E9)
-                                      : const Color(0xFFFFEBEE),
+                                      : GlayaColors.pinkBg,
                                   child: Icon(
                                     isCredit
                                         ? Icons.south_east

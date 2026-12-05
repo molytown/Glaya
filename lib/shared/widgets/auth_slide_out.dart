@@ -314,18 +314,18 @@ class _AuthSlideOutState extends ConsumerState<AuthSlideOut>
                                 onPressed: _isLoading ? null : _handleSubmit,
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.white,
-                                  foregroundColor: const Color(0xFFE91E8C),
+                                  foregroundColor: GlayaColors.vibrantPink,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(25),
                                   ),
                                 ),
                                 child: _isLoading
-                                    ? const SizedBox(
+                                    ? SizedBox(
                                         width: 24,
                                         height: 24,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2,
-                                          color: Color(0xFFE91E8C),
+                                          color: GlayaColors.vibrantPink,
                                         ),
                                       )
                                     : Text(

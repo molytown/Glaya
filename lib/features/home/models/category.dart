@@ -14,8 +14,8 @@ class HomeCategory {
     required this.backgroundColor,
   });
 
-  static const defaults = [
-    HomeCategory(label: 'Hair', slug: 'hair', icon: Icons.content_cut, backgroundColor: Color(0xFFFFE0EC)),
+  static final defaults = [
+    HomeCategory(label: 'Hair', slug: 'hair', icon: Icons.content_cut, backgroundColor: GlayaColors.pinkLight),
     HomeCategory(label: 'Makeup', slug: 'makeup', icon: Icons.face_retouching_natural, backgroundColor: Color(0xFFEDE7F6)),
     HomeCategory(label: 'Nails', slug: 'nails', icon: Icons.brush, backgroundColor: Color(0xFFFFF8E1)),
     HomeCategory(label: 'Skincare', slug: 'skincare', icon: Icons.spa, backgroundColor: Color(0xFFE0F2F1)),
@@ -24,7 +24,7 @@ class HomeCategory {
   ];
 
   static final _palette = [
-    Color(0xFFFFE0EC), Color(0xFFEDE7F6), Color(0xFFFFF8E1),
+    GlayaColors.pinkLight, Color(0xFFEDE7F6), Color(0xFFFFF8E1),
     Color(0xFFE0F2F1), Color(0xFFE8F5E9), GlayaColors.pinkLight,
     Color(0xFFE3F2FD), Color(0xFFF3E5F5), Color(0xFFFFF3E0),
     Color(0xFFE8EAF6), Color(0xFFE0F7FA), Color(0xFFFBE9E7),

@@ -450,10 +450,10 @@ class _ReelCardState extends State<_ReelCard> {
                   padding: const EdgeInsets.symmetric(
                       horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                    gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xFFE91E8C), Color(0xFFFF4081)],
+                      colors: [GlayaColors.vibrantPink, GlayaColors.vibrantPink],
                     ),
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: [

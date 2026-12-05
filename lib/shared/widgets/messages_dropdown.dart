@@ -58,7 +58,7 @@ class _MessagesDropdownState extends ConsumerState<MessagesDropdown> {
   Color _getSenderColor(Map<String, dynamic>? message) {
     if (message == null) return const Color(0xFF000000);
     final type = message['messageType'] as String?;
-    if (type == 'booking') return const Color(0xFFE91E8C);
+    if (type == 'booking') return GlayaColors.vibrantPink;
     if (type == 'support') {
       final senderType = message['senderType'] as String?;
       if (senderType == 'admin') return const Color(0xFFF44336);

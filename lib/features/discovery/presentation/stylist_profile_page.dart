@@ -27,7 +27,7 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
 
   final Color primaryColor = GlayaColors.berry;
   final Color lightPink = GlayaColors.pinkLight;
-  final Color backgroundColor = const Color(0xFFFCFAFB);
+  final Color backgroundColor = GlayaColors.pinkBg;
   final Color textColor = const Color(0xFF17202A);
   final Color secondaryText = const Color(0xFF68727D);
 
@@ -259,7 +259,7 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
               imageUrl,
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) {
-                return Container(color: const Color(0xFFE9D9DD));
+                return Container(color: GlayaColors.pinkBorder);
               },
             ),
             Container(
@@ -1671,7 +1671,7 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
     return BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: const Color(0xFFF0E8EC)),
+      border: Border.all(color: GlayaColors.pinkBg),
       boxShadow: [
         BoxShadow(
           color: Color(0xFF000000).withValues(alpha: .025),

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
+import '../theme/colors.dart';
 
 /// Generates circular profile-photo marker icons for Google Maps.
 /// Icons are cached per photo URL.
@@ -59,7 +60,7 @@ class MarkerIconHelper {
         const Offset(size / 2, size / 2),
         size / 2,
         Paint()
-          ..color = const Color(0xFF8A1C4E)
+          ..color = GlayaColors.pinkDark
           ..isAntiAlias = true,
       );
       canvas.drawCircle(

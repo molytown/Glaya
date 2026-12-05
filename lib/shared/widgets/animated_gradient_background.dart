@@ -66,12 +66,12 @@ class _GradientPanPainter extends CustomPainter {
   _GradientPanPainter({required this.t});
 
   static final _colors = [
-    Color(0xFFE91E8C),
+    GlayaColors.vibrantPink,
     GlayaColors.pinkDark,
-    Color(0xFF7209B7),
-    Color(0xFFB5179E),
-    Color(0xFFFF006E),
-    Color(0xFF9C27B0),
+    GlayaColors.accentPurple,
+    GlayaColors.pinkDark,
+    GlayaColors.berry,
+    GlayaColors.accentPurple,
   ];
 
   static const _stops = [0.0, 0.15, 0.4, 0.6, 0.8, 1.0];

@@ -106,7 +106,7 @@ class _ProfessionalProfileScreenState
     );
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F0F4),
+      backgroundColor: GlayaColors.pinkBg,
       body: professionalAsync.when(
         data: (professional) => _buildProfile(context, professional),
         loading: () => Center(

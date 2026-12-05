@@ -45,7 +45,7 @@ class _ReviewsListScreenState extends ConsumerState<ReviewsListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F0F4),
+      backgroundColor: GlayaColors.pinkBg,
       appBar: AppBar(
         backgroundColor: GlayaColors.berry,
         elevation: 0,

@@ -206,8 +206,8 @@ class _AnimatedStepIcon extends StatelessWidget {
                   gradient: SweepGradient(
                     colors: [
                       GlayaColors.berry,
-                      Color(0xFFB5179E),
-                      Color(0xFF7209B7),
+                      GlayaColors.pinkDark,
+                      GlayaColors.accentPurple,
                       GlayaColors.berry,
                     ],
                   ),

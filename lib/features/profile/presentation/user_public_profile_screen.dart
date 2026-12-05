@@ -245,9 +245,9 @@ class _UserPublicProfileScreenState extends State<UserPublicProfileScreen> {
                       fit: StackFit.expand,
                       children: [
                         Container(
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             gradient: LinearGradient(
-                              colors: [Color(0xFF4A154B), Color(0xFF2D1B4E)],
+                              colors: [GlayaColors.wineDeep, Color(0xFF2D1B4E)],
                             ),
                           ),
                           padding: const EdgeInsets.all(8),

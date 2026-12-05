@@ -26,8 +26,8 @@ import '../../../../shared/widgets/verification_badge.dart';
 import '../../../../shared/theme/colors.dart';
 
 // React index.css design tokens
-const Color _pink = Color(0xFFE91E8C);
-const Color _pinkBg = Color(0xFFFFF0F5);
+final Color _pink = GlayaColors.vibrantPink;
+final Color _pinkBg = GlayaColors.pinkBg;
 final Color _pinkLight = GlayaColors.pinkBg;
 const Color _textDark = Color(0xFF1A1A2E);
 const Color _textGray = Color(0xFF6B7280);
@@ -392,7 +392,7 @@ class _SectionHeader extends StatelessWidget {
               cursor: SystemMouseCursors.click,
               child: GestureDetector(
                 onTap: () => context.push(route!),
-                child: const Row(
+                child: Row(
                   children: [
                     Text(
                       'View all',
@@ -573,7 +573,7 @@ class _RightColumn extends ConsumerWidget {
                       cursor: SystemMouseCursors.click,
                       child: GestureDetector(
                         onTap: () => context.push('/search'),
-                        child: const Row(
+                        child: Row(
                           children: [
                             Text(
                               'View all',
@@ -780,7 +780,7 @@ class _ProListRow extends StatelessWidget {
 
   Widget _photoPlaceholder() => Container(
         color: _pinkLight,
-        child: const Icon(Icons.person, size: 20, color: _pink),
+        child: Icon(Icons.person, size: 20, color: _pink),
       );
 }
 
@@ -797,12 +797,12 @@ class _BecomeProBanner extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFFE91E8C),
+            GlayaColors.vibrantPink,
             GlayaColors.pinkDark,
-            Color(0xFF7209B7),
-            Color(0xFFB5179E),
-            Color(0xFFFF006E),
-            Color(0xFF9C27B0),
+            GlayaColors.accentPurple,
+            GlayaColors.pinkDark,
+            GlayaColors.berry,
+            GlayaColors.accentPurple,
           ],
         ),
         borderRadius: BorderRadius.circular(_radius),
@@ -849,12 +849,12 @@ class _BecomeProBanner extends StatelessWidget {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Join Now',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFFE91E8C),
+                          color: GlayaColors.vibrantPink,
                         ),
                       ),
                     ),
@@ -1102,7 +1102,7 @@ class _ServiceRow extends StatelessWidget {
             end: Alignment.bottomRight,
           ),
         ),
-        child: const Icon(Icons.content_cut, size: 16, color: _pink),
+        child: Icon(Icons.content_cut, size: 16, color: _pink),
       );
 }
 
@@ -1208,7 +1208,7 @@ class _ReviewsSectionState extends ConsumerState<_ReviewsSection> {
                       Container(
                         width: 36,
                         height: 36,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: _pink,
                           shape: BoxShape.circle,
                         ),

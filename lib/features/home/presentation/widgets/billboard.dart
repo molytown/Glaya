@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../discovery/presentation/discovery_provider.dart';
+import '../../../../shared/theme/colors.dart';
 
 // React components/Billboard.jsx — admin-managed portrait banner carousel
 // that replaces the old "Browse Categories" sidebar on desktop home.
@@ -294,7 +295,7 @@ class _BillboardSlide extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE91E8C),
+                          color: GlayaColors.vibrantPink,
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: const [
                             BoxShadow(

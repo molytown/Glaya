@@ -161,7 +161,7 @@ class _HeroSlide extends StatelessWidget {
     required this.isDesktop,
   });
 
-  static const _pink = Color(0xFFE91E8C); // React --pink
+  static final _pink = GlayaColors.vibrantPink; // React --pink
 
   Color? _parseHexColor(String? hex) {
     if (hex == null || hex.isEmpty) return null;

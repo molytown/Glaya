@@ -247,11 +247,11 @@ class _ServicesReviewsGridState extends ConsumerState<ServicesReviewsGrid> {
 
   Widget _buildServicePlaceholder() {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFFCE7F3), Color(0xFFFDF2F8)],
+          colors: [GlayaColors.pinkBg, GlayaColors.pinkBg],
         ),
       ),
       child: Center(

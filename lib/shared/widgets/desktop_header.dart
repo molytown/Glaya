@@ -18,6 +18,7 @@ import '../../../shared/providers/notification_provider.dart';
 import '../../../shared/providers/chat_bubble_provider.dart';
 import '../widgets/location_dialog.dart';
 import 'page_slide_out.dart';
+import '../theme/colors.dart';
 
 /// React `.navbar` replica — 73px white bar with logo, nav links, location,
 /// pill search, currency/language selects, Book Now, messages, notifications
@@ -395,7 +396,7 @@ class _NavLink extends StatelessWidget {
                   fontSize: 13.5,
                   fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                   color: isActive
-                      ? const Color(0xFFE91E8C)
+                      ? GlayaColors.vibrantPink
                       : const Color(0xFF9CA3AF),
                 ),
               ),
@@ -446,7 +447,7 @@ class _LocationButton extends ConsumerWidget {
         onTap: () => _showLocationDialog(context, ref),
         child: Row(
           children: [
-            const Icon(Icons.location_on, size: 14, color: Color(0xFFE91E8C)),
+            Icon(Icons.location_on, size: 14, color: GlayaColors.vibrantPink),
             const SizedBox(width: 4),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 140),
@@ -532,8 +533,8 @@ class _NavbarSearch extends StatelessWidget {
             onTap: onSubmitted,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-              decoration: const BoxDecoration(
-                color: Color(0xFFE91E8C),
+              decoration: BoxDecoration(
+                color: GlayaColors.vibrantPink,
                 borderRadius: BorderRadius.only(
                   topRight: Radius.circular(24),
                   bottomRight: Radius.circular(24),
@@ -613,7 +614,7 @@ class _MessagesIconButton extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: showDropdown
-                        ? const Color(0xFFE91E8C)
+                        ? GlayaColors.vibrantPink
                         : const Color(0xFFE5E7EB),
                     width: showDropdown ? 2 : 1,
                   ),
@@ -622,7 +623,7 @@ class _MessagesIconButton extends StatelessWidget {
                   Icons.chat_bubble_outline,
                   size: 20,
                   color: showDropdown
-                      ? const Color(0xFFE91E8C)
+                      ? GlayaColors.vibrantPink
                       : const Color(0xFF1A1A2E),
                 ),
               ),
@@ -635,7 +636,7 @@ class _MessagesIconButton extends StatelessWidget {
                     height: 18,
                     padding: const EdgeInsets.symmetric(horizontal: 5),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE91E8C),
+                      color: GlayaColors.vibrantPink,
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 2),
                     ),
@@ -690,7 +691,7 @@ class _NotificationIconButton extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: showDropdown
-                        ? const Color(0xFFE91E8C)
+                        ? GlayaColors.vibrantPink
                         : const Color(0xFFE5E7EB),
                     width: showDropdown ? 2 : 1,
                   ),
@@ -699,7 +700,7 @@ class _NotificationIconButton extends StatelessWidget {
                   Icons.notifications_none,
                   size: 20,
                   color: showDropdown
-                      ? const Color(0xFFE91E8C)
+                      ? GlayaColors.vibrantPink
                       : const Color(0xFF1A1A2E),
                 ),
               ),
@@ -712,7 +713,7 @@ class _NotificationIconButton extends StatelessWidget {
                     height: 18,
                     padding: const EdgeInsets.symmetric(horizontal: 5),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE91E8C),
+                      color: GlayaColors.vibrantPink,
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 2),
                     ),
@@ -750,7 +751,7 @@ class _BookNowButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
           decoration: BoxDecoration(
-            color: const Color(0xFFE91E8C),
+            color: GlayaColors.vibrantPink,
             borderRadius: BorderRadius.circular(20),
           ),
           child: const Text(
@@ -966,7 +967,7 @@ class _LoginButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: const Color(0xFFE91E8C),
+            color: GlayaColors.vibrantPink,
             borderRadius: BorderRadius.circular(20),
           ),
           child: const Text(

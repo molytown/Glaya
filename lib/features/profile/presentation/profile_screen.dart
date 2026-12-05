@@ -289,7 +289,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF0F3),
+                  color: GlayaColors.pinkBg,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                       color: GlayaColors.berry.withValues(alpha: 0.3)),
@@ -1044,7 +1044,7 @@ class _ProfessionalEditSheetState extends State<_ProfessionalEditSheet> {
               margin: const EdgeInsets.symmetric(horizontal: 20),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF0F3),
+                color: GlayaColors.pinkBg,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                     color: GlayaColors.berry.withValues(alpha: 0.3)),
@@ -1943,7 +1943,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ? _buildCustomerProfile()
             : _buildProfessionalProfile();
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F0F4),
+      backgroundColor: GlayaColors.pinkBg,
       body: isDesktop
           ? Center(
               child: ConstrainedBox(
@@ -4557,11 +4557,11 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
 
   Widget _mediaPlaceholder(Reel reel) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF4A154B), Color(0xFF2D1B4E)],
+          colors: [GlayaColors.wineDeep, Color(0xFF2D1B4E)],
         ),
       ),
       padding: const EdgeInsets.all(8),
