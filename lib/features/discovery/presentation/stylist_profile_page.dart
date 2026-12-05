@@ -372,7 +372,7 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
                 const SizedBox(width: 16),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(top: 42),
+                    padding: const EdgeInsets.only(top: 72),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -507,7 +507,7 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
         : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=85';
 
     return Transform.translate(
-      offset: const Offset(0, -52),
+      offset: const Offset(0, 58),
       child: Container(
         width: 105,
         height: 105,
