@@ -11,15 +11,15 @@ class GlayaPremiumSection extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFFD6006E),
-            Color(0xFF880E4F),
+            GlayaColors.berry,
+            GlayaColors.pinkDark,
             Color(0xFF7209B7),
             Color(0xFFB5179E),
-            Color(0xFFD6006E),
+            GlayaColors.berry,
           ],
         ),
         borderRadius: BorderRadius.circular(12),
@@ -143,7 +143,7 @@ class GlayaPremiumSection extends StatelessWidget {
   }
 
   Premium _getFallbackPremium() {
-    return const Premium(
+    return Premium(
       name: 'Glaya Premium',
       description: 'More Glow. More Benefits.',
       features: [
@@ -152,7 +152,7 @@ class GlayaPremiumSection extends StatelessWidget {
         'Exclusive offers & early access',
         'Free reschedule (1x per month)',
       ],
-      badgeColor: Color(0xFFD6006E),
+      badgeColor: GlayaColors.berry,
     );
   }
 }

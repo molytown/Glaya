@@ -4,11 +4,12 @@ import 'package:intl/intl.dart';
 
 import '../../../../shared/services/api_service.dart';
 import '../../../../shared/services/config_service.dart';
+import '../../../shared/theme/colors.dart';
 
 // ── Colours ───────────────────────────────────────────────────────────────────
-const Color _pink = Color(0xFFD6006E);
+final Color _pink = GlayaColors.berry;
 const Color _gold = Color(0xFFD4AF37);
-const Color _purple = Color(0xFF880E4F);
+final Color _purple = GlayaColors.pinkDark;
 const Color _green = Color(0xFF10B981);
 const Color _bg = Color(0xFFF4F6F9);
 const Color _surface = Colors.white;

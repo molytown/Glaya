@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/services/api_service.dart';
+import '../../../shared/theme/colors.dart';
 
 class CmsPageScreen extends ConsumerStatefulWidget {
   final String slug;
@@ -12,7 +13,7 @@ class CmsPageScreen extends ConsumerStatefulWidget {
 }
 
 class _CmsPageScreenState extends ConsumerState<CmsPageScreen> {
-  static const Color pinkPrimary = Color(0xFFD6006E);
+  static final Color pinkPrimary = GlayaColors.berry;
   static const Color darkBrown = Color(0xFF3E1C0E);
   static const Color white = Colors.white;
 
@@ -67,7 +68,7 @@ class _CmsPageScreenState extends ConsumerState<CmsPageScreen> {
         iconTheme: const IconThemeData(color: white),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: pinkPrimary))
+          ? Center(child: CircularProgressIndicator(color: pinkPrimary))
           : _error != null
               ? Center(
                   child: Column(
@@ -164,7 +165,7 @@ class _ContactForm extends StatefulWidget {
 }
 
 class _ContactFormState extends State<_ContactForm> {
-  static const Color pinkPrimary = Color(0xFFD6006E);
+  static final Color pinkPrimary = GlayaColors.berry;
   static const Color darkBrown = Color(0xFF3E1C0E);
 
   final _nameCtrl = TextEditingController();

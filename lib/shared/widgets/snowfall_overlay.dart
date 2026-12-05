@@ -77,6 +77,7 @@ class _SnowPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
     final paint = Paint();
     for (final f in flakes) {
       // Each flake falls at its own speed; wrap vertically using its seed.
@@ -84,8 +85,7 @@ class _SnowPainter extends CustomPainter {
       final y = t * (size.height + 24) - 12;
       final sway = sin((progress * 2 * pi * f.speed) + f.swayPhase) *
           f.swayAmount;
-      var dx = f.x * size.width + sway;
-      dx = dx % size.width;
+      var dx = (f.x * size.width + sway) % size.width;
       if (dx < 0) dx += size.width;
       paint.color = Colors.white.withValues(alpha: f.opacity);
       canvas.drawCircle(Offset(dx, y), f.size, paint);

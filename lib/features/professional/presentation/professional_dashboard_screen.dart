@@ -13,6 +13,7 @@ import '../../home/presentation/screens/pick_map_screen.dart';
 import '../../payments/presentation/widgets/top_up_sheet.dart';
 import '../../payments/presentation/widgets/withdraw_sheet.dart';
 import '../../shared/presentation/widgets/address_editor.dart';
+import '../../../shared/theme/colors.dart';
 
 // ── Currency helper ──────────────────────────────────────────────────────────
 String _currencySym() {
@@ -72,8 +73,8 @@ String _getCurrencySymbol(String currencyCode) {
 }
 
 // ── Colours ───────────────────────────────────────────────────────────────────
-const Color _pink = Color(0xFFD6006E);
-const Color _purple = Color(0xFF880E4F);
+final Color _pink = GlayaColors.berry;
+final Color _purple = GlayaColors.pinkDark;
 const Color _gold = Color(0xFFD4AF37);
 const Color _green = Color(0xFF10B981);
 const Color _amber = Color(0xFFF59E0B);
@@ -208,7 +209,7 @@ class _ProfessionalDashboardScreenState
       await ApiService.dio.put('/professionals/me', data: data);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Location updated'),
             backgroundColor: _pink,
           ),
@@ -254,7 +255,7 @@ class _ProfessionalDashboardScreenState
       backgroundColor: _bg,
       body: dashAsync.when(
         loading: () =>
-            const Center(child: CircularProgressIndicator(color: _pink)),
+            Center(child: CircularProgressIndicator(color: _pink)),
         error: (e, _) =>
             _buildError(() => ref.refresh(professionalDashboardProvider)),
         data: (data) => _buildBody(context, data, user),
@@ -403,7 +404,7 @@ class _ProfessionalDashboardScreenState
   ) {
     return Container(
       padding: const EdgeInsets.fromLTRB(4, 52, 4, 20),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [_pink, _purple],
           begin: Alignment.topLeft,
@@ -750,7 +751,7 @@ class _ProfessionalDashboardScreenState
             .toList(),
       ),
       child: analyticsAsync.when(
-        loading: () => const SizedBox(
+        loading: () => SizedBox(
           height: 90,
           child: Center(child: CircularProgressIndicator(color: _pink)),
         ),
@@ -880,7 +881,7 @@ class _ProfessionalDashboardScreenState
                             child: Text(
                               timeStr,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: _pink,
@@ -1001,7 +1002,7 @@ class _ProfessionalDashboardScreenState
                         child: Text(
                           timeStr,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             color: _pink,
@@ -1411,7 +1412,7 @@ class _ProfessionalDashboardScreenState
             ),
           );
         },
-        child: const Text(
+        child: Text(
           'Settings',
           style: TextStyle(
             fontSize: 12,
@@ -1455,7 +1456,7 @@ class _ProfessionalDashboardScreenState
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: _pink.withValues(alpha: 0.3)),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(
                     Icons.edit_location_outlined,
@@ -1493,7 +1494,7 @@ class _ProfessionalDashboardScreenState
       icon: Icons.person_outline,
       trailing: GestureDetector(
         onTap: () => _showBioEditor(bio),
-        child: const Text(
+        child: Text(
           'Edit',
           style: TextStyle(
             fontSize: 12,
@@ -1515,7 +1516,7 @@ class _ProfessionalDashboardScreenState
             const SizedBox(height: 8),
             GestureDetector(
               onTap: () => _showBioEditor(bio),
-              child: const Text(
+              child: Text(
                 'Read more',
                 style: TextStyle(
                   fontSize: 12,
@@ -1590,7 +1591,7 @@ class _ProfessionalDashboardScreenState
       await ApiService.dio.put('/professionals/me', data: {'bio': bio});
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Bio updated successfully'),
             backgroundColor: _pink,
           ),
@@ -1635,7 +1636,7 @@ class _ProfessionalDashboardScreenState
       icon: Icons.photo_library_outlined,
       trailing: GestureDetector(
         onTap: () => context.push('/portfolio'),
-        child: const Text(
+        child: Text(
           'Manage',
           style: TextStyle(
             fontSize: 12,
@@ -1666,7 +1667,7 @@ class _ProfessionalDashboardScreenState
                             style: BorderStyle.solid,
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.add_photo_alternate_outlined,
                           color: _pink,
                           size: 26,
@@ -1680,7 +1681,7 @@ class _ProfessionalDashboardScreenState
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => Container(
                           color: _pink.withValues(alpha: 0.08),
-                          child: const Icon(Icons.image_outlined, color: _pink),
+                          child: Icon(Icons.image_outlined, color: _pink),
                         ),
                       ),
                     ),
@@ -1825,7 +1826,7 @@ class _ProfessionalDashboardScreenState
         title: 'Wallet',
         icon: Icons.account_balance_wallet_outlined,
         child: walletAsync.when(
-          loading: () => const SizedBox(
+          loading: () => SizedBox(
             height: 80,
             child: Center(child: CircularProgressIndicator(color: _pink)),
           ),
@@ -1904,7 +1905,7 @@ class _ProfessionalDashboardScreenState
                                 fontSize: 12, fontWeight: FontWeight.w700)),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: _pink,
-                          side: const BorderSide(color: _pink),
+                          side: BorderSide(color: _pink),
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(20)),

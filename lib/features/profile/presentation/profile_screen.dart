@@ -2062,7 +2062,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             gradient: LinearGradient(
               colors: isAmbassador
                   ? const [Color(0xFFD4AF37), Color(0xFF8B6508)]
-                  : const [Color(0xFFD6006E), Color(0xFF880E4F)],
+                  : [GlayaColors.berry, GlayaColors.pinkDark],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -2455,10 +2455,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             Container(
               width: 48,
               height: 48,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
-                  colors: [Color(0xFFD6006E), Color(0xFF880E4F)],
+                  colors: [GlayaColors.berry, GlayaColors.pinkDark],
                 ),
               ),
               child: Center(
@@ -2978,7 +2978,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         gradient: LinearGradient(
           colors: [
             GlayaColors.berry.withValues(alpha: 0.06),
-            const Color(0xFF880E4F).withValues(alpha: 0.04),
+            GlayaColors.pinkDark.withValues(alpha: 0.04),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,

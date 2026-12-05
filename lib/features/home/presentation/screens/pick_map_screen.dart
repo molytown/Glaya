@@ -6,6 +6,7 @@ import '../../../../shared/services/api_service.dart';
 import '../../controller/location_controller.dart';
 import '../../models/address_model.dart';
 import 'location_search_dialog.dart';
+import '../../../../shared/theme/colors.dart';
 
 class PickMapScreen extends StatefulWidget {
   final bool fromSignUp;
@@ -174,7 +175,7 @@ class _PickMapScreenState extends State<PickMapScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Select Location'),
-        backgroundColor: const Color(0xFFD6006E),
+        backgroundColor: GlayaColors.berry,
         elevation: 0,
       ),
       body: GetBuilder<LocationController>(
@@ -230,10 +231,10 @@ class _PickMapScreenState extends State<PickMapScreen> {
                             ),
                           ],
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.location_on,
                           size: 50,
-                          color: Color(0xFFD6006E),
+                          color: GlayaColors.berry,
                         ),
                       )
                     : const CircularProgressIndicator(),
@@ -264,19 +265,19 @@ class _PickMapScreenState extends State<PickMapScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.location_on,
                           size: 25,
-                          color: Color(0xFFD6006E),
+                          color: GlayaColors.berry,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             locationController.pickAddress ??
                                 'Search location...',
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 16,
-                                color: Color(0xFFD6006E),
+                                color: GlayaColors.berry,
                                 fontWeight: FontWeight.bold),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -303,9 +304,9 @@ class _PickMapScreenState extends State<PickMapScreen> {
                     Get.find<LocationController>().getCurrentLocation(false,
                         mapController: _mapController);
                   }),
-                  child: const Icon(
+                  child: Icon(
                     Icons.my_location,
-                    color: Color(0xFFD6006E),
+                    color: GlayaColors.berry,
                   ),
                 ),
               ),
@@ -317,7 +318,7 @@ class _PickMapScreenState extends State<PickMapScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFD6006E),
+                      backgroundColor: GlayaColors.berry,
                       padding: const EdgeInsets.symmetric(vertical: 15),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),

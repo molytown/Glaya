@@ -293,7 +293,7 @@ class _ProfessionalProfileScreenState
         margin: const EdgeInsets.all(20),
         padding: const EdgeInsets.all(32),
         decoration: BoxDecoration(
-          color: const Color(0xFFFCE4EC),
+          color: GlayaColors.pinkBg,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -411,7 +411,7 @@ class _ProfessionalProfileScreenState
       margin: const EdgeInsets.all(20),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFFFCE4EC),
+        color: GlayaColors.pinkBg,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -498,7 +498,7 @@ class _ProfessionalProfileScreenState
 
   Widget _buildPhotoPlaceholder() {
     return Container(
-      color: const Color(0xFFFCE4EC),
+      color: GlayaColors.pinkBg,
       child: Center(
         child: Icon(Icons.check_circle, color: GlayaColors.berry, size: 48),
       ),

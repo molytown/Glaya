@@ -249,11 +249,11 @@ class _HomeServiceListCard extends ConsumerWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD6006E),
+                    color: GlayaColors.berry,
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFD6006E).withValues(alpha: 0.3),
+                        color: GlayaColors.berry.withValues(alpha: 0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),

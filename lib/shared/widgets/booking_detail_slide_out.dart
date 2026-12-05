@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../features/booking/presentation/booking_detail_screen.dart';
 import '../utils/responsive_helper.dart';
+import '../theme/colors.dart';
 
 /// Opens booking details as a right-side slide-out panel instead of
 /// navigating to the full booking details page.
@@ -45,8 +46,8 @@ class BookingDetailSlideOut extends StatelessWidget {
         child: Container(
           width: isDesktop ? 560.0 : double.infinity,
           height: double.infinity,
-          decoration: const BoxDecoration(
-            color: Color(0xFFFCE4EC),
+          decoration: BoxDecoration(
+            color: GlayaColors.pinkBg,
             boxShadow: [
               BoxShadow(
                 color: Color(0xFF000000),

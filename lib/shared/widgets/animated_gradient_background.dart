@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/colors.dart';
 
 /// Replicates the React auth slide-out `waterFlow` animation:
 /// a 135deg pink/purple gradient sized at 500% that pans
@@ -64,9 +65,9 @@ class _GradientPanPainter extends CustomPainter {
 
   _GradientPanPainter({required this.t});
 
-  static const _colors = [
+  static final _colors = [
     Color(0xFFE91E8C),
-    Color(0xFFC2185B),
+    GlayaColors.pinkDark,
     Color(0xFF7209B7),
     Color(0xFFB5179E),
     Color(0xFFFF006E),
@@ -90,7 +91,7 @@ class _GradientPanPainter extends CustomPainter {
 
     final rect = Rect.fromLTWH(0, 0, tileW, tileH);
     final paint = Paint()
-      ..shader = const LinearGradient(
+      ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: _colors,

@@ -232,8 +232,8 @@ class _WalletDialogState extends ConsumerState<WalletDialog> {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFD6006E), Color(0xFF880E4F)],
+                  gradient: LinearGradient(
+                    colors: [GlayaColors.berry, GlayaColors.pinkDark],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),

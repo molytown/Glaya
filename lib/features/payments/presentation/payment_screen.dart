@@ -455,9 +455,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     final symbol = CurrencyService.getCurrencySymbol(currency);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFCE4EC),
+      backgroundColor: GlayaColors.pinkBg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFCE4EC),
+        backgroundColor: GlayaColors.pinkBg,
         elevation: 0,
         centerTitle: true,
         title: const Text('Complete Payment',

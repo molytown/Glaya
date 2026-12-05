@@ -17,8 +17,8 @@ class GlayaHeroCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-            colors: const [GlayaTheme2.primary, GlayaTheme2.accent]),
+        gradient: LinearGradient(
+            colors: [GlayaTheme2.primary, GlayaTheme2.accent]),
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(

@@ -367,10 +367,10 @@ class _HeroSlide extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color:
-                                const Color(0xFFD6006E).withValues(alpha: 0.25),
+                                GlayaColors.berry.withValues(alpha: 0.25),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color: const Color(0xFFD6006E)
+                              color: GlayaColors.berry
                                   .withValues(alpha: 0.5),
                             ),
                           ),
@@ -399,7 +399,7 @@ class _HeroSlide extends StatelessWidget {
                           style: TextStyle(
                             fontSize: isMobile ? 18 : 28,
                             fontWeight: FontWeight.w800,
-                            color: const Color(0xFFD6006E),
+                            color: GlayaColors.berry,
                             height: 1.1,
                           ),
                         ),
@@ -424,11 +424,11 @@ class _HeroSlide extends StatelessWidget {
                               vertical: isMobile ? 6 : 8,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFD6006E),
+                              color: GlayaColors.berry,
                               borderRadius: BorderRadius.circular(20),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFFD6006E)
+                                  color: GlayaColors.berry
                                       .withValues(alpha: 0.4),
                                   blurRadius: 10,
                                   offset: const Offset(0, 3),
@@ -533,7 +533,7 @@ class _HeroSlide extends StatelessWidget {
                     height: 8,
                     decoration: BoxDecoration(
                       color: index == currentIndex
-                          ? const Color(0xFFD6006E)
+                          ? GlayaColors.berry
                           : Colors.white.withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(
                         index == currentIndex ? 4 : 4,

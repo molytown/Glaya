@@ -97,7 +97,7 @@ class _ReferCustomersScreenState extends ConsumerState<ReferCustomersScreen> {
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [GlayaColors.berry, Color(0xFF880E4F)],
+                        colors: [GlayaColors.berry, GlayaColors.pinkDark],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),

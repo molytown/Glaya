@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:dio/dio.dart';
 import '../../controller/location_controller.dart';
 import '../../models/prediction_model.dart';
+import '../../../../shared/theme/colors.dart';
 
 class LocationSearchDialog extends StatefulWidget {
   final GoogleMapController? mapController;
@@ -83,23 +84,23 @@ class _LocationSearchDialogState extends State<LocationSearchDialog> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.search, color: Color(0xFFD6006E)),
+                  Icon(Icons.search, color: GlayaColors.berry),
                   const SizedBox(width: 10),
                   Expanded(
                     child: TextField(
                       controller: _controller,
-                      style: const TextStyle(
-                        color: Color(0xFFD6006E),
+                      style: TextStyle(
+                        color: GlayaColors.berry,
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),
-                      cursorColor: const Color(0xFFD6006E),
+                      cursorColor: GlayaColors.berry,
                       decoration: InputDecoration(
                         hintText: _currentLocationText ?? 'Search location...',
                         border: InputBorder.none,
                         hintStyle: TextStyle(
                           color: _currentLocationText != null
-                              ? const Color(0xFFD6006E)
+                              ? GlayaColors.berry
                               : Colors.grey,
                           fontSize: 16,
                         ),
@@ -133,8 +134,8 @@ class _LocationSearchDialogState extends State<LocationSearchDialog> {
                         itemCount: _predictionList.length,
                         itemBuilder: (context, index) {
                           return ListTile(
-                            leading: const Icon(Icons.location_on,
-                                color: Color(0xFFD6006E)),
+                            leading: Icon(Icons.location_on,
+                                color: GlayaColors.berry),
                             title: Text(
                               _predictionList[index].description ?? '',
                               style: const TextStyle(color: Color(0xFF000000)),

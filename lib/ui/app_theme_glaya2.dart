@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import '../shared/theme/colors.dart';
 
 class GlayaTheme2 {
-  static const Color primary = Color(0xFFD6006E);
-  static const Color accent = Color(0xFFE91E63);
+  static final Color primary = GlayaColors.berry;
+  static final Color accent = GlayaColors.vibrantPink;
   static const Color background = Color(0xFFF7F7F9);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color muted = Color(0xFF000000);

@@ -114,12 +114,12 @@ class _HowItWorksSectionState extends State<HowItWorksSection>
         animation: _controller,
       ));
       if (i < _steps.length - 1) {
-        widgets.add(const Padding(
+        widgets.add(Padding(
           padding: EdgeInsets.symmetric(horizontal: 4),
           child: Icon(
             Icons.chevron_right,
             size: 16,
-            color: Color(0xFFD6006E),
+            color: GlayaColors.berry,
           ),
         ));
       }
@@ -201,14 +201,14 @@ class _AnimatedStepIcon extends StatelessWidget {
               child: Container(
                 width: 56,
                 height: 56,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: SweepGradient(
                     colors: [
-                      Color(0xFFD6006E),
+                      GlayaColors.berry,
                       Color(0xFFB5179E),
                       Color(0xFF7209B7),
-                      Color(0xFFD6006E),
+                      GlayaColors.berry,
                     ],
                   ),
                 ),

@@ -23,11 +23,12 @@ import '../widgets/photo_reels_widget.dart';
 import '../widgets/professional_card.dart';
 import '../widgets/home_utils.dart';
 import '../../../../shared/widgets/verification_badge.dart';
+import '../../../../shared/theme/colors.dart';
 
 // React index.css design tokens
 const Color _pink = Color(0xFFE91E8C);
 const Color _pinkBg = Color(0xFFFFF0F5);
-const Color _pinkLight = Color(0xFFFCE4EC);
+final Color _pinkLight = GlayaColors.pinkBg;
 const Color _textDark = Color(0xFF1A1A2E);
 const Color _textGray = Color(0xFF6B7280);
 const Color _textLight = Color(0xFF9CA3AF);
@@ -416,8 +417,8 @@ class _SectionHeader extends StatelessWidget {
 class _CatBar extends ConsumerWidget {
   const _CatBar();
 
-  static const _items = [
-    ('Hair', Icons.content_cut, Color(0xFFFCE4EC)),
+  static final _items = [
+    ('Hair', Icons.content_cut, GlayaColors.pinkBg),
     ('Nails', Icons.star_outline, Color(0xFFEDE7F6)),
     ('Skincare', Icons.auto_awesome_outlined, Color(0xFFE0F2F1)),
     ('Makeup', Icons.emoji_emotions_outlined, Color(0xFFFFF8E1)),
@@ -792,12 +793,12 @@ class _BecomeProBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
             Color(0xFFE91E8C),
-            Color(0xFFC2185B),
+            GlayaColors.pinkDark,
             Color(0xFF7209B7),
             Color(0xFFB5179E),
             Color(0xFFFF006E),
@@ -1094,9 +1095,9 @@ class _ServiceRow extends StatelessWidget {
   }
 
   Widget _svcPlaceholder() => Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFFFCE4EC), Color(0xFFF8BBD0)],
+            colors: [GlayaColors.pinkBg, GlayaColors.pinkLight],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),

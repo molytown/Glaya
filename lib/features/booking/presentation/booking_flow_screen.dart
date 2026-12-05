@@ -412,9 +412,9 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
         _professional?['user']?['name'] as String? ?? 'Professional';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFCE4EC),
+      backgroundColor: GlayaColors.pinkBg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFCE4EC),
+        backgroundColor: GlayaColors.pinkBg,
         elevation: 0,
         centerTitle: true,
         leading: _submittedBookingId != null
@@ -465,7 +465,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
   // ── Step indicator ───────────────────────────────────────────────────────────
   Widget _buildStepper() {
     return Container(
-      color: const Color(0xFFFCE4EC),
+      color: GlayaColors.pinkBg,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
       child: Row(
         children: List.generate(_stepTitles.length, (i) {
@@ -1079,7 +1079,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFFFCE4EC),
+              color: GlayaColors.pinkBg,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(

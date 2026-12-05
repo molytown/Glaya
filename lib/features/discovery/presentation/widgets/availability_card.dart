@@ -71,7 +71,7 @@ class AvailabilityCard extends StatelessWidget {
                                   ? const Color(0xFFF5F5F5)
                                   : hasOpen
                                       ? const Color(0xFFE8F5E9)
-                                      : const Color(0xFFF8BBD0),
+                                      : GlayaColors.pinkLight,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Center(

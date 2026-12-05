@@ -9,6 +9,7 @@ import '../../../../shared/widgets/bottom_nav.dart';
 import '../../../../shared/widgets/content_actions.dart';
 import '../../auth/presentation/providers/auth_notifier.dart';
 import '../../profile/presentation/wallet_dialog.dart';
+import '../../../shared/theme/colors.dart';
 
 class StylistProfilePage extends ConsumerStatefulWidget {
   const StylistProfilePage({super.key});
@@ -24,8 +25,8 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
   Map<String, dynamic>? _analytics;
   bool _isLoading = true;
 
-  final Color primaryColor = const Color(0xFFD6006E);
-  final Color lightPink = const Color(0xFFF8BBD0);
+  final Color primaryColor = GlayaColors.berry;
+  final Color lightPink = GlayaColors.pinkLight;
   final Color backgroundColor = const Color(0xFFFCFAFB);
   final Color textColor = const Color(0xFF17202A);
   final Color secondaryText = const Color(0xFF68727D);
@@ -536,7 +537,7 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: const Color(0xFFD6006E),
+        color: GlayaColors.berry,
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white, width: 2),
       ),
@@ -1613,9 +1614,9 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on,
-                      color: Color(0xFFD6006E),
+                      color: GlayaColors.berry,
                       size: 48,
                     ),
                     if (hasCoords)
