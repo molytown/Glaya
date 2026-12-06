@@ -7,6 +7,7 @@ import '../../../../shared/theme/colors.dart';
 import '../../../../shared/providers/notification_provider.dart';
 import '../../../../shared/providers/chat_bubble_provider.dart';
 import 'notification_actions.dart';
+import 'notification_avatar.dart';
 
 class NotificationPopup extends ConsumerStatefulWidget {
   final VoidCallback onClose;
@@ -215,23 +216,6 @@ class _NotificationItem extends StatelessWidget {
     required this.onTap,
   });
 
-  IconData _iconForType(String type) {
-    switch (type) {
-      case 'booking':
-        return Icons.calendar_today;
-      case 'payment':
-        return Icons.payment;
-      case 'chat':
-        return Icons.chat;
-      case 'alert':
-        return Icons.warning;
-      case 'reminder':
-        return Icons.alarm;
-      default:
-        return Icons.notifications;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -246,15 +230,12 @@ class _NotificationItem extends StatelessWidget {
           dense: true,
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          leading: CircleAvatar(
-            radius: 20,
+          leading: NotificationAvatar(
+            notification: notification,
+            size: 40,
             backgroundColor:
                 read ? Colors.grey.shade200 : GlayaColors.vibrantPink,
-            child: Icon(
-              _iconForType(notification['type'] as String),
-              color: read ? Colors.grey : Colors.white,
-              size: 18,
-            ),
+            iconColor: read ? Colors.grey : Colors.white,
           ),
           title: Text(
             notification['title'] ?? 'Notification',

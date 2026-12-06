@@ -7,6 +7,7 @@ import '../theme/colors.dart';
 import '../theme/text_styles.dart';
 import '../providers/chat_bubble_provider.dart';
 import 'notification_actions.dart';
+import 'notification_avatar.dart';
 
 /// Desktop notification dropdown widget — appears below the notification icon
 /// with a scrollable list and "Mark all as read" button.
@@ -74,16 +75,6 @@ class _NotificationDropdownState extends ConsumerState<NotificationDropdown> {
         );
       }
     }
-  }
-
-  IconData _iconForType(String type) {
-    if (type.contains('booking')) return Icons.calendar_today;
-    if (type.contains('chat') || type.contains('message'))
-      return Icons.chat_bubble;
-    if (type.contains('reel')) return Icons.play_circle;
-    if (type.contains('review')) return Icons.star;
-    if (type.contains('offer')) return Icons.local_offer;
-    return Icons.notifications;
   }
 
   void _handleNotificationTap(Map<String, dynamic> notification) {
@@ -244,16 +235,9 @@ class _NotificationDropdownState extends ConsumerState<NotificationDropdown> {
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  CircleAvatar(
-                                    radius: 20,
-                                    backgroundColor: GlayaColors.berry,
-                                    child: Icon(
-                                      _iconForType(
-                                          notification['type'] as String? ??
-                                              ''),
-                                      color: Colors.white,
-                                      size: 18,
-                                    ),
+                                  NotificationAvatar(
+                                    notification: notification,
+                                    size: 40,
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(

@@ -7,6 +7,7 @@ import '../../../../shared/providers/chat_bubble_provider.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/theme/text_styles.dart';
 import '../../../../shared/widgets/notification_actions.dart';
+import '../../../../shared/widgets/notification_avatar.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
@@ -73,13 +74,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 return ListTile(
                   tileColor:
                       read ? null : GlayaColors.berry.withValues(alpha: 0.05),
-                  leading: CircleAvatar(
-                    backgroundColor: GlayaColors.berry,
-                    child: Icon(
-                      _iconForType(notification['type'] as String),
-                      color: Colors.white,
-                    ),
-                  ),
+                  leading: NotificationAvatar(notification: notification),
                   title: Text(
                     notification['title'] ?? 'Notification',
                     style: GlayaTextStyles.titleMedium(
@@ -117,22 +112,4 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
-  IconData _iconForType(String type) {
-    switch (type) {
-      case 'booking':
-        return Icons.calendar_today;
-      case 'payment':
-        return Icons.payment;
-      case 'chat':
-        return Icons.chat;
-      case 'alert':
-        return Icons.warning;
-      case 'reminder':
-        return Icons.alarm;
-      case 'announcement':
-        return Icons.campaign;
-      default:
-        return Icons.notifications;
-    }
-  }
 }
