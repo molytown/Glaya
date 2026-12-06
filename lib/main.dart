@@ -771,10 +771,11 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
       );
     }
 
-    // Christmas snowfall overlay (Nov 1 → Jan 5) — covers the whole app,
-    // ignores touches, renders nothing outside the season.
+    // Christmas backdrop (trees on Nov 1 → Jan 5) sits behind all content;
+    // snowfall overlay stays on top. Both render nothing off-season.
     return Stack(
       children: [
+        const Positioned.fill(child: ChristmasBackdrop()),
         body,
         const Positioned.fill(child: SnowfallOverlay()),
       ],

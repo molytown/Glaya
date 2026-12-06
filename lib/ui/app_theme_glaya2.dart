@@ -12,7 +12,7 @@ class GlayaTheme2 {
     final base = ThemeData.light();
     return base.copyWith(
       primaryColor: primary,
-      scaffoldBackgroundColor: background,
+      scaffoldBackgroundColor: Colors.transparent,
       colorScheme: base.colorScheme.copyWith(
         primary: primary,
         secondary: accent,
