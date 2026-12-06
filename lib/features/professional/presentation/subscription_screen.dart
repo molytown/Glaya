@@ -85,7 +85,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     final subscription = ref.watch(subscriptionProvider);
 
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: _surface,
         elevation: 0,

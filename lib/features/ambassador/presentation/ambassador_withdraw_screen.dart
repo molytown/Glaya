@@ -145,7 +145,7 @@ class _AmbassadorWithdrawScreenState extends State<AmbassadorWithdrawScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: GlayaColors.background,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('Withdraw Funds'),
         backgroundColor: Colors.white,

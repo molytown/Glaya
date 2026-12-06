@@ -185,7 +185,7 @@ class _GigiChatScreenState extends ConsumerState<GigiChatScreen> {
     final isGuest = user == null;
 
     return Scaffold(
-      backgroundColor: GlayaColors.background,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Row(
           children: [

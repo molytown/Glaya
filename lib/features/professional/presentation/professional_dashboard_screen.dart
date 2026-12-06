@@ -252,7 +252,7 @@ class _ProfessionalDashboardScreenState
     final dashAsync = ref.watch(professionalDashboardProvider);
 
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: Colors.transparent,
       body: dashAsync.when(
         loading: () =>
             Center(child: CircularProgressIndicator(color: _pink)),

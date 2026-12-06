@@ -102,7 +102,7 @@ class _GuestLocationPickerScreenState
     final locationState = ref.watch(locationProvider);
 
     return Scaffold(
-      backgroundColor: GlayaColors.background,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),

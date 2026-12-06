@@ -21,7 +21,7 @@ class CategoryProfessionalsPage extends ConsumerWidget {
     final professionalsAsync = ref.watch(professionalsProvider(slug));
 
     return Scaffold(
-      backgroundColor: GlayaColors.background,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: GlayaColors.berry,
         foregroundColor: Colors.white,

@@ -198,7 +198,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final upcomingAsync = ref.watch(upcomingBookingProvider);
 
     return Scaffold(
-      backgroundColor: GlayaColors.background,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [
@@ -863,7 +863,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     required bool isLoadingReels,
   }) {
     return Scaffold(
-      backgroundColor: GlayaColors.background,
+      backgroundColor: Colors.transparent,
       body: DesktopHomeBody(
         reels: reels.cast<Reel>(),
         isLoadingReels: isLoadingReels,
