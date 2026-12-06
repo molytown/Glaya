@@ -24,6 +24,7 @@ import 'shared/widgets/glaya_scroll_behavior.dart';
 import 'shared/widgets/booking_chat_dialog.dart';
 import 'shared/widgets/booking_detail_slide_out.dart';
 import 'shared/widgets/snowfall_overlay.dart';
+import 'shared/widgets/perf_monitor_overlay.dart';
 import 'shared/providers/chat_bubble_provider.dart';
 import 'shared/providers/location_provider.dart';
 import 'shared/providers/notification_provider.dart';
@@ -779,6 +780,9 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
         const Positioned.fill(child: ChristmasBackdrop()),
         body,
         const Positioned.fill(child: SnowfallOverlay()),
+        if (kDebugMode)
+          const Positioned(
+              right: 0, bottom: 0, child: PerfMonitorOverlay()),
       ],
     );
   }
