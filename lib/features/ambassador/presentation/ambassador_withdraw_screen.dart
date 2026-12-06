@@ -205,6 +205,7 @@ class _AmbassadorWithdrawScreenState extends State<AmbassadorWithdrawScreen> {
                         ),
                       TextFormField(
                         controller: _amountCtrl,
+                        style: const TextStyle(color: Colors.black),
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
                         decoration: InputDecoration(
@@ -261,6 +262,7 @@ class _AmbassadorWithdrawScreenState extends State<AmbassadorWithdrawScreen> {
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _phoneCtrl,
+                          style: const TextStyle(color: Colors.black),
                           keyboardType: TextInputType.phone,
                           decoration: InputDecoration(
                             labelText: 'Mobile money number',
@@ -274,6 +276,7 @@ class _AmbassadorWithdrawScreenState extends State<AmbassadorWithdrawScreen> {
                       ] else ...[
                         TextFormField(
                           controller: _bankCtrl,
+                          style: const TextStyle(color: Colors.black),
                           decoration: InputDecoration(
                             labelText: 'Bank name',
                             border: OutlineInputBorder(
@@ -285,6 +288,7 @@ class _AmbassadorWithdrawScreenState extends State<AmbassadorWithdrawScreen> {
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _accCtrl,
+                          style: const TextStyle(color: Colors.black),
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
                             labelText: 'Account number',
@@ -298,6 +302,7 @@ class _AmbassadorWithdrawScreenState extends State<AmbassadorWithdrawScreen> {
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _nameCtrl,
+                        style: const TextStyle(color: Colors.black),
                         decoration: InputDecoration(
                           labelText: 'Account holder name',
                           border: OutlineInputBorder(
