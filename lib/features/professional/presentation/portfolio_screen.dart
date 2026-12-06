@@ -66,6 +66,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   final String _mediaType = 'photo';
   String? _selectedAlbumId;
   String? _targetAlbumId;
+  bool _albumParamRead = false;
   XFile? _pickedFile;
   Uint8List? _pickedFileBytes;
   VideoPlayerController? _videoController;
@@ -75,9 +76,16 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   void initState() {
     super.initState();
     print('DEBUG: PortfolioScreen initState called');
+    _loadAlbums();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_albumParamRead) return;
+    _albumParamRead = true;
     _targetAlbumId =
         GoRouterState.of(context).uri.queryParameters['albumId'];
-    _loadAlbums();
   }
 
   @override
