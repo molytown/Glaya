@@ -270,12 +270,16 @@ class PopularServicesRow extends ConsumerWidget {
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              Text(
-                                service['price'] ?? '',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
+                              Flexible(
+                                child: Text(
+                                  service['price'] ?? '',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                               const Spacer(),
