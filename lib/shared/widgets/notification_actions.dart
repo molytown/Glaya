@@ -5,6 +5,7 @@ import '../../features/reels/data/models/reel_model.dart';
 import '../../features/reels/presentation/reel_screen.dart';
 import '../services/api_service.dart';
 import '../services/config_service.dart';
+import 'announcement_detail.dart';
 import 'booking_chat_dialog.dart';
 import 'booking_detail_slide_out.dart';
 
@@ -38,7 +39,22 @@ Future<bool> openNotificationTarget(
   final reelId = payload?['reelId'] as String?;
   final albumId = payload?['albumId']?.toString();
   final bookingId = payload?['bookingId'] as String?;
+  final announcementId = payload?['announcementId']?.toString();
+  final isAnnouncement = type == 'announcement' ||
+      (announcementId != null && announcementId.isNotEmpty);
 
+  if (isAnnouncement && announcementId != null && announcementId.isNotEmpty) {
+    await showAnnouncementDetail(
+      context,
+      announcementId,
+      notificationId: notification['id']?.toString(),
+    );
+    return true;
+  }
+  if (isAnnouncement) {
+    if (context.mounted) context.push('/notifications');
+    return true;
+  }
   if (reelId != null && reelId.isNotEmpty) {
     await _openReel(context, reelId);
     return true;

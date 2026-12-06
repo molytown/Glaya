@@ -19,6 +19,7 @@ import 'shared/constants/api_constants.dart';
 import 'shared/utils/responsive_helper.dart';
 import 'ui/app_theme_glaya2.dart';
 import 'features/home/controller/location_controller.dart';
+import 'shared/widgets/announcement_detail.dart';
 import 'shared/widgets/floating_chat_bubble.dart';
 import 'shared/widgets/glaya_scroll_behavior.dart';
 import 'shared/widgets/booking_chat_dialog.dart';
@@ -68,6 +69,7 @@ String? _cachedFcmToken;
 String? pendingNotificationRoute;
 String? pendingNotificationBookingId;
 String? pendingNotificationBookingDetailId;
+String? pendingAnnouncementId;
 
 Future<void> _registerFcmToken(String? token, {int attempt = 0}) async {
   if (token == null || token.isEmpty) return;
@@ -119,7 +121,19 @@ Future<void> _setupFCM() async {
     android: androidSettings,
     iOS: iosSettings,
   );
-  await flutterLocalNotifications.initialize(initializationSettings);
+  await flutterLocalNotifications.initialize(
+    initializationSettings,
+    onDidReceiveNotificationResponse: (response) {
+      final raw = response.payload;
+      if (raw == null || raw.isEmpty) return;
+      try {
+        final data = jsonDecode(raw);
+        if (data is Map) {
+          _handleNotificationTapData(Map<String, dynamic>.from(data));
+        }
+      } catch (_) {}
+    },
+  );
 
   await flutterLocalNotifications
       .resolvePlatformSpecificImplementation<
@@ -215,6 +229,7 @@ Future<void> _setupFCM() async {
             sound: 'notification.mp3',
           ),
         ),
+        payload: jsonEncode(data),
       );
     }
 
@@ -224,43 +239,46 @@ Future<void> _setupFCM() async {
       'id': notificationId.isNotEmpty
           ? notificationId
           : 'fcm-${notification?.hashCode ?? DateTime.now().millisecondsSinceEpoch}',
-      'type': data['type']?.toString() ?? 'system',
+      'type': data['type']?.toString() ?? data['kind']?.toString() ?? 'system',
       'title': notification?.title ?? 'Notification',
       'body': notification?.body ?? '',
       'payload': {
         'bookingId': data['bookingId'] ?? data['booking_id'],
         'albumId': data['albumId'] ?? data['album_id'],
         'reelId': data['reelId'] ?? data['reel_id'],
+        'announcementId': data['announcementId'],
+        'kind': data['kind'],
       },
       'createdAt': DateTime.now().toIso8601String(),
     });
   });
 
   FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-    final parsed = _parseNotificationData(message.data);
-    if (parsed != null) {
-      if (parsed['bookingId'] != null && parsed['isChat'] == true) {
-        pendingNotificationBookingId = parsed['bookingId'];
-      } else if (parsed['bookingId'] != null) {
-        pendingNotificationBookingDetailId = parsed['bookingId'];
-      } else if (parsed['route'] != null) {
-        pendingNotificationRoute = parsed['route'];
-      }
-    }
+    _handleNotificationTapData(message.data);
   });
 
   // Cold-start notification tap (app launched from terminated state)
   final initialMessage = await messaging.getInitialMessage();
-  final initialParsed = initialMessage != null
-      ? _parseNotificationData(initialMessage.data)
-      : null;
-  if (initialParsed != null) {
-    if (initialParsed['bookingId'] != null && initialParsed['isChat'] == true) {
-      pendingNotificationBookingId = initialParsed['bookingId'];
-    } else if (initialParsed['bookingId'] != null) {
-      pendingNotificationBookingDetailId = initialParsed['bookingId'];
-    } else if (initialParsed['route'] != null) {
-      pendingNotificationRoute = initialParsed['route'];
+  if (initialMessage != null) {
+    _handleNotificationTapData(initialMessage.data);
+  }
+}
+
+// Routes a tapped push notification (warm or cold start) to the right surface.
+void _handleNotificationTapData(Map<String, dynamic> data) {
+  final announcementId = data['announcementId']?.toString();
+  if (announcementId != null && announcementId.isNotEmpty) {
+    pendingAnnouncementId = announcementId;
+    return;
+  }
+  final parsed = _parseNotificationData(data);
+  if (parsed != null) {
+    if (parsed['bookingId'] != null && parsed['isChat'] == true) {
+      pendingNotificationBookingId = parsed['bookingId'];
+    } else if (parsed['bookingId'] != null) {
+      pendingNotificationBookingDetailId = parsed['bookingId'];
+    } else if (parsed['route'] != null) {
+      pendingNotificationRoute = parsed['route'];
     }
   }
 }
@@ -729,6 +747,19 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
   @override
   Widget build(BuildContext context) {
     // Handle deep-link from a tapped push notification
+    final pendingAnnouncement = pendingAnnouncementId;
+    if (pendingAnnouncement != null && widget.user != null) {
+      pendingAnnouncementId = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        try {
+          final navContext = rootNavigatorKey.currentContext;
+          if (navContext != null) {
+            showAnnouncementDetail(navContext, pendingAnnouncement);
+          }
+        } catch (_) {}
+      });
+    }
+
     final pendingRoute = pendingNotificationRoute;
     final pendingBookingId = pendingNotificationBookingId;
     final pendingBookingDetailId = pendingNotificationBookingDetailId;

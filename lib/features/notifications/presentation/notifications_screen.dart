@@ -129,6 +129,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         return Icons.warning;
       case 'reminder':
         return Icons.alarm;
+      case 'announcement':
+        return Icons.campaign;
       default:
         return Icons.notifications;
     }
