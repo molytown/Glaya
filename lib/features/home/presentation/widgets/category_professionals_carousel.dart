@@ -110,7 +110,7 @@ class _CategoryProfessionalCard extends ConsumerWidget {
                     const BorderRadius.vertical(top: Radius.circular(16)),
                 child: professional.photoUrl?.isNotEmpty == true
                     ? CachedNetworkImage(
-                        memCacheWidth: 800,
+                        memCacheWidth: 600,
                         imageUrl: professional.photoUrl!,
                         fit: BoxFit.cover,
                         width: double.infinity,

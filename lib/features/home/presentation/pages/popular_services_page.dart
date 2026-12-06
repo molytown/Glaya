@@ -132,7 +132,7 @@ class _ServiceTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               child: imageUrl != null
                   ? CachedNetworkImage(
-                      memCacheWidth: 800,
+                      memCacheWidth: 600,
                       imageUrl: imageUrl,
                       width: 64,
                       height: 64,

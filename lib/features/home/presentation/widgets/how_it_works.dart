@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../shared/theme/colors.dart';
+import '../../../../shared/widgets/scroll_activity.dart';
 
 class HowItWorksSection extends StatefulWidget {
   const HowItWorksSection({super.key});
@@ -48,10 +49,20 @@ class _HowItWorksSectionState extends State<HowItWorksSection>
       duration: const Duration(milliseconds: 2500),
     )..repeat();
     _startAutoRotate();
+    isScrollingNotifier.addListener(_onScrollChange);
+  }
+
+  void _onScrollChange() {
+    if (isScrollingNotifier.value) {
+      _controller.stop();
+    } else {
+      _controller.repeat();
+    }
   }
 
   @override
   void dispose() {
+    isScrollingNotifier.removeListener(_onScrollChange);
     _controller.dispose();
     super.dispose();
   }

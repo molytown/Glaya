@@ -25,6 +25,7 @@ import 'shared/widgets/booking_chat_dialog.dart';
 import 'shared/widgets/booking_detail_slide_out.dart';
 import 'shared/widgets/snowfall_overlay.dart';
 import 'shared/widgets/perf_monitor_overlay.dart';
+import 'shared/widgets/scroll_activity.dart';
 import 'shared/providers/chat_bubble_provider.dart';
 import 'shared/providers/location_provider.dart';
 import 'shared/providers/notification_provider.dart';
@@ -775,15 +776,19 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
 
     // Christmas backdrop (trees on Nov 1 → Jan 5) sits behind all content;
     // snowfall overlay stays on top. Both render nothing off-season.
-    return Stack(
-      children: [
-        const Positioned.fill(child: ChristmasBackdrop()),
-        body,
-        const Positioned.fill(child: SnowfallOverlay()),
-        if (kDebugMode)
-          const Positioned(
-              right: 0, bottom: 0, child: PerfMonitorOverlay()),
-      ],
+    // ScrollActivityListener reports scroll gestures so always-on effects
+    // (snow, reel video) can pause while the user is scrolling.
+    return ScrollActivityListener(
+      child: Stack(
+        children: [
+          const Positioned.fill(child: ChristmasBackdrop()),
+          body,
+          const Positioned.fill(child: SnowfallOverlay()),
+          if (kDebugMode)
+            const Positioned(
+                right: 0, bottom: 0, child: PerfMonitorOverlay()),
+        ],
+      ),
     );
   }
 }

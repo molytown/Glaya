@@ -91,7 +91,7 @@ class _ProfessionalCard extends StatelessWidget {
               borderRadius:
                   const BorderRadius.vertical(top: Radius.circular(12)),
               child: CachedNetworkImage(
-                memCacheWidth: 800,
+                memCacheWidth: 600,
                 imageUrl: professional.photoUrl ?? '',
                 height: 90,
                 width: double.infinity,

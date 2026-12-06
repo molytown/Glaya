@@ -177,7 +177,7 @@ class ServiceCard extends ConsumerWidget {
               height: 150,
               child: service.imageUrl != null
                   ? CachedNetworkImage(
-                      memCacheWidth: 800,
+                      memCacheWidth: 600,
                       imageUrl: service.imageUrl!,
                       fit: BoxFit.cover,
                       placeholder: (_, __) => Container(

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'scroll_activity.dart';
 
 class FlowingWaterBackground extends StatefulWidget {
   final Widget child;
@@ -24,10 +25,20 @@ class _FlowingWaterBackgroundState extends State<FlowingWaterBackground>
       duration: const Duration(seconds: 8),
       vsync: this,
     )..repeat();
+    isScrollingNotifier.addListener(_onScrollChange);
+  }
+
+  void _onScrollChange() {
+    if (isScrollingNotifier.value) {
+      _controller.stop();
+    } else {
+      _controller.repeat();
+    }
   }
 
   @override
   void dispose() {
+    isScrollingNotifier.removeListener(_onScrollChange);
     _controller.dispose();
     super.dispose();
   }
@@ -57,29 +68,59 @@ class _FlowingWaterBackgroundState extends State<FlowingWaterBackground>
 
 class FlowingWaterPainter extends CustomPainter {
   final double animation;
+  final List<Color> baseColors;
+  final List<double> baseStops;
+  final List<Color> waveColors;
 
-  FlowingWaterPainter({required this.animation});
+  FlowingWaterPainter({
+    required this.animation,
+    this.baseColors = const [
+      Color(0xFF0D47A1),
+      Color(0xFF1976D2),
+      Color(0xFF00897B),
+      Color(0xFF00695C),
+    ],
+    this.baseStops = const [0.0, 0.3, 0.7, 1.0],
+    this.waveColors = const [
+      Color(0xFF4FC3F7),
+      Color(0xFF81D4FA),
+      Color(0xFFB3E5FC),
+    ],
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint();
 
-    // Base gradient - deep blue to teal
+    // Base gradient
+    final effectiveColors = baseColors.isNotEmpty
+        ? baseColors
+        : const [Color(0xFF0D47A1), Color(0xFF00695C)];
+    final effectiveStops = baseStops.length == effectiveColors.length
+        ? baseStops
+        : List.generate(
+            effectiveColors.length, (i) => i / (effectiveColors.length - 1));
+
     final baseGradient = LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [
-        const Color(0xFF0D47A1), // Deep blue
-        const Color(0xFF1976D2), // Blue
-        const Color(0xFF00897B), // Teal
-        const Color(0xFF00695C), // Dark teal
-      ],
-      stops: const [0.0, 0.3, 0.7, 1.0],
+      colors: effectiveColors,
+      stops: effectiveStops,
     );
 
     final baseRect = Rect.fromLTWH(0, 0, size.width, size.height);
     paint.shader = baseGradient.createShader(baseRect);
     canvas.drawRect(baseRect, paint);
+
+    final w1 = waveColors.isNotEmpty
+        ? waveColors[0 % waveColors.length]
+        : const Color(0xFF4FC3F7);
+    final w2 = waveColors.length > 1
+        ? waveColors[1 % waveColors.length]
+        : const Color(0xFF81D4FA);
+    final w3 = waveColors.length > 2
+        ? waveColors[2 % waveColors.length]
+        : const Color(0xFFB3E5FC);
 
     // Draw multiple layers of flowing waves
     _drawWaveLayer(
@@ -89,7 +130,7 @@ class FlowingWaterPainter extends CustomPainter {
       0.3, // opacity
       20.0, // amplitude
       40.0, // frequency
-      const Color(0xFF4FC3F7), // Light blue
+      w1,
     );
 
     _drawWaveLayer(
@@ -99,7 +140,7 @@ class FlowingWaterPainter extends CustomPainter {
       0.25, // opacity
       15.0, // amplitude
       30.0, // frequency
-      const Color(0xFF81D4FA), // Lighter blue
+      w2,
     );
 
     _drawWaveLayer(
@@ -109,7 +150,7 @@ class FlowingWaterPainter extends CustomPainter {
       0.2, // opacity
       25.0, // amplitude
       50.0, // frequency
-      const Color(0xFFB3E5FC), // Very light blue
+      w3,
     );
 
     // Draw subtle bubbles/particles
@@ -163,6 +204,9 @@ class FlowingWaterPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(FlowingWaterPainter oldDelegate) {
-    return oldDelegate.animation != animation;
+    return oldDelegate.animation != animation ||
+        oldDelegate.baseColors != baseColors ||
+        oldDelegate.baseStops != baseStops ||
+        oldDelegate.waveColors != waveColors;
   }
 }

@@ -122,7 +122,7 @@ class _ServiceImageCard extends ConsumerWidget {
               // Full-bleed service image
               service.imageUrl != null
                   ? CachedNetworkImage(
-                      memCacheWidth: 800,
+                      memCacheWidth: 600,
                       imageUrl: service.imageUrl!,
                       fit: BoxFit.cover,
                       placeholder: (_, __) => Container(

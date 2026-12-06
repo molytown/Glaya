@@ -321,7 +321,7 @@ class _ProfessionalProfileScreenState
                     child: ClipOval(
                       child: photoUrl != null
                           ? CachedNetworkImage(
-                              memCacheWidth: 800,
+                              memCacheWidth: 600,
                               imageUrl: photoUrl,
                               fit: BoxFit.cover,
                               placeholder: (_, __) => _buildPhotoPlaceholder(),
@@ -436,7 +436,7 @@ class _ProfessionalProfileScreenState
                 child: ClipOval(
                   child: photoUrl != null
                       ? CachedNetworkImage(
-                          memCacheWidth: 800,
+                          memCacheWidth: 600,
                           imageUrl: photoUrl,
                           fit: BoxFit.cover,
                           placeholder: (_, __) => _buildPhotoPlaceholder(),

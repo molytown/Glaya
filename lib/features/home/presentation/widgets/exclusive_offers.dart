@@ -151,7 +151,7 @@ class _OfferCard extends StatelessWidget {
               child: Opacity(
                 opacity: 0.15,
                 child: CachedNetworkImage(
-                  memCacheWidth: 800,
+                  memCacheWidth: 600,
                   imageUrl: imageUrl,
                   fit: BoxFit.cover,
                   errorWidget: (_, __, ___) => const SizedBox.shrink(),
@@ -249,7 +249,7 @@ class _OfferCard extends StatelessWidget {
                   bottomRight: Radius.circular(12),
                 ),
                 child: CachedNetworkImage(
-                  memCacheWidth: 800,
+                  memCacheWidth: 600,
                   imageUrl: imageUrl,
                   fit: BoxFit.cover,
                   errorWidget: (_, __, ___) => const SizedBox.shrink(),

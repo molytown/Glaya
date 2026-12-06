@@ -116,7 +116,7 @@ class _HomeServiceListCard extends ConsumerWidget {
                   height: 76,
                   child: professional.photoUrl?.isNotEmpty == true
                       ? CachedNetworkImage(
-                          memCacheWidth: 800,
+                          memCacheWidth: 600,
                           imageUrl: professional.photoUrl!,
                           fit: BoxFit.cover,
                           errorWidget: (_, __, ___) => Container(

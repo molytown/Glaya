@@ -183,7 +183,7 @@ class PortfolioGallery extends ConsumerWidget {
                       children: [
                         if (album.coverUrl != null)
                           CachedNetworkImage(
-                            memCacheWidth: 800,
+                            memCacheWidth: 600,
                             imageUrl: album.coverUrl!,
                             fit: BoxFit.cover,
                             placeholder: (_, __) => Container(

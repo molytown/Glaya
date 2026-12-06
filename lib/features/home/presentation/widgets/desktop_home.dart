@@ -12,6 +12,7 @@ import '../../../discovery/presentation/discovery_provider.dart';
 import '../../../reels/data/models/reel_model.dart';
 import '../../../reels/presentation/widgets/reels_widget.dart';
 import '../../controller/home_controller.dart';
+import '../../../../shared/widgets/scroll_activity.dart';
 import '../widgets/billboard.dart';
 import '../widgets/category_professionals_carousel.dart';
 import '../widgets/exclusive_offers.dart';
@@ -23,6 +24,7 @@ import '../widgets/photo_reels_widget.dart';
 import '../widgets/professional_card.dart';
 import '../widgets/home_utils.dart';
 import '../../../../shared/widgets/verification_badge.dart';
+import '../../../../shared/widgets/flowing_water_background.dart';
 import '../../../../shared/theme/colors.dart';
 
 // React index.css design tokens
@@ -786,86 +788,132 @@ class _ProListRow extends StatelessWidget {
 }
 
 // ── Become a Professional banner — React .become-prof-banner ──────────────
-class _BecomeProBanner extends StatelessWidget {
+class _BecomeProBanner extends StatefulWidget {
   const _BecomeProBanner();
 
   @override
+  State<_BecomeProBanner> createState() => _BecomeProBannerState();
+}
+
+class _BecomeProBannerState extends State<_BecomeProBanner>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(seconds: 6),
+      vsync: this,
+    )..repeat();
+    isScrollingNotifier.addListener(_onScrollChange);
+  }
+
+  void _onScrollChange() {
+    if (isScrollingNotifier.value) {
+      _controller.stop();
+    } else {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    isScrollingNotifier.removeListener(_onScrollChange);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            GlayaColors.vibrantPink,
-            GlayaColors.pinkDark,
-            GlayaColors.accentPurple,
-            GlayaColors.pinkDark,
-            GlayaColors.berry,
-            GlayaColors.accentPurple,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(_radius),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 3,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
-      child: Row(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(_radius),
+      child: Stack(
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (context, child) {
+                return CustomPaint(
+                  painter: FlowingWaterPainter(
+                    animation: _controller.value,
+                    baseColors: [
+                      GlayaColors.vibrantPink,
+                      GlayaColors.pinkDark,
+                      GlayaColors.accentPurple,
+                      GlayaColors.pinkDark,
+                      GlayaColors.berry,
+                      GlayaColors.accentPurple,
+                    ],
+                    baseStops: const [0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
+                    waveColors: [
+                      Colors.white,
+                      Colors.white,
+                      Colors.white,
+                    ],
+                  ),
+                  size: Size.infinite,
+                );
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
               children: [
-                const Text(
-                  'Become a Professional',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                const Text(
-                  'Join Glaya and grow your beauty business.',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: Color(0xE6FFFFFF),
-                    height: 1.3,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: GestureDetector(
-                    onTap: () => context.push('/become-professional'),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        'Join Now',
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Become a Professional',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: GlayaColors.vibrantPink,
+                          color: Colors.white,
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 2),
+                      const Text(
+                        'Join Glaya and grow your beauty business.',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Color(0xE6FFFFFF),
+                          height: 1.3,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: GestureDetector(
+                          onTap: () => context.push('/become-professional'),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              'Join Now',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: GlayaColors.vibrantPink,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+                const SizedBox(width: 12),
+                const Icon(Icons.person_outline,
+                    size: 60, color: Colors.white),
               ],
             ),
           ),
-          const SizedBox(width: 12),
-          const Icon(Icons.person_outline, size: 60, color: Colors.white),
         ],
       ),
     );

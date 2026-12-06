@@ -10,6 +10,8 @@ import '../../../../shared/services/config_service.dart';
 import '../../../../shared/services/currency_service.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/widgets/content_actions.dart';
+import '../../../../shared/widgets/flowing_water_background.dart';
+import '../../../../shared/widgets/scroll_activity.dart';
 import '../../../auth/presentation/providers/auth_notifier.dart';
 import '../../../discovery/data/professional_model.dart';
 import '../../../discovery/data/trending_service_model.dart';
@@ -195,7 +197,7 @@ class PopularServicesRow extends ConsumerWidget {
                     // Full-bleed service image
                     (service['imageUrl']?.toString() ?? '').isNotEmpty
                         ? CachedNetworkImage(
-                            memCacheWidth: 800,
+                            memCacheWidth: 600,
                             imageUrl: service['imageUrl'].toString(),
                             fit: BoxFit.cover,
                             placeholder: (_, __) => Container(
@@ -323,76 +325,152 @@ class BecomeProfessionalBanner extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF5C3D2E),
-              Color(0xFF8B6914),
-              Color(0xFFA67C52),
-              Color(0xFFD4A76A),
-              Color(0xFFF5DEB3),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        padding: const EdgeInsets.all(20),
-        child: Row(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Stack(
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Become a Professional',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                      shadows: [
-                        Shadow(
-                            color: Color(0x40000000),
-                            blurRadius: 4,
-                            offset: Offset(0, 1))
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Join Glaya and grow your beauty business.',
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.9),
-                        fontSize: 12,
-                        height: 1.4),
-                  ),
-                  const SizedBox(height: 14),
-                  GestureDetector(
-                    onTap: () => context.push('/signup/professional'),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 9),
-                      decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20)),
-                      child: const Text(
-                        'Join Now',
-                        style: TextStyle(
-                            color: Color(0xFF5C3D2E),
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
+            Positioned.fill(
+              child: _AnimatedFlowingWaterBackground(
+                baseColors: const [
+                  Color(0xFF5C3D2E),
+                  Color(0xFF8B6914),
+                  Color(0xFFA67C52),
+                  Color(0xFFD4A76A),
+                  Color(0xFFF5DEB3),
+                ],
+                baseStops: const [0.0, 0.25, 0.5, 0.75, 1.0],
+                waveColors: const [
+                  Color(0xFFF5DEB3),
+                  Color(0xFFFFF8DC),
+                  Color(0xFFD4A76A),
                 ],
               ),
             ),
-            const SizedBox(width: 12),
-            const Icon(Icons.person_add_alt_1, color: Colors.white, size: 60),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Become a Professional',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            shadows: [
+                              Shadow(
+                                  color: Color(0x40000000),
+                                  blurRadius: 4,
+                                  offset: Offset(0, 1))
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Join Glaya and grow your beauty business.',
+                          style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.9),
+                              fontSize: 12,
+                              height: 1.4),
+                        ),
+                        const SizedBox(height: 14),
+                        GestureDetector(
+                          onTap: () => context.push('/signup/professional'),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 20, vertical: 9),
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(20)),
+                            child: const Text(
+                              'Join Now',
+                              style: TextStyle(
+                                  color: Color(0xFF5C3D2E),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Icon(Icons.person_add_alt_1,
+                      color: Colors.white, size: 60),
+                ],
+              ),
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _AnimatedFlowingWaterBackground extends StatefulWidget {
+  final List<Color> baseColors;
+  final List<double> baseStops;
+  final List<Color> waveColors;
+
+  const _AnimatedFlowingWaterBackground({
+    required this.baseColors,
+    required this.baseStops,
+    required this.waveColors,
+  });
+
+  @override
+  State<_AnimatedFlowingWaterBackground> createState() =>
+      _AnimatedFlowingWaterBackgroundState();
+}
+
+class _AnimatedFlowingWaterBackgroundState
+    extends State<_AnimatedFlowingWaterBackground>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(seconds: 6),
+      vsync: this,
+    )..repeat();
+    isScrollingNotifier.addListener(_onScrollChange);
+  }
+
+  void _onScrollChange() {
+    if (isScrollingNotifier.value) {
+      _controller.stop();
+    } else {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    isScrollingNotifier.removeListener(_onScrollChange);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return CustomPaint(
+          painter: FlowingWaterPainter(
+            animation: _controller.value,
+            baseColors: widget.baseColors,
+            baseStops: widget.baseStops,
+            waveColors: widget.waveColors,
+          ),
+          size: Size.infinite,
+        );
+      },
     );
   }
 }
@@ -658,7 +736,7 @@ class NearbyProfessionalsList extends StatelessWidget {
         child: photoUrl?.isNotEmpty == true
             ? ClipOval(
                 child: CachedNetworkImage(
-                    memCacheWidth: 800,
+                    memCacheWidth: 600,
                     imageUrl: ConfigService().replaceLocalhost(photoUrl!),
                     fit: BoxFit.cover))
             : Icon(Icons.person, size: 14, color: GlayaColors.berry),
@@ -884,7 +962,7 @@ class TrendingNowRow extends StatelessWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(14),
                       child: CachedNetworkImage(
-                        memCacheWidth: 800,
+                        memCacheWidth: 600,
                         imageUrl: imageUrl,
                         height: 160,
                         width: 120,

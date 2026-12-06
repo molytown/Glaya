@@ -125,7 +125,7 @@ class _ServicesReviewsGridState extends ConsumerState<ServicesReviewsGrid> {
               // Image or placeholder
               if (imageUrl != null)
                 CachedNetworkImage(
-                  memCacheWidth: 800,
+                  memCacheWidth: 600,
                   imageUrl: imageUrl,
                   fit: BoxFit.cover,
                   placeholder: (_, __) => _buildServicePlaceholder(),

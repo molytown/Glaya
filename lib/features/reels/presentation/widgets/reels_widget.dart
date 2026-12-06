@@ -5,6 +5,7 @@ import '../../../../shared/services/config_service.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/utils/num_utils.dart';
 import '../../../../shared/utils/responsive_helper.dart';
+import '../../../../shared/widgets/scroll_activity.dart';
 import '../../../../shared/widgets/verification_badge.dart';
 import '../../data/models/reel_model.dart';
 import '../../data/repositories/reel_repository.dart';
@@ -282,6 +283,19 @@ class _ReelCardState extends State<_ReelCard> {
   void initState() {
     super.initState();
     if (_wantsController) _initializeVideo();
+    isScrollingNotifier.addListener(_onScrollChange);
+  }
+
+  /// Pauses playback while the user scrolls — video decode + texture
+  /// compositing is the most expensive per-frame cost on the feed.
+  void _onScrollChange() {
+    final c = _controller;
+    if (c == null || !_isInitialized) return;
+    if (isScrollingNotifier.value) {
+      c.pause();
+    } else {
+      _syncPlayback();
+    }
   }
 
   @override
@@ -371,6 +385,7 @@ class _ReelCardState extends State<_ReelCard> {
 
   @override
   void dispose() {
+    isScrollingNotifier.removeListener(_onScrollChange);
     _teardown();
     super.dispose();
   }

@@ -178,7 +178,7 @@ class _CategoryGalleriesCarouselState
                         mediaType == 'video' &&
                                 normalizedThumbnailUrl?.isNotEmpty == true
                             ? CachedNetworkImage(
-                                memCacheWidth: 800,
+                                memCacheWidth: 600,
                                 imageUrl: normalizedThumbnailUrl!,
                                 fit: BoxFit.cover,
                                 placeholder: (_, __) => Container(
@@ -195,7 +195,7 @@ class _CategoryGalleriesCarouselState
                               )
                             : normalizedMediaUrl.isNotEmpty
                                 ? CachedNetworkImage(
-                                    memCacheWidth: 800,
+                                    memCacheWidth: 600,
                                     imageUrl: normalizedMediaUrl,
                                     fit: BoxFit.cover,
                                     placeholder: (_, __) =>
