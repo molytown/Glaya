@@ -1,7 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../theme/colors.dart';
-import 'scroll_activity.dart';
 
 /// App wallpaper — paints the theme background color full-screen and,
 /// during the Christmas season (Nov 1 → Jan 5), faint Christmas trees
@@ -143,22 +142,10 @@ class _SnowfallOverlayState extends State<SnowfallOverlay>
     )..repeat();
     final random = Random();
     _flakes = List.generate(55, (_) => _Flake(random));
-    isScrollingNotifier.addListener(_onScrollChange);
-  }
-
-  /// Freezes the flakes while the user scrolls — removes a permanent
-  /// full-screen repaint during the frames that matter most.
-  void _onScrollChange() {
-    if (isScrollingNotifier.value) {
-      _controller.stop();
-    } else {
-      _controller.repeat();
-    }
   }
 
   @override
   void dispose() {
-    isScrollingNotifier.removeListener(_onScrollChange);
     _controller.dispose();
     super.dispose();
   }
