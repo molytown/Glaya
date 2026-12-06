@@ -117,8 +117,12 @@ class _NotificationPopupState extends ConsumerState<NotificationPopup> {
                 TextButton(
                   onPressed: () {
                     widget.onClose();
-                    Navigator.of(context).pop();
-                    context.push('/notifications');
+                    // The popup's own context is deactivated once onClose
+                    // pops the dialog — navigate via the outside context.
+                    final ctx = widget.actionContext;
+                    if (ctx != null && ctx.mounted) {
+                      ctx.push('/notifications');
+                    }
                   },
                   child: Text(
                     'See All',

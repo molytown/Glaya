@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../services/config_service.dart';
 import '../theme/colors.dart';
 
 /// Leading avatar for notification lists.
@@ -40,21 +41,34 @@ class NotificationAvatar extends StatelessWidget {
     }
     if (payload == null) return null;
 
+    String? url;
     final image = payload['image'];
-    if (image is String && image.isNotEmpty) return image;
+    if (image is String && image.isNotEmpty) url = image;
 
-    final media = payload['media'];
-    if (media is List) {
-      for (final item in media) {
-        if (item is Map &&
-            item['type'] == 'image' &&
-            item['url'] is String &&
-            (item['url'] as String).isNotEmpty) {
-          return item['url'] as String;
+    if (url == null) {
+      final media = payload['media'];
+      if (media is List) {
+        for (final item in media) {
+          if (item is Map &&
+              item['type'] == 'image' &&
+              item['url'] is String &&
+              (item['url'] as String).isNotEmpty) {
+            url = item['url'] as String;
+            break;
+          }
         }
       }
     }
-    return null;
+    if (url == null) return null;
+
+    // Payload URLs are often relative ('/uploads/...') — CachedNetworkImage
+    // needs an absolute URL or the load fails and the icon fallback shows.
+    if (url.startsWith('http://') || url.startsWith('https://')) return url;
+    final resolved = ConfigService().replaceLocalhost(url);
+    if (resolved.startsWith('/')) {
+      return '${ConfigService().socketUrl}$resolved';
+    }
+    return resolved;
   }
 
   /// Sender avatars (chat/message) render circular; content images
