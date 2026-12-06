@@ -1677,6 +1677,7 @@ class _ProfessionalDashboardScreenState
                   : ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: Image.network(
+                        cacheWidth: 1000,
                         ConfigService().replaceLocalhost(url),
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => Container(

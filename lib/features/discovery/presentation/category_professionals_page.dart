@@ -102,6 +102,7 @@ class _ProfessionalTile extends StatelessWidget {
                 height: 72,
                 child: professional.photoUrl != null
                     ? CachedNetworkImage(
+                        memCacheWidth: 800,
                         imageUrl: professional.photoUrl!,
                         fit: BoxFit.cover,
                         errorWidget: (_, __, ___) => _placeholder(),

@@ -364,6 +364,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8),
                             child: Image.network(
+                              cacheWidth: 1000,
                               ConfigService().replaceLocalhost(
                                 (widget.user['photoUrl'] as String?) ??
                                     (widget.user['photo_url'] as String?) ??
@@ -1246,6 +1247,7 @@ class _ProfessionalEditSheetState extends State<_ProfessionalEditSheet> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: Image.network(
+                      cacheWidth: 1000,
                       ConfigService().replaceLocalhost(photoUrl),
                       height: 100,
                       width: 100,
@@ -2355,6 +2357,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     return ClipOval(
       child: Image.network(
+        cacheWidth: 1000,
         url,
         fit: BoxFit.cover,
         width: 96,
@@ -4536,6 +4539,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
           ),
           child: reel.isPhoto
               ? Image.network(
+                  cacheWidth: 1000,
                   url,
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => _mediaPlaceholder(reel),
@@ -4597,7 +4601,8 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
             children: [
               InteractiveViewer(
                 child: Center(
-                  child: Image.network(url, fit: BoxFit.contain),
+                  child: Image.network(
+                cacheWidth: 1000,url, fit: BoxFit.contain),
                 ),
               ),
               Positioned(

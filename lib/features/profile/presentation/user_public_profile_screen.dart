@@ -240,7 +240,8 @@ class _UserPublicProfileScreenState extends State<UserPublicProfileScreen> {
             child: Container(
               color: const Color(0xFF1A1A2E),
               child: isPhoto
-                  ? Image.network(url, fit: BoxFit.cover)
+                  ? Image.network(
+                  cacheWidth: 1000,url, fit: BoxFit.cover)
                   : Stack(
                       fit: StackFit.expand,
                       children: [
@@ -289,7 +290,8 @@ class _UserPublicProfileScreenState extends State<UserPublicProfileScreen> {
           child: Stack(
             children: [
               InteractiveViewer(
-                child: Center(child: Image.network(url, fit: BoxFit.contain)),
+                child: Center(child: Image.network(
+              cacheWidth: 1000,url, fit: BoxFit.contain)),
               ),
               Positioned(
                 top: 24,

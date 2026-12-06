@@ -299,6 +299,7 @@ class _PhotoCard extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             CachedNetworkImage(
+              memCacheWidth: 800,
               imageUrl: configService.replaceLocalhost(reel.videoUrl),
               fit: BoxFit.cover,
               width: double.infinity,

@@ -87,6 +87,7 @@ Future<void> _openReel(BuildContext context, String reelId) async {
               InteractiveViewer(
                 child: Center(
                   child: Image.network(
+                    cacheWidth: 1000,
                     url,
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) => const Icon(

@@ -204,6 +204,7 @@ class _PortfolioViewerState extends State<PortfolioViewer> {
     }
 
     return Image.network(
+      cacheWidth: 1000,
       item['mediaUrl'] as String,
       fit: BoxFit.cover,
       errorBuilder: (_, __, ___) => Container(

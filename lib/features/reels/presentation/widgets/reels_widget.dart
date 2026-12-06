@@ -402,6 +402,7 @@ class _ReelCardState extends State<_ReelCard> {
           children: [
             if (widget.reel.isPhoto)
               Image.network(
+                cacheWidth: 1000,
                 ConfigService().replaceLocalhost(widget.reel.videoUrl),
                 fit: BoxFit.cover,
                 width: double.infinity,

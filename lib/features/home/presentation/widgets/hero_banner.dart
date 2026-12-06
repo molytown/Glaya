@@ -207,6 +207,7 @@ class _HeroSlide extends StatelessWidget {
             Positioned.fill(
               child: imageUrl.isNotEmpty
                   ? CachedNetworkImage(
+                      memCacheWidth: 1400,
                       imageUrl: imageUrl,
                       fit: BoxFit.cover,
                       errorWidget: (_, __, ___) => Container(color: bgColor),
@@ -312,6 +313,7 @@ class _HeroSlide extends StatelessWidget {
             Positioned.fill(
               child: imageUrl.isNotEmpty
                   ? CachedNetworkImage(
+                      memCacheWidth: 1400,
                       imageUrl: imageUrl,
                       fit: BoxFit.cover,
                       errorWidget: (_, __, ___) =>

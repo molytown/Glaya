@@ -256,6 +256,7 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
           fit: StackFit.expand,
           children: [
             Image.network(
+              cacheWidth: 1000,
               imageUrl,
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) {
@@ -1558,6 +1559,7 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
           return ClipRRect(
             borderRadius: BorderRadius.circular(15),
             child: Image.network(
+              cacheWidth: 1000,
               images[index],
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => Container(color: lightPink),

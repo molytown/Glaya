@@ -398,6 +398,7 @@ class _ReelScreenState extends ConsumerState<ReelScreen> {
           Center(
             child: reel.isPhoto
                 ? Image.network(
+                    cacheWidth: 1000,
                     videoUrl,
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) => const Icon(

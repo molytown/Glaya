@@ -101,6 +101,7 @@ class _TeamMemberCard extends StatelessWidget {
             child: ClipOval(
               child: photo != null
                   ? CachedNetworkImage(
+                      memCacheWidth: 800,
                       imageUrl: photo!,
                       fit: BoxFit.cover,
                       placeholder: (_, __) =>

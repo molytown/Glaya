@@ -195,6 +195,7 @@ class PopularServicesRow extends ConsumerWidget {
                     // Full-bleed service image
                     (service['imageUrl']?.toString() ?? '').isNotEmpty
                         ? CachedNetworkImage(
+                            memCacheWidth: 800,
                             imageUrl: service['imageUrl'].toString(),
                             fit: BoxFit.cover,
                             placeholder: (_, __) => Container(
@@ -657,6 +658,7 @@ class NearbyProfessionalsList extends StatelessWidget {
         child: photoUrl?.isNotEmpty == true
             ? ClipOval(
                 child: CachedNetworkImage(
+                    memCacheWidth: 800,
                     imageUrl: ConfigService().replaceLocalhost(photoUrl!),
                     fit: BoxFit.cover))
             : Icon(Icons.person, size: 14, color: GlayaColors.berry),
@@ -882,6 +884,7 @@ class TrendingNowRow extends StatelessWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(14),
                       child: CachedNetworkImage(
+                        memCacheWidth: 800,
                         imageUrl: imageUrl,
                         height: 160,
                         width: 120,

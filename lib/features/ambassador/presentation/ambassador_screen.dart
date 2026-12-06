@@ -305,7 +305,8 @@ class _AmbassadorScreenState extends State<AmbassadorScreen>
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: _userPhotoUrl != null
-                    ? Image.network(_userPhotoUrl!,
+                    ? Image.network(
+                        cacheWidth: 1000,_userPhotoUrl!,
                         width: 60, height: 60, fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => const Icon(Icons.person, color: Colors.white, size: 30))
                     : const Icon(Icons.person, color: Colors.white, size: 30),

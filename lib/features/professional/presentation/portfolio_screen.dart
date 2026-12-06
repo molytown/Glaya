@@ -422,6 +422,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(12),
                                   child: Image.network(
+                                    cacheWidth: 1000,
                                     album.coverUrl!,
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, error, stack) {
@@ -629,6 +630,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
           ? ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: Image.network(
+                cacheWidth: 1000,
                 album.coverUrl!,
                 width: 50,
                 height: 50,
@@ -743,6 +745,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
                       borderRadius: BorderRadius.circular(8),
                       child: url != null
                           ? Image.network(
+                              cacheWidth: 1000,
                               url,
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => Container(

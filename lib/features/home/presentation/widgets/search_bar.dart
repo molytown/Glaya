@@ -357,6 +357,7 @@ class _DropdownItem extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               child: resolvedImage != null
                   ? Image.network(
+                      cacheWidth: 1000,
                       resolvedImage,
                       width: 40,
                       height: 40,

@@ -49,6 +49,7 @@ class SalonProfileHeader extends StatelessWidget {
                 ),
                 child: ClipOval(
                   child: CachedNetworkImage(
+                    memCacheWidth: 800,
                     imageUrl: photoUrl ?? '',
                     fit: BoxFit.cover,
                     placeholder: (_, __) => Container(

@@ -872,6 +872,7 @@ class _ProfessionalOnboardingScreenState
                 children: [
                   // Photo
                   Image.network(
+                    cacheWidth: 1000,
                     svc.imageUrl,
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(

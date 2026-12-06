@@ -664,6 +664,7 @@ class _ProListRow extends StatelessWidget {
                   height: photoSize,
                   child: (pro.photoUrl?.isNotEmpty ?? false)
                       ? CachedNetworkImage(
+                          memCacheWidth: 1600,
                           imageUrl:
                               ConfigService().replaceLocalhost(pro.photoUrl!),
                           fit: BoxFit.cover,
@@ -1012,6 +1013,7 @@ class _ServiceRow extends StatelessWidget {
               height: 70,
               child: (imageUrl?.isNotEmpty ?? false)
                   ? CachedNetworkImage(
+                      memCacheWidth: 1600,
                       imageUrl: ConfigService().replaceLocalhost(imageUrl!),
                       fit: BoxFit.cover,
                       errorWidget: (_, __, ___) => _svcPlaceholder(),

@@ -542,6 +542,7 @@ class _JustFinishedCard extends StatelessWidget {
             upload.coverMediaType == 'video' &&
                     upload.coverThumbnailUrl?.isNotEmpty == true
                 ? CachedNetworkImage(
+                    memCacheWidth: 800,
                     imageUrl: upload.coverThumbnailUrl!,
                     fit: BoxFit.cover,
                     placeholder: (_, __) => Container(
@@ -555,6 +556,7 @@ class _JustFinishedCard extends StatelessWidget {
                   )
                 : upload.coverMediaUrl.isNotEmpty
                     ? CachedNetworkImage(
+                        memCacheWidth: 800,
                         imageUrl: upload.coverMediaUrl,
                         fit: BoxFit.cover,
                         placeholder: (_, __) =>
@@ -887,6 +889,7 @@ class _ImagePlayerItem extends StatelessWidget {
       maxScale: 4.0,
       child: item.mediaUrl.isNotEmpty
           ? CachedNetworkImage(
+              memCacheWidth: 800,
               imageUrl: item.mediaUrl,
               fit: BoxFit.contain,
               placeholder: (_, __) => const Center(
@@ -921,6 +924,7 @@ class _VideoPlayerItem extends StatelessWidget {
       alignment: Alignment.center,
       children: [
         CachedNetworkImage(
+          memCacheWidth: 800,
           imageUrl: thumbUrl,
           fit: BoxFit.contain,
           placeholder: (_, __) => const Center(

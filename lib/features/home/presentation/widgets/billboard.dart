@@ -215,6 +215,7 @@ class _BillboardSlide extends StatelessWidget {
           Container(color: _parseColor(bgColor)),
           if (mediaUrl != null && mediaUrl.isNotEmpty)
             CachedNetworkImage(
+              memCacheWidth: 1400,
               imageUrl: mediaUrl,
               fit: BoxFit.cover,
               width: double.infinity,

@@ -867,6 +867,7 @@ class _UserMenu extends ConsumerWidget {
           child: photoUrl != null
               ? ClipOval(
                   child: Image.network(
+                    cacheWidth: 1000,
                     photoUrl,
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) =>

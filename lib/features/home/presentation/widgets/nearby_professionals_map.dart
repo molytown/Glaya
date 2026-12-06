@@ -117,6 +117,7 @@ class _NearbyProfessionalsMapState
                   borderRadius: BorderRadius.circular(12),
                   child: professional.photoUrl != null
                       ? Image.network(
+                          cacheWidth: 1000,
                           professional.photoUrl!,
                           width: 60,
                           height: 60,

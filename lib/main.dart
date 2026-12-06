@@ -618,6 +618,7 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
                             InteractiveViewer(
                               child: Center(
                                 child: Image.network(
+                                  cacheWidth: 1000,
                                   url,
                                   fit: BoxFit.contain,
                                   errorBuilder: (_, __, ___) => const Icon(

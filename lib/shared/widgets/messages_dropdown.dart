@@ -226,6 +226,7 @@ class _MessagesDropdownState extends ConsumerState<MessagesDropdown> {
                                     child: otherPhoto != null
                                         ? ClipOval(
                                             child: Image.network(
+                                              cacheWidth: 1000,
                                               otherPhoto,
                                               fit: BoxFit.cover,
                                               errorBuilder: (_, __, ___) => Icon(

@@ -38,7 +38,8 @@ class GlayaCard extends StatelessWidget {
               const SizedBox(width: 12),
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: Image.network(imageUrl, width: 84, height: 84, fit: BoxFit.cover, errorBuilder: (_,__,___)=> Container(width:84,height:84,color:Colors.grey[200])),
+                child: Image.network(
+              cacheWidth: 1000,imageUrl, width: 84, height: 84, fit: BoxFit.cover, errorBuilder: (_,__,___)=> Container(width:84,height:84,color:Colors.grey[200])),
               ),
             ],
           ),

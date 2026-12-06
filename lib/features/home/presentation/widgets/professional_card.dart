@@ -69,6 +69,7 @@ class ProfessionalCard extends ConsumerWidget {
                       const BorderRadius.vertical(top: Radius.circular(20)),
                   child: professional.photoUrl?.isNotEmpty == true
                       ? CachedNetworkImage(
+                          memCacheWidth: 800,
                           imageUrl: professional.photoUrl!,
                           height: 90,
                           width: 150,
@@ -495,6 +496,7 @@ class _TopRatedFullImageCard extends StatelessWidget {
                 Positioned.fill(
                   child: professional.photoUrl?.isNotEmpty == true
                       ? CachedNetworkImage(
+                          memCacheWidth: 800,
                           imageUrl: professional.photoUrl!,
                           fit: BoxFit.cover,
                           errorWidget: (_, __, ___) => Container(
@@ -725,6 +727,7 @@ class RecommendedProfessionalRow extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16),
                     child: pro.photoUrl?.isNotEmpty == true
                         ? CachedNetworkImage(
+                            memCacheWidth: 800,
                             imageUrl: pro.photoUrl!,
                             height: 95,
                             width: 105,
@@ -818,6 +821,7 @@ class RecommendedProListRow extends StatelessWidget {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(6),
                         child: CachedNetworkImage(
+                          memCacheWidth: 800,
                           imageUrl: pro.photoUrl ?? '',
                           width: 44,
                           height: 44,

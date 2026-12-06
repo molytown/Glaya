@@ -97,6 +97,7 @@ class _PortfolioCardState extends State<PortfolioCard> {
                         ),
                       )
                     : Image.network(
+                        cacheWidth: 1000,
                         coverMedia['mediaUrl'] as String,
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => Container(
