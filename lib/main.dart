@@ -70,6 +70,10 @@ String? pendingNotificationRoute;
 String? pendingNotificationBookingId;
 String? pendingNotificationBookingDetailId;
 String? pendingAnnouncementId;
+String? pendingAnnouncementNotificationId;
+// Signals _AppWithBubbleState that a push-notification tap is pending —
+// consumption no longer depends on an unrelated rebuild happening.
+final pendingNotificationSignal = ValueNotifier<int>(0);
 
 Future<void> _registerFcmToken(String? token, {int attempt = 0}) async {
   if (token == null || token.isEmpty) return;
@@ -269,6 +273,9 @@ void _handleNotificationTapData(Map<String, dynamic> data) {
   final announcementId = data['announcementId']?.toString();
   if (announcementId != null && announcementId.isNotEmpty) {
     pendingAnnouncementId = announcementId;
+    pendingAnnouncementNotificationId =
+        data['notificationId']?.toString();
+    pendingNotificationSignal.value++;
     return;
   }
   final parsed = _parseNotificationData(data);
@@ -280,6 +287,7 @@ void _handleNotificationTapData(Map<String, dynamic> data) {
     } else if (parsed['route'] != null) {
       pendingNotificationRoute = parsed['route'];
     }
+    pendingNotificationSignal.value++;
   }
 }
 
@@ -337,7 +345,6 @@ Future<void> main() async {
         for (var i = 0; i < s.length; i += 3000) {
           final end = (i + 3000 < s.length) ? i + 3000 : s.length;
           // ignore: avoid_print
-          print(s.substring(i, end));
         }
         // First occurrence: let the framework report normally too.
         if (previousOnError != null) {
@@ -403,7 +410,6 @@ Future<void> _bootstrap() async {
       await Firebase.initializeApp();
       await _setupFCM();
     } catch (e) {
-      print('[BOOTSTRAP] Firebase/FCM init failed: $e');
     }
     _setupAmbassadorLinks();
   }
@@ -465,8 +471,73 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
   @override
   void initState() {
     super.initState();
+    pendingNotificationSignal.addListener(_consumePendingNotification);
     _initializeWebSocket();
     _checkAppVersion();
+    // Cold-start taps may have set pending globals before this listener
+    // existed — drain them once the first frame is up.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _consumePendingNotification();
+    });
+  }
+
+  @override
+  void dispose() {
+    pendingNotificationSignal.removeListener(_consumePendingNotification);
+    _webSocketService.dispose();
+    super.dispose();
+  }
+
+  /// Opens whatever a tapped push notification pointed at. Driven by
+  /// [pendingNotificationSignal] so it fires immediately on tap rather
+  /// than waiting for an unrelated rebuild. Requires a signed-in user.
+  void _consumePendingNotification() {
+    if (!mounted || widget.user == null) return;
+    final navContext = rootNavigatorKey.currentContext;
+    if (navContext == null || !navContext.mounted) return;
+
+    final announcement = pendingAnnouncementId;
+    if (announcement != null) {
+      pendingAnnouncementId = null;
+      final notifId = pendingAnnouncementNotificationId;
+      pendingAnnouncementNotificationId = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (navContext.mounted) {
+          showAnnouncementDetail(
+            navContext,
+            announcement,
+            notificationId: notifId,
+          );
+        }
+      });
+      return;
+    }
+
+    final route = pendingNotificationRoute;
+    final chatBookingId = pendingNotificationBookingId;
+    final detailBookingId = pendingNotificationBookingDetailId;
+    if (route != null) {
+      pendingNotificationRoute = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        try {
+          ref.read(routerProvider).push(route);
+        } catch (_) {}
+      });
+    } else if (chatBookingId != null) {
+      pendingNotificationBookingId = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (navContext.mounted) {
+          showBookingChatDialog(navContext, chatBookingId);
+        }
+      });
+    } else if (detailBookingId != null) {
+      pendingNotificationBookingDetailId = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (navContext.mounted) {
+          openBookingDetails(navContext, detailBookingId);
+        }
+      });
+    }
   }
 
   // Prompt to update when Remote Config reports a newer min/latest version.
@@ -491,6 +562,10 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
     final newId = widget.user?.id?.toString();
     if (newId != null && newId != _userId) {
       _initializeWebSocket();
+    }
+    // A push tap may have arrived while logged out — drain it now.
+    if (oldWidget.user == null && widget.user != null) {
+      _consumePendingNotification();
     }
   }
 
@@ -585,6 +660,8 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
     final albumId =
         payloadMap['albumId']?.toString() ?? data['albumId']?.toString();
     final reelId = payloadMap['reelId']?.toString();
+    final announcementId = payloadMap['announcementId']?.toString() ??
+        data['announcementId']?.toString();
     final notificationId = (data['id'] ?? data['_id'])?.toString() ?? '';
 
     showDialog(
@@ -599,17 +676,42 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
             Expanded(
               child: Text(title,
                   style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w700)),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF1A1A1A))),
             ),
           ],
         ),
-        content: Text(body, style: const TextStyle(fontSize: 14)),
+        content: Text(body,
+            style: const TextStyle(
+                fontSize: 14, color: Color(0xFF1A1A1A))),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text('Dismiss'),
           ),
-          if (reelId != null && reelId.isNotEmpty)
+          if (announcementId != null && announcementId.isNotEmpty)
+            TextButton(
+              onPressed: () async {
+                Navigator.of(dialogContext).pop();
+                if (notificationId.isNotEmpty) {
+                  try {
+                    await ApiService.dio
+                        .put('/notifications/$notificationId/read');
+                  } catch (_) {}
+                }
+                if (!mounted || !navContext.mounted) return;
+                ref.read(notificationCountProvider.notifier).refresh();
+                await showAnnouncementDetail(
+                  navContext,
+                  announcementId,
+                  notificationId:
+                      notificationId.isNotEmpty ? notificationId : null,
+                );
+              },
+              child: const Text('View'),
+            )
+          else if (reelId != null && reelId.isNotEmpty)
             TextButton(
               onPressed: () async {
                 Navigator.of(dialogContext).pop();
@@ -712,7 +814,7 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
                   }).catchError((_) {});
                   showBookingChatDialog(navContext, bookingId);
                 } else {
-                  showBookingDetailSlideOut(navContext, bookingId);
+                  openBookingDetails(navContext, bookingId);
                 }
               },
               child: const Text('View'),
@@ -739,60 +841,7 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
   }
 
   @override
-  void dispose() {
-    _webSocketService.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    // Handle deep-link from a tapped push notification
-    final pendingAnnouncement = pendingAnnouncementId;
-    if (pendingAnnouncement != null && widget.user != null) {
-      pendingAnnouncementId = null;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        try {
-          final navContext = rootNavigatorKey.currentContext;
-          if (navContext != null) {
-            showAnnouncementDetail(navContext, pendingAnnouncement);
-          }
-        } catch (_) {}
-      });
-    }
-
-    final pendingRoute = pendingNotificationRoute;
-    final pendingBookingId = pendingNotificationBookingId;
-    final pendingBookingDetailId = pendingNotificationBookingDetailId;
-    if (pendingRoute != null && widget.user != null) {
-      pendingNotificationRoute = null;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        try {
-          ref.read(routerProvider).push(pendingRoute);
-        } catch (_) {}
-      });
-    } else if (pendingBookingId != null && widget.user != null) {
-      pendingNotificationBookingId = null;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        try {
-          final navContext = rootNavigatorKey.currentContext;
-          if (navContext != null) {
-            showBookingChatDialog(navContext, pendingBookingId);
-          }
-        } catch (_) {}
-      });
-    } else if (pendingBookingDetailId != null && widget.user != null) {
-      final detailId = pendingNotificationBookingDetailId!;
-      pendingNotificationBookingDetailId = null;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        try {
-          final navContext = rootNavigatorKey.currentContext;
-          if (navContext != null) {
-            showBookingDetailSlideOut(navContext, detailId);
-          }
-        } catch (_) {}
-      });
-    }
-
     final Widget body;
     if (widget.user == null || ResponsiveHelper.isDesktop(context)) {
       body = widget.child;
