@@ -129,6 +129,7 @@ class _TopUpSheetState extends State<TopUpSheet> {
           const SizedBox(height: 16),
           TextField(
             controller: _amountCtrl,
+            style: const TextStyle(color: Colors.black),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
               labelText: 'Amount (${widget.currencyCode})',

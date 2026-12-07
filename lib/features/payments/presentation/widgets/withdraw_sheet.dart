@@ -191,6 +191,7 @@ class _WithdrawSheetState extends State<WithdrawSheet> {
                   flex: 2,
                   child: TextField(
                     controller: _amountCtrl,
+                    style: const TextStyle(color: Colors.black),
                     enabled: !_withdrawAll,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
@@ -235,6 +236,7 @@ class _WithdrawSheetState extends State<WithdrawSheet> {
             if (_method == 'mobile_money') ...[
               TextField(
                 controller: _phoneCtrl,
+                style: const TextStyle(color: Colors.black),
                 keyboardType: TextInputType.phone,
                 decoration: InputDecoration(
                   labelText: 'Mobile Money Number',
@@ -246,6 +248,7 @@ class _WithdrawSheetState extends State<WithdrawSheet> {
               const SizedBox(height: 10),
               TextField(
                 controller: _networkCtrl,
+                style: const TextStyle(color: Colors.black),
                 decoration: InputDecoration(
                   labelText: 'Network (optional)',
                   hintText: 'MTN / Orange',
@@ -256,6 +259,7 @@ class _WithdrawSheetState extends State<WithdrawSheet> {
             ] else ...[
               TextField(
                 controller: _bankCtrl,
+                style: const TextStyle(color: Colors.black),
                 decoration: InputDecoration(
                   labelText: 'Bank Name',
                   border:
@@ -265,6 +269,7 @@ class _WithdrawSheetState extends State<WithdrawSheet> {
               const SizedBox(height: 10),
               TextField(
                 controller: _accountCtrl,
+                style: const TextStyle(color: Colors.black),
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: 'Account Number',
@@ -275,6 +280,7 @@ class _WithdrawSheetState extends State<WithdrawSheet> {
               const SizedBox(height: 10),
               TextField(
                 controller: _accountNameCtrl,
+                style: const TextStyle(color: Colors.black),
                 decoration: InputDecoration(
                   labelText: 'Account Name (optional)',
                   border:
@@ -285,6 +291,7 @@ class _WithdrawSheetState extends State<WithdrawSheet> {
             const SizedBox(height: 10),
             TextField(
               controller: _reasonCtrl,
+              style: const TextStyle(color: Colors.black),
               maxLines: 2,
               decoration: InputDecoration(
                 labelText: 'Note (optional)',

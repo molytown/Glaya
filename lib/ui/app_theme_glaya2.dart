@@ -17,6 +17,8 @@ class GlayaTheme2 {
         primary: primary,
         secondary: accent,
         surface: surface,
+        onSurface: const Color(0xFF1A1A1A),
+        onSurfaceVariant: const Color(0xFF1A1A1A),
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: surface,
@@ -25,10 +27,46 @@ class GlayaTheme2 {
         titleTextStyle: TextStyle(color: Color(0xFF000000), fontSize: 18, fontWeight: FontWeight.w700),
       ),
       textTheme: const TextTheme(
-        headlineSmall: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-        titleMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        bodyMedium: TextStyle(fontSize: 13),
-        bodySmall: TextStyle(fontSize: 11, color: Color(0xFF000000)),
+        headlineSmall: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A)),
+        titleMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF1A1A1A)),
+        bodyMedium: TextStyle(fontSize: 13, color: Color(0xFF1A1A1A)),
+        bodySmall: TextStyle(fontSize: 11, color: Color(0xFF1A1A1A)),
+        bodyLarge: TextStyle(fontSize: 15, color: Color(0xFF1A1A1A)),
+        titleLarge: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A)),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: surface,
+        hintStyle: const TextStyle(color: Color(0xFF6B7280)),
+        labelStyle: const TextStyle(color: Color(0xFF1A1A1A)),
+        helperStyle: const TextStyle(color: Color(0xFF1A1A1A)),
+        errorStyle: const TextStyle(color: Color(0xFFB3261E)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: primary, width: 1.5),
+        ),
+        contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 14),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surface,
+        titleTextStyle: const TextStyle(
+          color: Color(0xFF1A1A1A),
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+        ),
+        contentTextStyle: const TextStyle(
+          color: Color(0xFF1A1A1A),
+          fontSize: 14,
+          height: 1.4,
+        ),
       ),
       cardTheme: CardThemeData(
         color: surface,

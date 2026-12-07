@@ -22,6 +22,18 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
   List<Map<String, dynamic>> _messages = [];
   String? _userId;
   bool _isLoading = true;
+  String? _category;
+  bool _categoryPromptShown = false;
+
+  static const _categories = <String, String>{
+    'account': 'Account',
+    'payment': 'Payment',
+    'booking': 'Booking',
+    'service': 'Service',
+    'advert': 'Advert',
+    'content': 'Content (Reels & Photos)',
+    'something_else': 'Something else',
+  };
 
   @override
   void initState() {
@@ -37,6 +49,83 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
       _notificationService.notificationStream.listen(_onNewMessage);
       _notificationService.professionalMessageStream.listen(_onNewMessage);
       await _loadMessages();
+      if (_messages.isEmpty) _promptCategory();
+    }
+  }
+
+  void _promptCategory() {
+    if (_categoryPromptShown) return;
+    _categoryPromptShown = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showModalBottomSheet(
+        context: context,
+        showDragHandle: true,
+        backgroundColor: Colors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        builder: (ctx) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'What can we help you with?',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Choose a topic so the right team can help you.',
+                  style: TextStyle(fontSize: 13, color: Color(0xFF000000)),
+                ),
+                const SizedBox(height: 16),
+                ..._categories.entries.map((e) => ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        _categoryIcon(e.key),
+                        color: GlayaColors.berry,
+                        size: 22,
+                      ),
+                      title: Text(e.value,
+                          style: const TextStyle(
+                              fontSize: 14, fontWeight: FontWeight.w600)),
+                      trailing: _category == e.key
+                          ? Icon(Icons.check_circle,
+                              color: GlayaColors.berry, size: 20)
+                          : null,
+                      onTap: () {
+                        setState(() => _category = e.key);
+                        Navigator.pop(ctx);
+                      },
+                    )),
+              ],
+            ),
+          ),
+        ),
+      );
+    });
+  }
+
+  IconData _categoryIcon(String key) {
+    switch (key) {
+      case 'account':
+        return Icons.person_outline;
+      case 'payment':
+        return Icons.payments_outlined;
+      case 'booking':
+        return Icons.calendar_today_outlined;
+      case 'service':
+        return Icons.design_services_outlined;
+      case 'advert':
+        return Icons.campaign_outlined;
+      case 'content':
+        return Icons.perm_media_outlined;
+      default:
+        return Icons.help_outline;
     }
   }
 
@@ -50,7 +139,6 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
       });
       _scrollToBottom();
     } catch (e) {
-      print('Error loading support messages: $e');
       setState(() => _isLoading = false);
     }
   }
@@ -79,10 +167,12 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
     try {
       await ApiService.dio.post(
         '/support-chat/message',
-        data: {'content': content},
+        data: {
+          'content': content,
+          if (_category != null) 'category': _category,
+        },
       );
     } catch (e) {
-      print('Error sending support message: $e');
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Failed to send message')));
