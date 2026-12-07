@@ -74,6 +74,9 @@ class Professional {
     final jsDay = now.weekday % 7;
     final nowMinutes = now.hour * 60 + now.minute;
 
+    // A professional can have multiple rules for the same day — open if ANY
+    // unblocked window contains the current time (first-match would miss
+    // later same-day rules, e.g. a 22:00-22:00 rule shadowing 06:00-24:00).
     for (final r in rules) {
       if (r is! Map) continue;
       final rule = Map<String, dynamic>.from(r);
@@ -82,7 +85,10 @@ class Professional {
       final start = _minutesOfDay(rule['startTime']);
       final end = _minutesOfDay(rule['endTime']);
       if (start == null || end == null) continue;
-      return nowMinutes >= start && nowMinutes < end ? 'online' : 'offline';
+      final isOpen = end > start
+          ? (nowMinutes >= start && nowMinutes < end)
+          : (nowMinutes >= start || nowMinutes < end); // overnight shift
+      if (isOpen) return 'online';
     }
     return 'offline';
   }
