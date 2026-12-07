@@ -11,8 +11,15 @@ import 'booking_modal.dart';
 
 class ServicesReviewsGrid extends ConsumerStatefulWidget {
   final ProfessionalModel professional;
+  final bool showServices;
+  final bool showReviews;
 
-  const ServicesReviewsGrid({super.key, required this.professional});
+  const ServicesReviewsGrid({
+    super.key,
+    required this.professional,
+    this.showServices = true,
+    this.showReviews = true,
+  });
 
   @override
   ConsumerState<ServicesReviewsGrid> createState() =>
@@ -42,22 +49,31 @@ class _ServicesReviewsGridState extends ConsumerState<ServicesReviewsGrid> {
     final reviews = (widget.professional.reviews ?? []).cast<ReviewItem>();
     final isDesktop = MediaQuery.of(context).size.width >= 1024;
 
+    final servicesWidget = widget.showServices
+        ? _buildServicesColumn(services)
+        : const SizedBox.shrink();
+    final reviewsWidget = widget.showReviews
+        ? _buildReviewsColumn(reviews)
+        : const SizedBox.shrink();
+
     if (isDesktop) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: _buildServicesColumn(services)),
-          const SizedBox(width: 20),
-          Expanded(child: _buildReviewsColumn(reviews)),
+          if (widget.showServices) Expanded(child: servicesWidget),
+          if (widget.showServices && widget.showReviews)
+            const SizedBox(width: 20),
+          if (widget.showReviews) Expanded(child: reviewsWidget),
         ],
       );
     }
 
     return Column(
       children: [
-        _buildServicesColumn(services),
-        const SizedBox(height: 16),
-        _buildReviewsColumn(reviews),
+        if (widget.showServices) servicesWidget,
+        if (widget.showServices && widget.showReviews)
+          const SizedBox(height: 16),
+        if (widget.showReviews) reviewsWidget,
       ],
     );
   }

@@ -197,11 +197,14 @@ class _ProfessionalProfileScreenState
               child: _buildAboutSection(professional, isOwnProfile),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
-            // Services & Reviews 2-column grid
+            // Services section
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: ServicesReviewsGrid(professional: professional),
+                child: ServicesReviewsGrid(
+                  professional: professional,
+                  showReviews: false,
+                ),
               ),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
@@ -232,6 +235,17 @@ class _ProfessionalProfileScreenState
                 ),
               ),
             ],
+            // Reviews section — bottom, before recommended
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: ServicesReviewsGrid(
+                  professional: professional,
+                  showServices: false,
+                ),
+              ),
+            ),
             // Similar Professionals
             SliverToBoxAdapter(
               child: SimilarProfessionalsCarousel(
