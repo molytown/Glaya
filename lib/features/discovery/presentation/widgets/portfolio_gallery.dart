@@ -148,7 +148,7 @@ class PortfolioGallery extends ConsumerWidget {
                 crossAxisCount: 4,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
-                childAspectRatio: 1,
+                childAspectRatio: 2 / 3,
               ),
               itemCount: albums.length,
               itemBuilder: (_, i) {
