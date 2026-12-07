@@ -57,7 +57,6 @@ class _ProfessionalProfileScreenState
         setState(() => _reels = reels.where((r) => !r.isPhoto).toList());
       }
     } catch (e) {
-      print('Error loading reels: $e');
     } finally {
       if (mounted) {
         setState(() => _isLoadingReels = false);
@@ -223,15 +222,16 @@ class _ProfessionalProfileScreenState
                 child: LocationMapCard(professional: professional),
               ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 12)),
-            // Policies
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: PoliciesSection(professional: professional),
+            // Policies (own profile only)
+            if (isOwnProfile) ...[
+              const SliverToBoxAdapter(child: SizedBox(height: 12)),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: PoliciesSection(professional: professional),
+                ),
               ),
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 12)),
+            ],
             // Similar Professionals
             SliverToBoxAdapter(
               child: SimilarProfessionalsCarousel(
@@ -658,7 +658,8 @@ class _ProfessionalProfileScreenState
 
   Widget _buildQuickInfoGrid(ProfessionalModel professional, bool isDesktop, bool isOwnProfile) {
     final widgets = <Widget>[
-      UpcomingAppointment(professionalId: professional.id, isOwnProfile: isOwnProfile),
+      if (isOwnProfile)
+        UpcomingAppointment(professionalId: professional.id, isOwnProfile: isOwnProfile),
       OpeningHoursDisplay(professionalId: professional.id, isOwnProfile: isOwnProfile),
       _buildReelsCard(),
     ];
@@ -669,11 +670,10 @@ class _ProfessionalProfileScreenState
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: widgets[0]),
-            const SizedBox(width: 12),
-            Expanded(child: widgets[1]),
-            const SizedBox(width: 12),
-            Expanded(child: widgets[2]),
+            for (var i = 0; i < widgets.length; i++) ...[
+              if (i > 0) const SizedBox(width: 12),
+              Expanded(child: widgets[i]),
+            ],
           ],
         ),
       );
@@ -683,11 +683,10 @@ class _ProfessionalProfileScreenState
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Column(
         children: [
-          widgets[0],
-          const SizedBox(height: 12),
-          widgets[1],
-          const SizedBox(height: 12),
-          widgets[2],
+          for (var i = 0; i < widgets.length; i++) ...[
+            if (i > 0) const SizedBox(height: 12),
+            widgets[i],
+          ],
         ],
       ),
     );
@@ -754,6 +753,7 @@ class _ProfessionalProfileScreenState
             PortfolioGallery(
               portfolioUrls: professional.portfolioUrls,
               professionalId: professional.id,
+              isOwnProfile: isOwnProfile,
             ),
         ],
       ),

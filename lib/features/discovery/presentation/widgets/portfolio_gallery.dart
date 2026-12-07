@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/services/config_service.dart';
 import '../../../home/presentation/widgets/just_finished_section.dart';
-import '../../../auth/presentation/providers/auth_notifier.dart';
 
 class Album {
   final String id;
@@ -58,19 +57,17 @@ class Album {
 class PortfolioGallery extends ConsumerWidget {
   final List<dynamic>? portfolioUrls;
   final String professionalId;
+  final bool isOwnProfile;
 
   const PortfolioGallery({
     super.key,
     this.portfolioUrls,
     required this.professionalId,
+    this.isOwnProfile = false,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authNotifierProvider);
-    final user = authState.valueOrNull;
-    final isOwnProfile = user?.role == 'professional' || user?.role == 'both';
-
     // Try to parse as albums first
     List<Album> albums = [];
     if (portfolioUrls != null && portfolioUrls!.isNotEmpty) {
@@ -84,12 +81,14 @@ class PortfolioGallery extends ConsumerWidget {
         albums = albums
             .where((album) => album.mediaCount > 0 && album.coverUrl != null)
             .toList();
+        // Dedupe by album id — the API can return the same gallery twice
+        final seen = <String>{};
+        albums = albums.where((a) => seen.add(a.id)).toList();
 
         // Limit to 8 albums
         if (albums.length > 8) {
           albums = albums.sublist(0, 8);
         }
-        print('PortfolioGallery: Parsed ${albums.length} albums with media');
       } else if (firstItem is String) {
         // Handle simple URL strings
         final configService = ConfigService();
@@ -116,16 +115,9 @@ class PortfolioGallery extends ConsumerWidget {
         if (albums.length > 8) {
           albums = albums.sublist(0, 8);
         }
-        print(
-          'PortfolioGallery: Parsed ${albums.length} simple URL portfolio items',
-        );
       } else {
-        print(
-          'PortfolioGallery: Data is not in album format, firstItem: $firstItem',
-        );
       }
     } else {
-      print('PortfolioGallery: portfolioUrls is null or empty');
     }
 
     return Container(
@@ -133,15 +125,6 @@ class PortfolioGallery extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Portfolio',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF1A1A1A),
-            ),
-          ),
-          const SizedBox(height: 12),
           if (albums.isEmpty)
             Container(
               height: 120,
