@@ -197,17 +197,17 @@ class _ProfessionalProfileScreenState
               child: _buildAboutSection(professional, isOwnProfile),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
-            // Quick Info Grid - UpcomingAppointment, OpeningHours, Reels
-            SliverToBoxAdapter(
-              child: _buildQuickInfoGrid(professional, isDesktop, isOwnProfile),
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 12)),
             // Services & Reviews 2-column grid
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: ServicesReviewsGrid(professional: professional),
               ),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
+            // Quick Info Grid - UpcomingAppointment, OpeningHours, Reels
+            SliverToBoxAdapter(
+              child: _buildQuickInfoGrid(professional, isDesktop, isOwnProfile),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
             // Portfolio Section
