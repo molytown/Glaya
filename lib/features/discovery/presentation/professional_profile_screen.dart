@@ -192,10 +192,13 @@ class _ProfessionalProfileScreenState
             SliverToBoxAdapter(
               child: _buildHeroSection(context, professional, isDesktop, isOwnProfile),
             ),
-            // About Section
-            SliverToBoxAdapter(
-              child: _buildAboutSection(professional, isOwnProfile),
-            ),
+            // About Section (own profile only)
+            if (isOwnProfile) ...[
+              const SliverToBoxAdapter(child: SizedBox(height: 12)),
+              SliverToBoxAdapter(
+                child: _buildAboutSection(professional, isOwnProfile),
+              ),
+            ],
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
             // Services section
             SliverToBoxAdapter(
