@@ -8,6 +8,8 @@ import 'package:dio/dio.dart';
 import '../../../../shared/services/api_service.dart';
 import '../../../../shared/services/config_service.dart';
 import '../../../../shared/widgets/bottom_nav.dart';
+import '../../../../shared/widgets/booking_detail_slide_out.dart';
+import '../../../../shared/widgets/slide_out_route_opener.dart';
 import '../../auth/presentation/providers/auth_notifier.dart';
 import '../../home/presentation/screens/pick_map_screen.dart';
 import '../../payments/presentation/widgets/top_up_sheet.dart';
@@ -87,36 +89,23 @@ const Color _text2 = Color(0xFF6B7280);
 final professionalDashboardProvider = FutureProvider<Map<String, dynamic>>((
   ref,
 ) async {
-  print('[DEBUG] Loading dashboard data...');
   try {
-    print('[DEBUG] Calling /professionals/me/dashboard');
     final results = await Future.wait([
       ApiService.dio.get('/professionals/me/dashboard'),
       ApiService.dio
           .get('/professionals/me/analytics?period=month')
           .catchError((e) {
-        print('[DEBUG] Analytics failed, using dashboard instead: $e');
         return ApiService.dio.get('/professionals/me/dashboard');
       }),
     ]);
-    print('[DEBUG] Dashboard API calls completed');
-    print('[DEBUG] Dashboard response: ${results[0].data}');
     final dash = results[0].data['data'] as Map<String, dynamic>;
-    print('[DEBUG] Dashboard data: $dash');
     try {
       dash['analytics'] = results[1].data['data'];
-      print('[DEBUG] Analytics data: ${results[1].data}');
     } catch (e) {
-      print('[DEBUG] No analytics data: $e');
     }
     return dash;
   } catch (e) {
-    print('[DEBUG] Error loading dashboard: $e');
-    print('[DEBUG] Error type: ${e.runtimeType}');
     if (e is DioException) {
-      print('[DEBUG] Dio error response: ${e.response}');
-      print('[DEBUG] Dio error type: ${e.type}');
-      print('[DEBUG] Dio error message: ${e.message}');
     }
     rethrow;
   }
@@ -156,6 +145,7 @@ class _ProfessionalDashboardScreenState
   String _analyticsPeriod = 'week';
   String? _professionalCurrency;
   final Set<String> _processingBookingIds = {};
+  final Set<String> _openSections = {};
 
   // Location picker data
   LatLng? _selectedLocation;
@@ -637,6 +627,7 @@ class _ProfessionalDashboardScreenState
     return _card(
       title: 'Performance',
       icon: Icons.bar_chart_outlined,
+      collapsibleKey: 'performance',
       child: SizedBox(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -859,7 +850,9 @@ class _ProfessionalDashboardScreenState
 
                 return GestureDetector(
                   onTap: bookingId != null
-                      ? () => context.push('/bookings/$bookingId')
+                      ? () {
+                        openBookingDetails(context, bookingId);
+                      }
                       : null,
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 10),
@@ -945,7 +938,9 @@ class _ProfessionalDashboardScreenState
       title: 'Upcoming Bookings',
       icon: Icons.calendar_today_outlined,
       trailing: GestureDetector(
-        onTap: () => context.push('/bookings'),
+        onTap: () {
+          openSlideOutAwareRoute(context, '/bookings');
+        },
         child: const Text(
           'View All',
           style: TextStyle(
@@ -980,7 +975,9 @@ class _ProfessionalDashboardScreenState
 
             return GestureDetector(
               onTap: bookingId != null
-                  ? () => context.push('/bookings/$bookingId')
+                  ? () {
+                        openBookingDetails(context, bookingId);
+                      }
                   : null,
               child: Container(
                 margin: const EdgeInsets.only(bottom: 10),
@@ -1198,6 +1195,7 @@ class _ProfessionalDashboardScreenState
     return _card(
       title: 'Quick Actions',
       icon: Icons.bolt_outlined,
+      collapsibleKey: 'quickActions',
       child: SizedBox(
         height: 200,
         child: GridView.count(
@@ -1209,7 +1207,9 @@ class _ProfessionalDashboardScreenState
           childAspectRatio: 0.85,
           children: actions.map((a) {
             return GestureDetector(
-              onTap: () => context.push(a.$3),
+              onTap: () {
+                openSlideOutAwareRoute(context, a.$3);
+              },
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -1251,7 +1251,9 @@ class _ProfessionalDashboardScreenState
     final badgeText = isFlex ? 'FLEX' : (isElite ? 'ELITE' : 'FREE');
 
     return GestureDetector(
-      onTap: () => context.push('/subscription'),
+      onTap: () {
+        openSlideOutAwareRoute(context, '/subscription');
+      },
       child: _card(
         title: 'Subscription',
         icon: Icons.workspace_premium_outlined,
@@ -1347,6 +1349,7 @@ class _ProfessionalDashboardScreenState
     return _card(
       title: 'Business Health',
       icon: Icons.health_and_safety_outlined,
+      collapsibleKey: 'businessHealth',
       child: SizedBox(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1635,7 +1638,7 @@ class _ProfessionalDashboardScreenState
       title: 'Recent Work',
       icon: Icons.photo_library_outlined,
       trailing: GestureDetector(
-        onTap: () => context.push('/portfolio'),
+        onTap: () { openSlideOutAwareRoute(context, '/portfolio'); },
         child: Text(
           'Manage',
           style: TextStyle(
@@ -1657,7 +1660,7 @@ class _ProfessionalDashboardScreenState
               margin: EdgeInsets.only(right: index < displayUrls.length - 1 ? 12 : 0),
               child: url.isEmpty
                   ? GestureDetector(
-                      onTap: () => context.push('/portfolio'),
+                      onTap: () { openSlideOutAwareRoute(context, '/portfolio'); },
                       child: Container(
                         decoration: BoxDecoration(
                           color: _bg,
@@ -1774,7 +1777,9 @@ class _ProfessionalDashboardScreenState
               .map(
                 (o) => Expanded(
                   child: GestureDetector(
-                    onTap: () => context.push(o.$3),
+                    onTap: () {
+                      openSlideOutAwareRoute(context, o.$3);
+                    },
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -1822,7 +1827,9 @@ class _ProfessionalDashboardScreenState
         0;
 
     return GestureDetector(
-      onTap: () => context.push('/wallet'),
+      onTap: () {
+        openSlideOutAwareRoute(context, '/wallet');
+      },
       child: _card(
         title: 'Wallet',
         icon: Icons.account_balance_wallet_outlined,
@@ -1961,6 +1968,7 @@ class _ProfessionalDashboardScreenState
     return _card(
       title: 'Settings',
       icon: Icons.settings_outlined,
+      collapsibleKey: 'settings',
       child: SizedBox(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1972,7 +1980,7 @@ class _ProfessionalDashboardScreenState
                       ref.read(authNotifierProvider.notifier).logout();
                       context.go('/login');
                     } else {
-                      context.push(t.$3);
+                      openSlideOutAwareRoute(context, t.$3);
                     }
                   },
                   borderRadius: BorderRadius.circular(10),
@@ -2016,12 +2024,24 @@ class _ProfessionalDashboardScreenState
   }
 
   // ── Shared primitives ─────────────────────────────────────────────────────────
+  void _toggleSection(String key) {
+    setState(() {
+      if (_openSections.contains(key)) {
+        _openSections.remove(key);
+      } else {
+        _openSections.add(key);
+      }
+    });
+  }
+
   Widget _card({
     required String title,
     required IconData icon,
     required Widget child,
     Widget? trailing,
+    String? collapsibleKey,
   }) {
+    final expanded = collapsibleKey == null || _openSections.contains(collapsibleKey);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -2038,27 +2058,58 @@ class _ProfessionalDashboardScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(icon, size: 16, color: _pink),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: _text1,
+          InkWell(
+            onTap: collapsibleKey == null
+                ? null
+                : () => _toggleSection(collapsibleKey),
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+              child: Row(
+                children: [
+                  Icon(icon, size: 16, color: _pink),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: _text1,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  overflow: TextOverflow.ellipsis,
-                ),
+                  const Spacer(),
+                  if (trailing != null) trailing,
+                  if (collapsibleKey != null) ...[
+                    const SizedBox(width: 8),
+                    AnimatedRotation(
+                      turns: expanded ? 0.5 : 0,
+                      duration: const Duration(milliseconds: 200),
+                      child: const Icon(
+                        Icons.keyboard_arrow_down,
+                        size: 22,
+                        color: _text2,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              const Spacer(),
-              if (trailing != null) trailing,
-            ],
+            ),
           ),
-          const SizedBox(height: 14),
-          child,
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            child: expanded
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 14),
+                      child,
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
         ],
       ),
     );
