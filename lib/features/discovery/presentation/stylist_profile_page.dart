@@ -24,6 +24,8 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
   Map<String, dynamic>? _profile;
   Map<String, dynamic>? _analytics;
   bool _isLoading = true;
+  bool _settingsExpanded = false;
+  bool _supportExpanded = false;
 
   final Color primaryColor = GlayaColors.berry;
   final Color lightPink = GlayaColors.pinkLight;
@@ -423,23 +425,6 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
                 _topRatedBadge(),
                 const Spacer(),
                 if (isOwner) ...[
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => context.push('/settings'),
-                      icon: const Icon(Icons.edit_outlined, size: 16),
-                      label: const Text('Edit Profile',
-                          style: TextStyle(
-                              fontSize: 12, fontWeight: FontWeight.w700)),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: primaryColor,
-                        side: BorderSide(color: primaryColor),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: () => WalletDialog.show(context),
@@ -1783,6 +1768,46 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
     );
   }
 
+  Widget _collapsibleSectionHeader(
+    IconData icon,
+    String title,
+    bool expanded,
+    VoidCallback onTap,
+  ) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+        child: Row(
+          children: [
+            Icon(icon, color: primaryColor, size: 22),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            AnimatedRotation(
+              turns: expanded ? 0.5 : 0,
+              duration: const Duration(milliseconds: 200),
+              child: const Icon(
+                Icons.keyboard_arrow_down,
+                size: 24,
+                color: Color(0xFF555555),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildSettingsSection() {
     final user = ref.read(authNotifierProvider).valueOrNull;
     final items = [
@@ -1797,53 +1822,71 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
         null
       ),
     ];
+    final tiles = items
+        .map(
+          (t) => InkWell(
+            onTap: t.$3 != null ? () => context.push(t.$3!) : null,
+            borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: 12,
+                horizontal: 4,
+              ),
+              child: Row(
+                children: [
+                  Icon(t.$1, size: 20, color: const Color(0xFF555555)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      t.$2,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF1A1A1A),
+                      ),
+                    ),
+                  ),
+                  if (t.$4 != null)
+                    Text(
+                      t.$4!,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF000000),
+                      ),
+                    ),
+                  if (t.$3 != null)
+                    const Icon(
+                      Icons.chevron_right,
+                      size: 16,
+                      color: Color(0xFFCCCCCC),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        )
+        .toList();
     return _sectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _sectionTitle(Icons.settings_outlined, 'Settings'),
-          const SizedBox(height: 8),
-          ...items.map(
-            (t) => InkWell(
-              onTap: t.$3 != null ? () => context.push(t.$3!) : null,
-              borderRadius: BorderRadius.circular(10),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 4,
-                ),
-                child: Row(
-                  children: [
-                    Icon(t.$1, size: 20, color: const Color(0xFF555555)),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        t.$2,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF1A1A1A),
-                        ),
-                      ),
-                    ),
-                    if (t.$4 != null)
-                      Text(
-                        t.$4!,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF000000),
-                        ),
-                      ),
-                    if (t.$3 != null)
-                      const Icon(
-                        Icons.chevron_right,
-                        size: 16,
-                        color: Color(0xFFCCCCCC),
-                      ),
-                  ],
-                ),
-              ),
-            ),
+          _collapsibleSectionHeader(
+            Icons.settings_outlined,
+            'Settings',
+            _settingsExpanded,
+            () => setState(() => _settingsExpanded = !_settingsExpanded),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            child: _settingsExpanded
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 8),
+                      ...tiles,
+                    ],
+                  )
+                : const SizedBox.shrink(),
           ),
         ],
       ),
@@ -1857,55 +1900,73 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
       (Icons.report_problem_outlined, 'Report Issue', '/cms/support', null),
       (Icons.menu_book_outlined, 'FAQs', '/cms/support', null),
     ];
+    final tiles = items
+        .map(
+          (t) => InkWell(
+            onTap: t.$2 == 'Contact Support'
+                ? () => _openSupportChat()
+                : (t.$3 != null ? () => context.push(t.$3!) : null),
+            borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: 12,
+                horizontal: 4,
+              ),
+              child: Row(
+                children: [
+                  Icon(t.$1, size: 20, color: const Color(0xFF555555)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      t.$2,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF1A1A1A),
+                      ),
+                    ),
+                  ),
+                  if (t.$4 != null)
+                    Text(
+                      t.$4!,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF000000),
+                      ),
+                    ),
+                  if (t.$3 != null && t.$2 != 'Contact Support')
+                    const Icon(
+                      Icons.chevron_right,
+                      size: 16,
+                      color: Color(0xFFCCCCCC),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        )
+        .toList();
     return _sectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _sectionTitle(Icons.support_agent_outlined, 'Support'),
-          const SizedBox(height: 8),
-          ...items.map(
-            (t) => InkWell(
-              onTap: t.$2 == 'Contact Support'
-                  ? () => _openSupportChat()
-                  : (t.$3 != null ? () => context.push(t.$3!) : null),
-              borderRadius: BorderRadius.circular(10),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 4,
-                ),
-                child: Row(
-                  children: [
-                    Icon(t.$1, size: 20, color: const Color(0xFF555555)),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        t.$2,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF1A1A1A),
-                        ),
-                      ),
-                    ),
-                    if (t.$4 != null)
-                      Text(
-                        t.$4!,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF000000),
-                        ),
-                      ),
-                    if (t.$3 != null && t.$2 != 'Contact Support')
-                      const Icon(
-                        Icons.chevron_right,
-                        size: 16,
-                        color: Color(0xFFCCCCCC),
-                      ),
-                  ],
-                ),
-              ),
-            ),
+          _collapsibleSectionHeader(
+            Icons.support_agent_outlined,
+            'Support',
+            _supportExpanded,
+            () => setState(() => _supportExpanded = !_supportExpanded),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            child: _supportExpanded
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 8),
+                      ...tiles,
+                    ],
+                  )
+                : const SizedBox.shrink(),
           ),
         ],
       ),
