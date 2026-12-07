@@ -337,9 +337,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                 DateTime.tryParse(createdAt.toString()) ?? DateTime.now())
             : '';
         final (color, label) = switch (status) {
-          'approved' => (GlayaColors.success, 'Approved'),
-          'rejected' => (GlayaColors.error, 'Rejected'),
-          'paid' => (GlayaColors.success, 'Paid'),
+          'approved' || 'completed' || 'paid' =>
+            (GlayaColors.success, 'Approved'),
+          'rejected' || 'failed' => (GlayaColors.error, 'Rejected'),
           _ => (GlayaColors.warning, 'Pending'),
         };
         final meta = p['metadata'] as Map<String, dynamic>?;
