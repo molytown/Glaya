@@ -727,8 +727,7 @@ class _ProfessionalProfileScreenState
           else if (_reels.isEmpty)
             const Text('No reels yet', style: TextStyle(fontSize: 13, color: Color(0xFF000000)))
           else
-            SizedBox(
-              height: 200,
+            ClipRect(
               child: ReelsWidget(reels: _reels),
             ),
         ],

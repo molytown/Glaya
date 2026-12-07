@@ -16,7 +16,7 @@ class ReelsWidget extends StatefulWidget {
   final bool forceVerticalLayout;
 
   /// When set (desktop home), cards size to this width and the row height
-  /// follows the same 120:200 aspect ratio. Null keeps the mobile 120x200.
+  /// follows the same 9:16 aspect ratio. Null keeps the mobile 120-wide card.
   final double? cardWidth;
 
   /// Horizontal padding for the header and the card track. Defaults to 16.
@@ -44,8 +44,8 @@ class _ReelsWidgetState extends State<ReelsWidget> {
 
   double get _cardWidth => widget.cardWidth ?? 120;
   double get _cardHeight => widget.cardWidth != null
-      ? widget.cardWidth! * 200 / 120
-      : 200;
+      ? widget.cardWidth! * 16 / 9
+      : 120 * 16 / 9;
   double get _cardStride => _cardWidth + _cardGap;
 
   EdgeInsetsGeometry get _hPad =>
@@ -649,7 +649,7 @@ class _GridReelRow extends StatelessWidget {
             .clamp(150.0, 240.0);
 
         return SizedBox(
-          height: 230,
+          height: cardWidth * 16 / 9,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
