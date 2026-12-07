@@ -1,65 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../shared/services/api_service.dart';
 import '../../../../shared/theme/colors.dart';
 
-class OpeningHoursDisplay extends ConsumerStatefulWidget {
+class OpeningHoursDisplay extends ConsumerWidget {
   final String professionalId;
   final bool isOwnProfile;
   final VoidCallback? onEditClick;
+
+  /// Availability rules from the professional profile payload
+  /// (`data.availability`: dayOfWeek, startTime, endTime, isBlocked).
+  final List<dynamic>? availability;
 
   const OpeningHoursDisplay({
     super.key,
     required this.professionalId,
     this.isOwnProfile = false,
     this.onEditClick,
+    this.availability,
   });
-
-  @override
-  ConsumerState<OpeningHoursDisplay> createState() => _OpeningHoursDisplayState();
-}
-
-class _OpeningHoursDisplayState extends ConsumerState<OpeningHoursDisplay> {
-  List<dynamic> _availability = [];
-  bool _loading = true;
 
   static const _days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   static const _dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
   @override
-  void initState() {
-    super.initState();
-    _loadAvailability();
-  }
-
-  Future<void> _loadAvailability() async {
-    try {
-      final res = await ApiService.dio.get('/professionals/${widget.professionalId}/availability');
-      final data = res.data['data'] as List<dynamic>? ?? [];
-      setState(() {
-        _availability = data;
-        _loading = false;
-      });
-    } catch (e) {
-      setState(() => _loading = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_loading) {
-      return Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFEEEEEE)),
-        ),
-        child: Center(child: CircularProgressIndicator(color: GlayaColors.berry)),
-      );
-    }
-
+  Widget build(BuildContext context, WidgetRef ref) {
+    final rules = availability ?? const [];
     final today = DateTime.now().weekday % 7; // 0=Sunday
 
     return Container(
@@ -80,20 +46,20 @@ class _OpeningHoursDisplayState extends ConsumerState<OpeningHoursDisplay> {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A)),
                 ),
               ),
-              if (widget.isOwnProfile && widget.onEditClick != null)
+              if (isOwnProfile && onEditClick != null)
                 TextButton(
-                  onPressed: widget.onEditClick,
+                  onPressed: onEditClick,
                   child: Text('Edit', style: TextStyle(color: GlayaColors.berry, fontWeight: FontWeight.w600)),
                 ),
             ],
           ),
           const SizedBox(height: 12),
-          if (_availability.isEmpty)
+          if (rules.isEmpty)
             const Text('No schedule available', style: TextStyle(fontSize: 13, color: Color(0xFF000000)))
           else
             Column(
               children: List.generate(7, (dayIndex) {
-                final slots = _getSlotsForDay(dayIndex);
+                final slots = _getSlotsForDay(rules, dayIndex);
                 final isToday = dayIndex == today;
                 return _buildDayRow(
                   _days[dayIndex],
@@ -108,25 +74,26 @@ class _OpeningHoursDisplayState extends ConsumerState<OpeningHoursDisplay> {
     );
   }
 
-  List<dynamic> _getSlotsForDay(int dayOfWeek) {
-    return _availability.where((a) {
+  List<dynamic> _getSlotsForDay(List<dynamic> rules, int dayOfWeek) {
+    return rules.where((a) {
       final day = a['dayOfWeek'] as int? ?? a['day_of_week'] as int? ?? 0;
       return day == dayOfWeek;
     }).toList();
   }
 
   Widget _buildDayRow(String shortDay, String fullDay, List<dynamic> slots, bool isToday) {
-    final isOpen = slots.any((s) => !(s['isBlocked'] as bool? ?? s['is_blocked'] as bool? ?? false));
+    final isBlocked = (s) => s['isBlocked'] as bool? ?? s['is_blocked'] as bool? ?? false;
+    final isOpen = slots.any((s) => !isBlocked(s));
     final isClosed = slots.isEmpty;
 
     String timeRange = '';
     if (!isClosed && slots.isNotEmpty) {
       // Get open time slots
-      final openSlots = slots.where((s) => !(s['isBlocked'] as bool? ?? s['is_blocked'] as bool? ?? false)).toList();
+      final openSlots = slots.where((s) => !isBlocked(s)).toList();
       if (openSlots.isNotEmpty) {
         final first = openSlots.first;
-        final openTime = first['openTime'] ?? first['open_time'] ?? first['startTime'] ?? first['start_time'];
-        final closeTime = first['closeTime'] ?? first['close_time'] ?? first['endTime'] ?? first['end_time'];
+        final openTime = first['startTime'] ?? first['start_time'] ?? first['openTime'] ?? first['open_time'];
+        final closeTime = first['endTime'] ?? first['end_time'] ?? first['closeTime'] ?? first['close_time'];
         if (openTime != null && closeTime != null) {
           timeRange = '${_formatTime(openTime)} - ${_formatTime(closeTime)}';
         }

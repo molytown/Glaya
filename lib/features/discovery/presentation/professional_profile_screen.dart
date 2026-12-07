@@ -685,7 +685,11 @@ class _ProfessionalProfileScreenState
     final widgets = <Widget>[
       if (isOwnProfile)
         UpcomingAppointment(professionalId: professional.id, isOwnProfile: isOwnProfile),
-      OpeningHoursDisplay(professionalId: professional.id, isOwnProfile: isOwnProfile),
+      OpeningHoursDisplay(
+        professionalId: professional.id,
+        isOwnProfile: isOwnProfile,
+        availability: professional.availability,
+      ),
     ];
 
     if (isDesktop) {
