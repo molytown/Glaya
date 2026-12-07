@@ -205,14 +205,14 @@ class _ProfessionalProfileScreenState
               ),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
-            // Quick Info Grid - UpcomingAppointment, OpeningHours, Reels
-            SliverToBoxAdapter(
-              child: _buildQuickInfoGrid(professional, isDesktop, isOwnProfile),
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 12)),
             // Portfolio Section
             SliverToBoxAdapter(
               child: _buildPortfolioSection(professional, isOwnProfile),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
+            // Quick Info Grid - UpcomingAppointment, OpeningHours, Reels
+            SliverToBoxAdapter(
+              child: _buildQuickInfoGrid(professional, isDesktop, isOwnProfile),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
             // Location Map
