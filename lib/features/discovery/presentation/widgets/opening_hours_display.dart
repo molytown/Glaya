@@ -21,7 +21,6 @@ class OpeningHoursDisplay extends ConsumerWidget {
   });
 
   static const _days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  static const _dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -57,15 +56,19 @@ class OpeningHoursDisplay extends ConsumerWidget {
           if (rules.isEmpty)
             const Text('No schedule available', style: TextStyle(fontSize: 13, color: Color(0xFF000000)))
           else
-            Column(
+            GridView.count(
+              crossAxisCount: 4,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 8,
+              childAspectRatio: 1.8,
               children: List.generate(7, (dayIndex) {
                 final slots = _getSlotsForDay(rules, dayIndex);
-                final isToday = dayIndex == today;
-                return _buildDayRow(
+                return _buildDayCell(
                   _days[dayIndex],
-                  _dayNames[dayIndex],
                   slots,
-                  isToday,
+                  dayIndex == today,
                 );
               }),
             ),
@@ -81,92 +84,73 @@ class OpeningHoursDisplay extends ConsumerWidget {
     }).toList();
   }
 
-  Widget _buildDayRow(String shortDay, String fullDay, List<dynamic> slots, bool isToday) {
+  Widget _buildDayCell(String shortDay, List<dynamic> slots, bool isToday) {
     final isBlocked = (s) => s['isBlocked'] as bool? ?? s['is_blocked'] as bool? ?? false;
-    final isOpen = slots.any((s) => !isBlocked(s));
-    final isClosed = slots.isEmpty;
+    final openSlots = slots.where((s) => !isBlocked(s)).toList();
+    final isClosed = slots.isEmpty || openSlots.isEmpty;
 
-    String timeRange = '';
-    if (!isClosed && slots.isNotEmpty) {
-      // Get open time slots
-      final openSlots = slots.where((s) => !isBlocked(s)).toList();
-      if (openSlots.isNotEmpty) {
-        final first = openSlots.first;
-        final openTime = first['startTime'] ?? first['start_time'] ?? first['openTime'] ?? first['open_time'];
-        final closeTime = first['endTime'] ?? first['end_time'] ?? first['closeTime'] ?? first['close_time'];
-        if (openTime != null && closeTime != null) {
-          timeRange = '${_formatTime(openTime)} - ${_formatTime(closeTime)}';
-        }
+    String range = '';
+    if (!isClosed) {
+      final first = openSlots.first;
+      final openTime = first['startTime'] ?? first['start_time'] ?? first['openTime'] ?? first['open_time'];
+      final closeTime = first['endTime'] ?? first['end_time'] ?? first['closeTime'] ?? first['close_time'];
+      if (openTime != null && closeTime != null) {
+        range = '${_formatTimeCompact(openTime)}–${_formatTimeCompact(closeTime)}';
+      } else {
+        range = 'Open';
       }
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
       decoration: BoxDecoration(
-        color: isToday ? GlayaColors.berry.withValues(alpha: 0.05) : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        color: isToday ? GlayaColors.berry.withValues(alpha: 0.08) : const Color(0xFFF8F8F8),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isToday ? GlayaColors.berry.withValues(alpha: 0.4) : const Color(0xFFEEEEEE),
+        ),
       ),
-      child: Row(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          SizedBox(
-            width: 50,
-            child: Text(
-              shortDay,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
-                color: isToday ? GlayaColors.berry : const Color(0xFF000000),
-              ),
+          Text(
+            shortDay,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: isToday ? GlayaColors.berry : const Color(0xFF1A1A1A),
             ),
           ),
-          Expanded(
-            child: Text(
-              isClosed
-                  ? 'Closed'
-                  : isOpen
-                      ? (timeRange.isNotEmpty ? timeRange : 'Open')
-                      : 'Closed',
-              style: TextStyle(
-                fontSize: 13,
-                color: isClosed
-                    ? const Color(0xFF999999)
-                    : isOpen
-                        ? const Color(0xFF1A1A1A)
-                        : const Color(0xFF999999),
-              ),
+          const SizedBox(height: 2),
+          Text(
+            isClosed ? 'Closed' : range,
+            style: TextStyle(
+              fontSize: 9.5,
+              fontWeight: FontWeight.w500,
+              color: isClosed ? const Color(0xFF999999) : const Color(0xFF000000),
             ),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-          if (isToday)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: GlayaColors.berry.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                'Today',
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: GlayaColors.berry),
-              ),
-            ),
         ],
       ),
     );
   }
 
-  String _formatTime(dynamic time) {
+  /// "HH:MM:SS" -> compact "6AM" / "6:30PM" for grid cells.
+  String _formatTimeCompact(dynamic time) {
     if (time == null) return '';
-    final str = time.toString();
-    // Handle "HH:MM:SS" format
-    if (str.contains(':')) {
-      final parts = str.split(':');
-      if (parts.length >= 2) {
-        final hour = int.tryParse(parts[0]) ?? 0;
-        final minute = int.tryParse(parts[1]) ?? 0;
-        final period = hour >= 12 ? 'PM' : 'AM';
-        final hour12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-        return '$hour12:${minute.toString().padLeft(2, '0')} $period';
-      }
-    }
-    return str;
+    final parts = time.toString().split(':');
+    if (parts.length < 2) return time.toString();
+    final hour = int.tryParse(parts[0]) ?? 0;
+    final minute = int.tryParse(parts[1]) ?? 0;
+    final period = hour >= 12 ? 'PM' : 'AM';
+    final hour12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+    final h = hour == 24 ? 12 : hour12;
+    final suffix = hour >= 24 ? 'AM' : period;
+    return minute == 0
+        ? '$h$suffix'
+        : '$h:${minute.toString().padLeft(2, '0')}$suffix';
   }
 }

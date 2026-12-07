@@ -69,7 +69,6 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
         _isLoading = false;
       });
     } catch (e) {
-      debugPrint('Error loading professional data: $e');
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -124,19 +123,6 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
     final rem = m % 60;
     if (h == 0) return '${rem.toInt()}m';
     return rem == 0 ? '${h}h' : '${h}h ${rem.toInt()}m';
-  }
-
-  String _formatTime(dynamic time) {
-    final str = time?.toString() ?? '';
-    if (str.contains(':')) {
-      final parts = str.split(':');
-      final hour = int.tryParse(parts[0]) ?? 0;
-      final minute = int.tryParse(parts[1]) ?? 0;
-      final period = hour >= 12 ? 'PM' : 'AM';
-      final hour12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-      return '$hour12:${minute.toString().padLeft(2, '0')} $period';
-    }
-    return str;
   }
 
   List<Map<String, dynamic>> get _reviews {
@@ -935,32 +921,41 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
     // Display order: Monday..Sunday.
     const displayOrder = [1, 2, 3, 4, 5, 6, 0];
     const dayNames = {
-      0: 'Sunday',
-      1: 'Monday',
-      2: 'Tuesday',
-      3: 'Wednesday',
-      4: 'Thursday',
-      5: 'Friday',
-      6: 'Saturday',
+      0: 'Sun',
+      1: 'Mon',
+      2: 'Tue',
+      3: 'Wed',
+      4: 'Thu',
+      5: 'Fri',
+      6: 'Sat',
     };
     final availability =
         (_profile?['availability'] as List<dynamic>?) ?? const [];
+    final jsToday = DateTime.now().weekday % 7;
 
-    final hours = displayOrder.map((day) {
+    final cells = displayOrder.map((day) {
       final slots = availability.where((a) {
         if (a is! Map) return false;
         final d = (a['dayOfWeek'] ?? a['day_of_week']) as num?;
         final blocked = a['isBlocked'] ?? a['is_blocked'];
         return d?.toInt() == day && blocked != true;
       }).toList();
-      if (slots.isEmpty) return [dayNames[day]!, 'Closed'];
-      final ranges = slots.map((s) {
-        final s_ = s as Map;
-        final start = _formatTime(s_['startTime'] ?? s_['start_time']);
-        final end = _formatTime(s_['endTime'] ?? s_['end_time']);
-        return start.isEmpty || end.isEmpty ? 'Open' : '$start – $end';
-      }).toList();
-      return [dayNames[day]!, ranges.join(', ')];
+      String range = 'Closed';
+      if (slots.isNotEmpty) {
+        final ranges = slots.map((s) {
+          final s_ = s as Map;
+          final start = _formatTimeCompact(s_['startTime'] ?? s_['start_time']);
+          final end = _formatTimeCompact(s_['endTime'] ?? s_['end_time']);
+          return start.isEmpty || end.isEmpty ? 'Open' : '$start–$end';
+        }).toList();
+        range = ranges.join(', ');
+      }
+      return {
+        'day': day,
+        'name': dayNames[day]!,
+        'range': range,
+        'isToday': day == jsToday,
+      };
     }).toList();
 
     return _sectionCard(
@@ -995,49 +990,80 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          ...hours.map((item) => _openingHourRow(day: item[0], hours: item[1])),
+          const SizedBox(height: 10),
+          GridView.count(
+            crossAxisCount: 4,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
+            childAspectRatio: 1.8,
+            children: cells.map((c) => _openingHourCell(c)).toList(),
+          ),
         ],
       ),
     );
   }
 
-  Widget _openingHourRow({required String day, required String hours}) {
-    final closed = hours == 'Closed';
+  Widget _openingHourCell(Map<String, dynamic> cell) {
+    final closed = cell['range'] == 'Closed';
+    final isToday = cell['isToday'] == true;
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFFEDEDED), width: .7)),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+      decoration: BoxDecoration(
+        color: isToday
+            ? primaryColor.withValues(alpha: 0.08)
+            : const Color(0xFFF8F8F8),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isToday
+              ? primaryColor.withValues(alpha: 0.4)
+              : const Color(0xFFEEEEEE),
+        ),
       ),
-      child: Row(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Expanded(
-            child: Text(
-              day,
-              style: TextStyle(
-                color: textColor,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
+          Text(
+            cell['name'] as String,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: isToday ? primaryColor : textColor,
             ),
           ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              hours,
-              style: TextStyle(
-                color: closed ? secondaryText : textColor,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-              ),
-              textAlign: TextAlign.right,
-              overflow: TextOverflow.ellipsis,
+          const SizedBox(height: 2),
+          Text(
+            cell['range'] as String,
+            style: TextStyle(
+              fontSize: 9.5,
+              fontWeight: FontWeight.w500,
+              color: closed ? secondaryText : textColor,
             ),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
     );
+  }
+
+  /// "HH:MM:SS" -> compact "6AM" / "6:30PM" for grid cells.
+  String _formatTimeCompact(dynamic time) {
+    final str = time?.toString() ?? '';
+    if (!str.contains(':')) return str;
+    final parts = str.split(':');
+    final hour = int.tryParse(parts[0]) ?? 0;
+    final minute = int.tryParse(parts[1]) ?? 0;
+    final period = hour >= 12 ? 'PM' : 'AM';
+    final hour12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+    final h = hour == 24 ? 12 : hour12;
+    final suffix = hour >= 24 ? 'AM' : period;
+    return minute == 0
+        ? '$h$suffix'
+        : '$h:${minute.toString().padLeft(2, '0')}$suffix';
   }
 
   // ------------------------------------------------------------
