@@ -997,7 +997,7 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
             physics: const NeverScrollableScrollPhysics(),
             crossAxisSpacing: 8,
             mainAxisSpacing: 8,
-            childAspectRatio: 1.8,
+            childAspectRatio: 1.5,
             children: cells.map((c) => _openingHourCell(c)).toList(),
           ),
         ],

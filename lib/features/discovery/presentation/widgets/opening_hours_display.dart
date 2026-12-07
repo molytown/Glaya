@@ -62,7 +62,7 @@ class OpeningHoursDisplay extends ConsumerWidget {
               physics: const NeverScrollableScrollPhysics(),
               crossAxisSpacing: 8,
               mainAxisSpacing: 8,
-              childAspectRatio: 1.8,
+              childAspectRatio: 1.5,
               children: List.generate(7, (dayIndex) {
                 final slots = _getSlotsForDay(rules, dayIndex);
                 return _buildDayCell(
