@@ -211,12 +211,20 @@ class _ProfessionalProfileScreenState
               ),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
+            // Reels Section
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: _buildReelsCard(),
+              ),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
             // Portfolio Section
             SliverToBoxAdapter(
               child: _buildPortfolioSection(professional, isOwnProfile),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
-            // Quick Info Grid - UpcomingAppointment, OpeningHours, Reels
+            // Quick Info Grid - UpcomingAppointment, OpeningHours
             SliverToBoxAdapter(
               child: _buildQuickInfoGrid(professional, isDesktop, isOwnProfile),
             ),
@@ -678,7 +686,6 @@ class _ProfessionalProfileScreenState
       if (isOwnProfile)
         UpcomingAppointment(professionalId: professional.id, isOwnProfile: isOwnProfile),
       OpeningHoursDisplay(professionalId: professional.id, isOwnProfile: isOwnProfile),
-      _buildReelsCard(),
     ];
 
     if (isDesktop) {
