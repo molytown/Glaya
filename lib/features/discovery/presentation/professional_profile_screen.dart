@@ -727,8 +727,18 @@ class _ProfessionalProfileScreenState
           else if (_reels.isEmpty)
             const Text('No reels yet', style: TextStyle(fontSize: 13, color: Color(0xFF000000)))
           else
-            ClipRect(
-              child: ReelsWidget(reels: _reels),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                // Size cards so ~4 are visible; the row scrolls for the rest.
+                // Each card carries a 12px right margin (incl. the last).
+                final cardWidth =
+                    ((constraints.maxWidth - 48) / 4).clamp(56.0, 140.0);
+                return ReelsWidget(
+                  reels: _reels,
+                  cardWidth: cardWidth,
+                  contentPadding: EdgeInsets.zero,
+                );
+              },
             ),
         ],
       ),
