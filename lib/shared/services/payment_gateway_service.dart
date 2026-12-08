@@ -57,34 +57,58 @@ class PaymentGatewayService {
     switch (currency.toUpperCase()) {
       case 'XAF':
         return const [
-          {'value': 'MTN_MOMO_CM', 'label': 'MTN Mobile Money'},
-          {'value': 'ORANGE_MONEY_CM', 'label': 'Orange Money'},
+          {'value': 'MTN_MOMO_CMR', 'label': 'MTN Mobile Money'},
+          {'value': 'ORANGE_CMR', 'label': 'Orange Money'},
         ];
       case 'XOF':
         return const [
-          {'value': 'ORANGE_MONEY_SN', 'label': 'Orange Money'},
-          {'value': 'MOOV_MONEY_BF', 'label': 'Moov Money'},
-          {'value': 'WAVE_SN', 'label': 'Wave'},
-        ];
-      case 'NGN':
-        return const [
-          {'value': 'FLUTTERWAVE_NG', 'label': 'Flutterwave'},
+          {'value': 'ORANGE_SEN', 'label': 'Orange Money (Senegal)'},
+          {'value': 'FREE_SEN', 'label': 'Free Money (Senegal)'},
+          {'value': 'MTN_MOMO_CIV', 'label': "MTN Mobile Money (Côte d'Ivoire)"},
+          {'value': 'ORANGE_CIV', 'label': "Orange Money (Côte d'Ivoire)"},
+          {'value': 'MTN_MOMO_BEN', 'label': 'MTN Mobile Money (Bénin)'},
         ];
       case 'GHS':
         return const [
-          {'value': 'MTN_MOMO_GH', 'label': 'MTN Mobile Money'},
-          {'value': 'VODAFONE_GH', 'label': 'Vodafone Cash'},
-          {'value': 'AIRTELTIGO_GH', 'label': 'AirtelTigo Money'},
+          {'value': 'MTN_MOMO_GHA', 'label': 'MTN Mobile Money'},
+          {'value': 'VODAFONE_GHA', 'label': 'Vodafone Cash'},
+          {'value': 'AIRTELTIGO_GHA', 'label': 'AirtelTigo Money'},
         ];
       case 'KES':
         return const [
-          {'value': 'MPESA_KE', 'label': 'M-Pesa'},
-          {'value': 'AIRTEL_KENYA', 'label': 'Airtel Money'},
+          {'value': 'MPESA_KEN', 'label': 'M-Pesa'},
+        ];
+      case 'RWF':
+        return const [
+          {'value': 'MTN_MOMO_RWA', 'label': 'MTN Mobile Money'},
+          {'value': 'AIRTEL_RWA', 'label': 'Airtel Money'},
+        ];
+      case 'TZS':
+        return const [
+          {'value': 'VODACOM_TZA', 'label': 'M-Pesa (Vodacom)'},
+          {'value': 'AIRTEL_TZA', 'label': 'Airtel Money'},
+          {'value': 'TIGO_TZA', 'label': 'Tigo Pesa'},
+          {'value': 'HALOTEL_TZA', 'label': 'Halo Pesa'},
+        ];
+      case 'UGX':
+        return const [
+          {'value': 'MTN_MOMO_UGA', 'label': 'MTN Mobile Money'},
+          {'value': 'AIRTEL_OAPI_UGA', 'label': 'Airtel Money'},
+        ];
+      case 'ZMW':
+        return const [
+          {'value': 'MTN_MOMO_ZMB', 'label': 'MTN Mobile Money'},
+          {'value': 'AIRTEL_OAPI_ZMB', 'label': 'Airtel Money'},
+        ];
+      case 'CDF':
+        return const [
+          {'value': 'ORANGE_COD', 'label': 'Orange Money'},
+          {'value': 'VODACOM_MPESA_COD', 'label': 'Vodacom M-Pesa'},
         ];
       default:
         return const [
-          {'value': 'MTN_MOMO_CM', 'label': 'MTN Mobile Money'},
-          {'value': 'ORANGE_MONEY_CM', 'label': 'Orange Money'},
+          {'value': 'MTN_MOMO_CMR', 'label': 'MTN Mobile Money'},
+          {'value': 'ORANGE_CMR', 'label': 'Orange Money'},
         ];
     }
   }
