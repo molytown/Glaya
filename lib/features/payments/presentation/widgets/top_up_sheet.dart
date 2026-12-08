@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../shared/services/api_service.dart';
 import '../../../../shared/services/currency_service.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/theme/text_styles.dart';
+import '../payment_screen.dart';
 
 /// Bottom sheet for topping up the wallet.
 /// Posts to /payments/wallet/topup, launches the returned payment
@@ -82,25 +82,24 @@ class _TopUpSheetState extends State<TopUpSheet> {
         return;
       }
 
-      final uri = Uri.parse(authUrl);
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      }
       if (!mounted) return;
-      _toast(
-          'Complete the payment in the browser. Your wallet updates automatically once confirmed.');
-
-      // Give the webhook/poll a moment, then ask the backend to verify+credit
-      await Future.delayed(const Duration(seconds: 8));
-      if (reference != null) {
-        try {
-          await ApiService.dio.post('/payments/wallet/topup/complete',
-              data: {'reference': reference});
-        } catch (_) {}
-      }
+      // Hosted checkout stays inside the app — the dialog verifies with the
+      // gateway and credits the wallet before closing.
+      final paid = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => GatewayCheckoutDialog(
+          authorizationUrl: authUrl,
+          reference: reference,
+          gateway: data['gateway'] as String? ?? 'pawapay',
+          isCheckout: true,
+        ),
+      );
       if (!mounted) return;
-      Navigator.pop(context);
-      widget.onCompleted?.call();
+      if (paid == true) {
+        Navigator.pop(context);
+        widget.onCompleted?.call();
+      }
     } catch (e) {
       if (mounted) _toast('Top-up failed: $e');
     } finally {
@@ -122,7 +121,7 @@ class _TopUpSheetState extends State<TopUpSheet> {
                   .copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: 6),
           Text(
-            'You will be redirected to complete the payment securely.',
+            'Complete the payment securely without leaving the app.',
             style:
                 GlayaTextStyles.bodyMedium().copyWith(color: Color(0xFF000000)),
           ),

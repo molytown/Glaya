@@ -112,7 +112,6 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   Future<void> _pay() async {
     setState(() => _isLoading = true);
     try {
-      print('[Payment] Initiating payment for booking ${widget.bookingId}, type: $_payType, method: $_method, gateway: $_gateway');
       final isWallet = _method == 'wallet';
       final isPawapay = _gateway == 'pawapay';
       if (isPawapay && !isWallet) {
@@ -130,7 +129,6 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           'provider': _provider,
         },
       });
-      print('[Payment] Response: ${res.data}');
       final data = res.data['data'] as Map<String, dynamic>? ?? {};
 
       if (isWallet || data['gateway'] == 'wallet') {
@@ -183,7 +181,6 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         throw Exception('No checkout URL returned');
       }
     } on DioException catch (e) {
-      print('[Payment] DioException: ${e.message}, response: ${e.response?.data}');
       final serverMsg = e.response?.data is Map
           ? (e.response!.data['error'] ?? e.response!.data['message'])
               ?.toString()
@@ -196,7 +193,6 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         );
       }
     } catch (e) {
-      print('[Payment] Exception: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Payment failed: $e')),
@@ -561,14 +557,19 @@ class GatewayCheckoutDialog extends StatefulWidget {
   final String authorizationUrl;
   final String? reference;
   final String? gateway;
-  final String bookingId;
+  final String? bookingId;
+
+  /// True for Pawapay hosted checkouts (e.g. wallet top-up) — verified via
+  /// /payments/wallet/topup/complete instead of the deposit verify endpoint.
+  final bool isCheckout;
 
   const GatewayCheckoutDialog({
     super.key,
     required this.authorizationUrl,
     required this.reference,
-    required this.bookingId,
+    this.bookingId,
     this.gateway,
+    this.isCheckout = false,
   });
 
   @override
@@ -614,8 +615,35 @@ class GatewayCheckoutDialogState extends State<GatewayCheckoutDialog> {
     if (_finished || _verifying) return;
     setState(() => _verifying = true);
     try {
-      // Ask the backend to verify the transaction directly with the gateway.
       final ref = widget.reference;
+      // Wallet top-up checkout: the complete endpoint verifies with Pawapay
+      // and credits the wallet server-side.
+      if (widget.isCheckout) {
+        if (ref == null || ref.isEmpty) {
+          throw Exception('Missing payment reference');
+        }
+        try {
+          await ApiService.dio.post('/payments/wallet/topup/complete',
+              data: {'reference': ref});
+          _finished = true;
+          if (mounted) Navigator.pop(context, true);
+          return;
+        } on DioException catch (e) {
+          final serverMsg = e.response?.data is Map
+              ? (e.response!.data['error'] ?? e.response!.data['message'])
+                  ?.toString()
+              : null;
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                  content: Text(serverMsg ??
+                      'Payment not confirmed yet. If you completed it, it may take a moment — try again.')),
+            );
+          }
+          return;
+        }
+      }
+      // Ask the backend to verify the transaction directly with the gateway.
       final gw = widget.gateway ?? '';
       if (ref != null && ref.isNotEmpty) {
         String? verifyPath;
@@ -645,8 +673,19 @@ class GatewayCheckoutDialogState extends State<GatewayCheckoutDialog> {
         }
       }
       // Reference unknown or still pending — check booking payments via API.
+      final bookingId = widget.bookingId;
+      if (bookingId == null || bookingId.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+                content: Text(
+                    'Payment not confirmed yet. If you completed it, it may take a moment — try again.')),
+          );
+        }
+        return;
+      }
       final bookingRes =
-          await ApiService.dio.get('/bookings/${widget.bookingId}');
+          await ApiService.dio.get('/bookings/$bookingId');
       final booking = bookingRes.data['data'] as Map<String, dynamic>?;
       final payments = booking?['payments'] as List?;
       final hasCompleted = payments?.any((p) =>

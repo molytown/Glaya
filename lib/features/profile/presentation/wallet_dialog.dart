@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../shared/services/api_service.dart';
 import '../../../../shared/services/currency_service.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/theme/text_styles.dart';
 import '../../auth/presentation/providers/auth_notifier.dart';
+import '../../payments/presentation/payment_screen.dart';
 import '../../payments/presentation/widgets/withdraw_sheet.dart';
 
 /// Wallet popup — shows total balance, pending balance, top-up/withdraw
@@ -89,25 +89,21 @@ class _WalletDialogState extends ConsumerState<WalletDialog> {
       final reference = data['reference'] as String?;
 
       if (authUrl != null && authUrl.isNotEmpty) {
-        final uri = Uri.parse(authUrl);
-        if (await canLaunchUrl(uri)) {
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        if (!mounted) return;
+        // Hosted checkout stays inside the app — verifies + credits on success.
+        final paid = await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => GatewayCheckoutDialog(
+            authorizationUrl: authUrl,
+            reference: reference,
+            gateway: data['gateway'] as String? ?? 'pawapay',
+            isCheckout: true,
+          ),
+        );
+        if (paid == true) {
+          await _loadWallet();
         }
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text(
-                'Complete the payment in the browser. Your wallet updates once confirmed.'),
-            duration: Duration(seconds: 6),
-          ));
-        }
-        await Future.delayed(const Duration(seconds: 8));
-        if (reference != null) {
-          try {
-            await ApiService.dio.post('/payments/wallet/topup/complete',
-                data: {'reference': reference});
-          } catch (_) {}
-        }
-        await _loadWallet();
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text('Could not start top-up. Please try again.')));
