@@ -15,7 +15,6 @@ class ReelRepository {
       final reels = (data ?? []).map((json) => Reel.fromJson(json as Map<String, dynamic>)).toList();
       return _sortByUploadDate(reels);
     } catch (e) {
-      print('Error fetching reels: $e');
       return [];
     }
   }
@@ -28,7 +27,6 @@ class ReelRepository {
           .map((json) => Reel.fromJson(json as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      print('Error fetching user reels: $e');
       return [];
     }
   }
@@ -39,7 +37,6 @@ class ReelRepository {
       final data = response.data['data'] as List<dynamic>?;
       return (data ?? []).map((json) => Reel.fromJson(json as Map<String, dynamic>)).toList();
     } catch (e) {
-      print('Error fetching professional reels: $e');
       return [];
     }
   }
@@ -50,7 +47,6 @@ class ReelRepository {
       final data = response.data['data'] as List<dynamic>?;
       return (data ?? []).map((json) => Reel.fromJson(json as Map<String, dynamic>)).toList();
     } catch (e) {
-      print('Error fetching related reels: $e');
       return [];
     }
   }
@@ -62,7 +58,6 @@ class ReelRepository {
       final views = response.data?['data']?['views'];
       return views is int ? views : null;
     } catch (e) {
-      print('Error incrementing view: $e');
       return null;
     }
   }
@@ -71,7 +66,6 @@ class ReelRepository {
     try {
       await ApiService.dio.post('/reels/$reelId/share');
     } catch (e) {
-      print('Error incrementing share: $e');
     }
   }
 
@@ -79,7 +73,6 @@ class ReelRepository {
     try {
       await ApiService.dio.post('/reels/$reelId/like');
     } catch (e) {
-      print('Error liking reel: $e');
     }
   }
 
@@ -87,7 +80,6 @@ class ReelRepository {
     try {
       await ApiService.dio.post('/reels/$reelId/unlike');
     } catch (e) {
-      print('Error unliking reel: $e');
     }
   }
 }

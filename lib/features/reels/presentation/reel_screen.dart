@@ -190,7 +190,6 @@ class _ReelScreenState extends ConsumerState<ReelScreen> {
           });
         }
       } catch (e) {
-        print('Error loading related reels: $e');
       } finally {
         if (mounted) {
           setState(() => _isLoadingRelated = false);
@@ -297,7 +296,6 @@ class _ReelScreenState extends ConsumerState<ReelScreen> {
         _notifyEngagement();
       }
     } catch (e) {
-      print('Error incrementing view: $e');
     }
   }
 

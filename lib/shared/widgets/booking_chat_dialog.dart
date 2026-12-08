@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import '../../features/chat/presentation/chat_screen.dart';
 import '../utils/responsive_helper.dart';
 import 'floating_chat_overlay.dart';
+import 'page_slide_out.dart';
 
 /// Opens the booking chat. On tablet/desktop it floats above the page as a
 /// non-modal panel (page stays interactive); on phones it's a modal dialog.
 Future<void> showBookingChatDialog(BuildContext context, String bookingId) {
   final width = MediaQuery.of(context).size.width;
   if (width >= 600) {
+    PageSlideOut.closeAll();
     FloatingChatOverlay.show(bookingId);
     return Future.value();
   }
@@ -57,13 +59,13 @@ class BookingChatDialog extends StatelessWidget {
           child: Material(
             color: Colors.transparent,
             child: Container(
-              width: 450,
-              height: screen.height * 0.7,
+              width: 315,
+              height: screen.height * 0.49,
               constraints: const BoxConstraints(
-                minWidth: 350,
-                maxWidth: 500,
-                minHeight: 400,
-                maxHeight: 700,
+                minWidth: 245,
+                maxWidth: 350,
+                minHeight: 280,
+                maxHeight: 500,
               ),
               decoration: BoxDecoration(
                 color: Colors.white,

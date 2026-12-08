@@ -75,7 +75,6 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   @override
   void initState() {
     super.initState();
-    print('DEBUG: PortfolioScreen initState called');
     _loadAlbums();
   }
 
@@ -95,18 +94,13 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   }
 
   Future<void> _loadAlbums() async {
-    print('DEBUG: Loading albums...');
     try {
       final response = await ApiService.dio.get('/professionals/me/albums');
-      print('DEBUG: Response received: ${response.data}');
       final data = response.data['data'] as List<dynamic>?;
-      print('DEBUG: Albums data: $data');
       final albums = (data ?? []).map((json) => Album.fromJson(json)).toList();
-      print('DEBUG: Parsed albums: $albums');
       setState(() => _albums = albums);
       _maybeOpenTargetAlbum();
     } catch (e) {
-      print('DEBUG: Error loading albums: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to load albums: ${e.toString()}')),
@@ -157,7 +151,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     setState(() => _isUploading = true);
     try {
       // Upload directly to album
-      final formData = ApiService.buildMultipart(
+      final formData = await ApiService.buildMultipart(
         fields: {'mediaType': _mediaType},
         filePath: _pickedFile!.path,
         fileBytes: _pickedFileBytes,
@@ -560,11 +554,13 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     );
   }
 
-  void _viewAlbum(Album album) {
-    Navigator.push(
+  Future<void> _viewAlbum(Album album) async {
+    await Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => AlbumDetailScreen(album: album)),
     );
+    // Album contents may have changed (photos added/removed) — refresh covers.
+    if (mounted) _loadAlbums();
   }
 
   // Auto-open the album referenced by ?albumId= (e.g. from a notification tap)
@@ -695,10 +691,15 @@ class AlbumDetailScreen extends StatefulWidget {
 class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
   List<dynamic> _media = [];
   bool _isLoading = true;
+  bool _isEditMode = false;
+  bool _isUploading = false;
+  final ImagePicker _picker = ImagePicker();
+  String _albumTitle = '';
 
   @override
   void initState() {
     super.initState();
+    _albumTitle = widget.album.title;
     _loadAlbumMedia();
   }
 
@@ -711,61 +712,302 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
       setState(() {
         _media = data['media'] as List<dynamic>? ?? [];
         _isLoading = false;
+        if (data['title'] != null) {
+          _albumTitle = data['title'] as String;
+        }
       });
     } catch (e) {
-      print('Error loading album media: $e');
+      debugPrint('[AlbumDetail] failed to load media for ${widget.album.id}: $e');
       setState(() => _isLoading = false);
     }
+  }
+
+  Future<void> _renameAlbum() async {
+    final controller = TextEditingController(text: _albumTitle);
+    final newTitle = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Rename Album'),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(
+            hintText: 'Album title',
+            border: OutlineInputBorder(),
+          ),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    if (newTitle != null && newTitle.isNotEmpty && newTitle != _albumTitle) {
+      try {
+        await ApiService.dio.put(
+          '/professionals/me/albums/${widget.album.id}',
+          data: {'title': newTitle},
+        );
+        setState(() => _albumTitle = newTitle);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Album renamed')),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to rename album: ${e.toString()}')),
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> _addPhotos() async {
+    final pickedFiles = await _picker.pickMultiImage(imageQuality: 80);
+    if (pickedFiles.isEmpty) return;
+
+    setState(() => _isUploading = true);
+    var succeeded = 0;
+    String? firstError;
+    try {
+      for (final file in pickedFiles) {
+        try {
+          final bytes = await file.readAsBytes();
+          final formData = await ApiService.buildMultipart(
+            fields: {'mediaType': 'photo'},
+            filePath: file.path,
+            fileBytes: bytes,
+            fileName: file.name,
+            fileField: 'media',
+          );
+
+          await ApiService.dio.post(
+            '/professionals/me/albums/${widget.album.id}/media',
+            data: formData,
+            options: ApiService.multipartOptions(),
+          );
+          succeeded++;
+        } catch (e) {
+          firstError ??= e.toString();
+        }
+      }
+
+      // Always reload — even on partial failure, successful uploads must show.
+      await _loadAlbumMedia();
+      if (mounted) {
+        if (firstError != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                succeeded > 0
+                    ? '$succeeded photo(s) added — $firstError'
+                    : 'Failed to add photos: $firstError',
+              ),
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('$succeeded photo(s) added')),
+          );
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _isUploading = false);
+    }
+  }
+
+  Future<void> _deleteMedia(String mediaId) async {
+    try {
+      await ApiService.dio.delete(
+        '/professionals/me/albums/${widget.album.id}/media/$mediaId',
+      );
+      // Reload from server — local removal can miss ID type mismatches and
+      // won't reflect cover-photo changes.
+      await _loadAlbumMedia();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Photo removed')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to remove photo: ${e.toString()}')),
+        );
+      }
+    }
+  }
+
+  void _confirmDeleteMedia(Map<String, dynamic> media) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remove Photo'),
+        content: const Text('Are you sure you want to remove this photo?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _deleteMedia(media['id'] as String);
+            },
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.album.title)),
+      appBar: AppBar(
+        title: Text(_albumTitle),
+        actions: [
+          if (_isEditMode) ...[
+            IconButton(
+              icon: const Icon(Icons.add_photo_alternate),
+              onPressed: _isUploading ? null : _addPhotos,
+              tooltip: 'Add Photos',
+            ),
+            IconButton(
+              icon: const Icon(Icons.edit),
+              onPressed: _renameAlbum,
+              tooltip: 'Rename Album',
+            ),
+            IconButton(
+              icon: const Icon(Icons.check),
+              onPressed: () => setState(() => _isEditMode = false),
+              tooltip: 'Done',
+            ),
+          ] else ...[
+            IconButton(
+              icon: const Icon(Icons.edit),
+              onPressed: () => setState(() => _isEditMode = true),
+              tooltip: 'Edit Album',
+            ),
+          ],
+        ],
+      ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _media.isEmpty
-              ? const Center(child: Text('No photos in this album'))
-              : GridView.builder(
-                  padding: const EdgeInsets.all(16),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 8,
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text('No photos in this album'),
+                      if (_isEditMode) ...[
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: _isUploading ? null : _addPhotos,
+                          icon: const Icon(Icons.add_photo_alternate),
+                          label: const Text('Add Photos'),
+                        ),
+                      ],
+                    ],
                   ),
-                  itemCount: _media.length,
-                  itemBuilder: (context, index) {
-                    final media = _media[index];
-                    final rawUrl = media['mediaUrl'] as String?;
-                    final configService = ConfigService();
-                    final url = rawUrl != null
-                        ? configService.replaceLocalhost(rawUrl)
-                        : null;
-                    return ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: url != null
-                          ? Image.network(
-                              cacheWidth: 1000,
-                              url,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: Colors.grey.withValues(alpha: 0.1),
-                                child: const Icon(
-                                  Icons.broken_image,
-                                  color: Colors.grey,
+                )
+              : Stack(
+                  children: [
+                    GridView.builder(
+                      padding: const EdgeInsets.all(16),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3,
+                        crossAxisSpacing: 8,
+                        mainAxisSpacing: 8,
+                      ),
+                      itemCount: _media.length,
+                      itemBuilder: (context, index) {
+                        final media = _media[index];
+                        final rawUrl = media['mediaUrl'] as String?;
+                        final configService = ConfigService();
+                        final url = rawUrl != null
+                            ? configService.replaceLocalhost(rawUrl)
+                            : null;
+                        return ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              url != null
+                                  ? Image.network(
+                                      cacheWidth: 1000,
+                                      url,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => Container(
+                                        color:
+                                            Colors.grey.withValues(alpha: 0.1),
+                                        child: const Icon(
+                                          Icons.broken_image,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                    )
+                                  : Container(
+                                      color:
+                                          Colors.grey.withValues(alpha: 0.1),
+                                      child: const Icon(
+                                        Icons.broken_image,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                              if (_isEditMode)
+                                Positioned(
+                                  top: 4,
+                                  right: 4,
+                                  child: GestureDetector(
+                                    onTap: () => _confirmDeleteMedia(media),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(4),
+                                      decoration: const BoxDecoration(
+                                        color: Colors.red,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.close,
+                                        color: Colors.white,
+                                        size: 16,
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            )
-                          : Container(
-                              color: Colors.grey.withValues(alpha: 0.1),
-                              child: const Icon(
-                                Icons.broken_image,
-                                color: Colors.grey,
-                              ),
-                            ),
-                    );
-                  },
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                    if (_isUploading)
+                      Container(
+                        color: Colors.black.withValues(alpha: 0.5),
+                        child: const Center(
+                          child: CircularProgressIndicator(color: Colors.white),
+                        ),
+                      ),
+                  ],
                 ),
+      floatingActionButton: _isEditMode && !_isLoading
+          ? FloatingActionButton.extended(
+              onPressed: _isUploading ? null : _addPhotos,
+              icon: const Icon(Icons.add_photo_alternate),
+              label: const Text('Add Photos'),
+              backgroundColor: GlayaColors.berry,
+            )
+          : null,
     );
   }
 }

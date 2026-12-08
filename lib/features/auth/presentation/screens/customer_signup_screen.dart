@@ -47,7 +47,6 @@ class _CustomerSignupScreenState extends ConsumerState<CustomerSignupScreen> {
   }
 
   Future<void> _submit() async {
-    print('Customer signup submit button pressed');
     final name = _nameController.text.trim();
     final rawPhone = _phoneController.text.trim();
     final phone = '$_countryCode$rawPhone';

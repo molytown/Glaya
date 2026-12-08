@@ -238,28 +238,23 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<User?> getCurrentUser() async {
     final token = await StorageService.getToken();
-    print(
-        '[AUTH_REPO] Token from storage: ${token != null ? "exists" : "null"}');
     if (token == null) {
       await StorageService.clearAll();
       return null;
     }
 
     // Use cached user data (like web app) - no API call on app start
-    print('[AUTH_REPO] Using cached user data');
     final cached = await StorageService.getUserData();
     if (cached != null) {
       try {
         return UserModel.fromJson(jsonDecode(cached) as Map<String, dynamic>);
       } catch (e) {
-        print('[AUTH_REPO] Failed to parse cached user: $e');
         await StorageService.clearAll();
         return null;
       }
     }
 
     // No cached data but token exists - clear storage
-    print('[AUTH_REPO] No cached user data, clearing storage');
     await StorageService.clearAll();
     return null;
   }
@@ -284,7 +279,6 @@ class AuthRepositoryImpl implements AuthRepository {
       await StorageService.setUserData(jsonEncode(user.toJson()));
       return user;
     } catch (e) {
-      print('[AUTH_REPO] fetchCurrentUser failed: $e');
       return null;
     }
   }

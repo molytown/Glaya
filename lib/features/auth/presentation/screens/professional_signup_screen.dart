@@ -79,7 +79,6 @@ class _ProfessionalSignupScreenState
         });
       }
     } catch (e) {
-      print('Failed to load categories: $e');
     }
   }
 
@@ -135,7 +134,6 @@ class _ProfessionalSignupScreenState
   }
 
   Future<void> _submit() async {
-    print('Professional signup submit button pressed');
     if (_nameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter your full name')),

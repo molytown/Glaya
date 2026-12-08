@@ -228,10 +228,7 @@ class LocationNotifier extends StateNotifier<LocationState> {
         state = next;
       }
       await _saveCachedLocation(next);
-      print(
-          'Location state updated: lat=${position.latitude}, lng=${position.longitude}, name=$locationName, country=$countryCode, currency=$currency');
     } catch (e) {
-      print('Failed to fetch location: $e');
       state = LocationState(error: e.toString());
     }
   }
@@ -268,11 +265,9 @@ class LocationNotifier extends StateNotifier<LocationState> {
           }
 
           final locationName = parts.join(', ');
-          print('Location name resolved via native geocoding: $locationName');
           return locationName;
         }
       } catch (e) {
-        print('Native geocoding failed: $e');
       }
     }
 
@@ -336,11 +331,9 @@ class LocationNotifier extends StateNotifier<LocationState> {
         }
 
         final locationName = parts.join(', ');
-        print('Location name resolved via Nominatim: $locationName');
         return locationName.isNotEmpty ? locationName : null;
       }
     } catch (e) {
-      print('Nominatim geocoding failed: $e');
     }
 
     // Final fallback to coordinates
@@ -356,13 +349,10 @@ class LocationNotifier extends StateNotifier<LocationState> {
           final place = placemarks.first;
           if (place.isoCountryCode != null &&
               place.isoCountryCode!.isNotEmpty) {
-            print(
-                'Country code resolved via native geocoding: ${place.isoCountryCode}');
             return place.isoCountryCode;
           }
         }
       } catch (e) {
-        print('Native country code detection failed: $e');
       }
     }
 
@@ -382,13 +372,10 @@ class LocationNotifier extends StateNotifier<LocationState> {
         final address = response.data['address'] as Map<String, dynamic>;
         final countryCode = address['country_code'] as String?;
         if (countryCode != null && countryCode.isNotEmpty) {
-          print(
-              'Country code resolved via Nominatim: ${countryCode.toUpperCase()}');
           return countryCode.toUpperCase();
         }
       }
     } catch (e) {
-      print('Nominatim country code detection failed: $e');
     }
 
     return null;
@@ -435,7 +422,6 @@ class LocationNotifier extends StateNotifier<LocationState> {
         );
       }
     } catch (e) {
-      print('Failed to resolve zone context: $e');
     }
     return null;
   }
@@ -473,22 +459,14 @@ class LocationNotifier extends StateNotifier<LocationState> {
     String? currency =
         countryCode != null ? _countryToCurrency[countryCode] : null;
 
-    print('Location: lat=$lat, lng=$lng');
-    print('Country code: $countryCode');
-    print('Derived currency: $currency');
-
     // Get location name using reverse geocoding
     String? locationName = await _getLocationName(lat, lng);
 
     // Fetch zone info but don't let it override the country-derived currency
     await _fetchZoneInfo(lat, lng);
 
-    print('Zone currency: ${state.currency}');
-
     // Use country-derived currency, fall back to zone currency, then XAF
     final finalCurrency = currency ?? state.currency ?? 'XAF';
-
-    print('Final currency: $finalCurrency');
 
     state = state.copyWith(
       loading: false,

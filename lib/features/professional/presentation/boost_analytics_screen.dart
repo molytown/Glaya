@@ -37,7 +37,6 @@ class _BoostAnalyticsScreenState extends ConsumerState<BoostAnalyticsScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      debugPrint('Failed to load analytics: $e');
       setState(() => _isLoading = false);
     }
   }

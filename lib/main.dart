@@ -25,7 +25,6 @@ import 'shared/widgets/glaya_scroll_behavior.dart';
 import 'shared/widgets/booking_chat_dialog.dart';
 import 'shared/widgets/booking_detail_slide_out.dart';
 import 'shared/widgets/snowfall_overlay.dart';
-import 'shared/widgets/perf_monitor_overlay.dart';
 import 'shared/widgets/scroll_activity.dart';
 import 'shared/providers/chat_bubble_provider.dart';
 import 'shared/providers/location_provider.dart';
@@ -270,6 +269,8 @@ Future<void> _setupFCM() async {
 
 // Routes a tapped push notification (warm or cold start) to the right surface.
 void _handleNotificationTapData(Map<String, dynamic> data) {
+  // TEMP diagnostics — remove after tap-routing bug is found
+  debugPrint('[PushTap] data=$data');
   final announcementId = data['announcementId']?.toString();
   if (announcementId != null && announcementId.isNotEmpty) {
     pendingAnnouncementId = announcementId;
@@ -492,6 +493,10 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
   /// [pendingNotificationSignal] so it fires immediately on tap rather
   /// than waiting for an unrelated rebuild. Requires a signed-in user.
   void _consumePendingNotification() {
+    // TEMP diagnostics — remove after tap-routing bug is found
+    debugPrint('[PendingConsume] user=${widget.user != null} '
+        'ann=$pendingAnnouncementId route=$pendingNotificationRoute '
+        'chat=$pendingNotificationBookingId detail=$pendingNotificationBookingDetailId');
     if (!mounted || widget.user == null) return;
     final navContext = rootNavigatorKey.currentContext;
     if (navContext == null || !navContext.mounted) return;
@@ -864,9 +869,6 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
           const Positioned.fill(child: ChristmasBackdrop()),
           body,
           const Positioned.fill(child: SnowfallOverlay()),
-          if (kDebugMode)
-            const Positioned(
-                right: 0, bottom: 0, child: PerfMonitorOverlay()),
         ],
       ),
     );

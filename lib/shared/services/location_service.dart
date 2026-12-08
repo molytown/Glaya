@@ -11,7 +11,6 @@ class LocationService {
   static Future<bool> hasLocationPermission() async {
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      debugPrint('Location services are disabled');
       return false;
     }
 
@@ -19,13 +18,11 @@ class LocationService {
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
-        debugPrint('Location permissions are denied');
         return false;
       }
     }
 
     if (permission == LocationPermission.deniedForever) {
-      debugPrint('Location permissions are permanently denied');
       return false;
     }
 
@@ -44,7 +41,6 @@ class LocationService {
       );
       return position;
     } catch (e) {
-      debugPrint('Error getting current position: $e');
       return null;
     }
   }
@@ -110,7 +106,6 @@ class LocationService {
       }
       return null;
     } catch (e) {
-      debugPrint('Error geocoding address: $e');
       return null;
     }
   }
@@ -134,7 +129,6 @@ class LocationService {
       }
       return null;
     } catch (e) {
-      debugPrint('Error reverse geocoding: $e');
       return null;
     }
   }
@@ -147,7 +141,6 @@ class LocationService {
       // For now, return empty string - the API key should be configured in backend
       return '';
     } catch (e) {
-      debugPrint('Error getting Google Maps API key: $e');
       return '';
     }
   }
@@ -164,7 +157,6 @@ class LocationService {
       }
       return null;
     } catch (e) {
-      debugPrint('Error getting default location: $e');
       return const LatLng(3.8480, 11.5021); // Default to Douala, Cameroon
     }
   }
@@ -190,7 +182,6 @@ class LocationService {
   static Future<void> openInGoogleMaps(double lat, double lng) async {
     final url = 'https://www.google.com/maps/search/?api=1&query=$lat,$lng';
     // TODO: Use url_launcher to open the URL
-    debugPrint('Opening Google Maps: $url');
   }
 
   /// Get directions between two points
@@ -203,6 +194,5 @@ class LocationService {
     final url =
         'https://www.google.com/maps/dir/?api=1&origin=$startLat,$startLng&destination=$endLat,$endLng';
     // TODO: Use url_launcher to open the URL
-    debugPrint('Getting directions: $url');
   }
 }

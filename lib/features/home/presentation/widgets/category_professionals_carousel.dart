@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../discovery/data/professional_model.dart';
 import '../../../discovery/presentation/discovery_provider.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/utils/haptic_feedback.dart';
+import '../../../../shared/widgets/slide_out_route_opener.dart';
 import '../../../../shared/widgets/verification_badge.dart';
 
 class CategoryProfessionalsCarousel extends ConsumerWidget {
@@ -83,7 +83,7 @@ class _CategoryProfessionalCard extends ConsumerWidget {
     return GestureDetector(
       onTap: () {
         HapticFeedback.light();
-        context.push('/professional/${professional.id}');
+        openSlideOutAwareRoute(context, '/professional/${professional.id}');
       },
       child: Container(
         width: 160,

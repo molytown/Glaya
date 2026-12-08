@@ -106,7 +106,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       final authState =
           ProviderScope.containerOf(context).read(authNotifierProvider);
       final path = state.uri.path;
-      print('[ROUTER] Redirect check for path: $path');
 
       // Never redirect auth routes (login, signup, otp, splash) anywhere
       final authRoutes = [
@@ -118,18 +117,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/splash'
       ];
       if (authRoutes.contains(path)) {
-        print('[ROUTER] On auth route, staying put');
         return null;
       }
 
       // While auth is still loading, stay put — don't redirect yet
       if (authState.isLoading) {
-        print('[ROUTER] Auth still loading, staying on current page');
         return null;
       }
 
       final isLoggedIn = authState.valueOrNull != null;
-      print('[ROUTER] Is logged in: $isLoggedIn');
 
       // Public routes that don't require authentication (guest users can access)
       final publicRoutes = [

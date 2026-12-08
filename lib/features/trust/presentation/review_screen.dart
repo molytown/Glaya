@@ -50,17 +50,13 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
 
   Future<void> _loadBooking() async {
     try {
-      print('[REVIEW] Loading booking: ${widget.bookingId}');
       final response = await ApiService.dio.get('/bookings/${widget.bookingId}');
       final data = response.data['data'] as Map<String, dynamic>;
-      print('[REVIEW] Booking data: $data');
       setState(() {
         _bookingStatus = data['status'] as String?;
         _isLoadingBooking = false;
       });
-      print('[REVIEW] Booking status: $_bookingStatus');
     } catch (e) {
-      print('[REVIEW] Failed to load booking: $e');
       if (mounted) {
         setState(() {
           _errorMessage = 'Failed to load booking: ${e.toString()}';
@@ -86,8 +82,6 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
 
     setState(() => _isLoading = true);
     try {
-      print('[REVIEW] Submitting review...');
-      print('[REVIEW] Payload: bookingId=${widget.bookingId}, rating=$_rating, punctualityScore=$_punctualityScore, editing=$_isEditing');
       final payload = {
         'rating': _rating,
         'comment': _commentController.text,
@@ -103,17 +97,11 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           ...payload,
         });
       }
-      print('[REVIEW] Review ${_isEditing ? 'updated' : 'submitted'} successfully');
       if (mounted) {
         context.pop();
       }
     } catch (e) {
-      print('[REVIEW] Review submission failed: $e');
       if (e is DioException) {
-        print('[REVIEW] Dio error type: ${e.type}');
-        print('[REVIEW] Dio response: ${e.response}');
-        print('[REVIEW] Dio response data: ${e.response?.data}');
-        print('[REVIEW] Dio status code: ${e.response?.statusCode}');
       }
       if (mounted) {
         String errorMessage = 'Review failed';

@@ -30,9 +30,6 @@ class _NearbyProfessionalsMapState
   @override
   void initState() {
     super.initState();
-    print('NearbyProfessionalsMap: initState called');
-    print(
-        'NearbyProfessionalsMap: Professionals count = ${widget.professionals.length}');
     _initializeMarkers();
   }
 
@@ -45,7 +42,6 @@ class _NearbyProfessionalsMapState
   }
 
   Future<void> _initializeMarkers() async {
-    print('NearbyProfessionalsMap: _initializeMarkers called');
     final locationState = ref.read(locationProvider);
     double userLat;
     double userLng;
@@ -59,7 +55,6 @@ class _NearbyProfessionalsMapState
       userLng = 11.5021;
     }
 
-    print('NearbyProfessionalsMap: User location = ($userLat, $userLng)');
 
     final professionalsWithLocation = widget.professionals
         .where((p) =>
@@ -68,8 +63,6 @@ class _NearbyProfessionalsMapState
             p.location!['lng'] != null)
         .toList();
 
-    print(
-        'NearbyProfessionalsMap: Professionals with location = ${professionalsWithLocation.length}');
 
     final markers = (await Future.wait(professionalsWithLocation.map((p) async {
       final icon = await MarkerIconHelper.getIcon(p.photoUrl, name: p.name);
@@ -94,7 +87,6 @@ class _NearbyProfessionalsMapState
       _markers = markers;
     });
 
-    print('NearbyProfessionalsMap: Initialized ${markers.length} markers');
   }
 
   void _showProfessionalBottomSheet(ProfessionalModel professional) {
@@ -228,7 +220,6 @@ class _NearbyProfessionalsMapState
       markers: _markers,
       onMapCreated: (controller) {
         _mapController = controller;
-        print('NearbyProfessionalsMap: GoogleMap created');
       },
       myLocationEnabled: true,
       myLocationButtonEnabled: true,

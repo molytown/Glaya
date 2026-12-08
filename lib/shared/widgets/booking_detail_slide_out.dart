@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../features/booking/presentation/booking_detail_screen.dart';
 import '../utils/responsive_helper.dart';
 import '../theme/colors.dart';
+import 'page_slide_out.dart';
 
 /// Opens booking details as a right-side slide-out panel instead of
 /// navigating to the full booking details page.
@@ -29,6 +31,30 @@ Future<void> showBookingDetailSlideOut(BuildContext context, String bookingId) {
       );
     },
   );
+}
+
+/// Opens booking details in the most appropriate surface:
+/// - inside an existing page slide-out: pushes a new slide-out page
+/// - desktop outside a slide-out: opens the booking slide-out panel
+/// - mobile: navigates to the booking details route
+Future<void> openBookingDetails(BuildContext context, String bookingId) async {
+  final scope = SlideOutScope.maybeOf(context);
+  if (scope != null) {
+    scope.push(
+      'Booking Details',
+      BookingDetailScreen(bookingId: bookingId, embedded: true),
+    );
+    return;
+  }
+
+  if (ResponsiveHelper.isDesktop(context)) {
+    await showBookingDetailSlideOut(context, bookingId);
+    return;
+  }
+
+  if (context.mounted) {
+    context.push('/bookings/$bookingId');
+  }
 }
 
 class BookingDetailSlideOut extends StatelessWidget {

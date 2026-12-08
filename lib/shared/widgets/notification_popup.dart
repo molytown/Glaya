@@ -65,6 +65,16 @@ class _NotificationPopupState extends ConsumerState<NotificationPopup> {
     }
   }
 
+  Future<void> _deleteNotification(String id) async {
+    try {
+      await ApiService.dio.delete('/notifications/$id');
+      ref.read(notificationCountProvider.notifier).refresh();
+      await _loadNotifications();
+    } catch (e) {
+      // Silently fail
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -167,36 +177,69 @@ class _NotificationPopupState extends ConsumerState<NotificationPopup> {
                           final read = notification['read'] as bool;
                           final createdAt = DateTime.parse(
                               notification['createdAt'] as String);
-                          return _NotificationItem(
-                            notification: notification,
-                            read: read,
-                            createdAt: createdAt,
-                            onTap: () {
-                              final type = notification['type'] as String?;
-                              final isChat = type?.contains('chat') == true ||
-                                  type?.contains('message') == true;
-                              if (isChat) {
-                                // Restore a dismissed bubble immediately,
-                                // then refresh its data in the background
-                                final notifier =
-                                    ref.read(chatBubbleProvider.notifier);
-                                notifier.undismiss();
-                                _markAsRead(notification['id'] as String);
-                                ApiService.dio.get('/chats/list').then((resp) {
-                                  final rooms = (resp.data['data'] as List)
-                                      .cast<Map<String, dynamic>>();
-                                  notifier.updateFromChatList(rooms);
-                                }).catchError((_) {});
-                              } else {
-                                _markAsRead(notification['id'] as String);
-                              }
-                              widget.onClose();
-                              // Use a context outside the dialog — the
-                              // popup's own context is deactivated by onClose
-                              final actionCtx =
-                                  widget.actionContext ?? context;
-                              openNotificationTarget(actionCtx, notification);
+                          final notificationId = notification['id'] as String;
+                          return Dismissible(
+                            key: Key(notificationId),
+                            direction: DismissDirection.endToStart,
+                            background: Container(
+                              color: Colors.red,
+                              alignment: Alignment.centerRight,
+                              padding: const EdgeInsets.only(right: 20),
+                              child: const Icon(Icons.delete, color: Colors.white),
+                            ),
+                            confirmDismiss: (direction) async {
+                              return await showDialog<bool>(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: const Text('Delete Notification'),
+                                  content: const Text('Are you sure you want to delete this notification?'),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.of(context).pop(false),
+                                      child: const Text('Cancel'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => Navigator.of(context).pop(true),
+                                      child: const Text('Delete', style: TextStyle(color: Colors.red)),
+                                    ),
+                                  ],
+                                ),
+                              ) ?? false;
                             },
+                            onDismissed: (direction) {
+                              _deleteNotification(notificationId);
+                            },
+                            child: _NotificationItem(
+                              notification: notification,
+                              read: read,
+                              createdAt: createdAt,
+                              onTap: () {
+                                final type = notification['type'] as String?;
+                                final isChat = type?.contains('chat') == true ||
+                                    type?.contains('message') == true;
+                                if (isChat) {
+                                  // Restore a dismissed bubble immediately,
+                                  // then refresh its data in the background
+                                  final notifier =
+                                      ref.read(chatBubbleProvider.notifier);
+                                  notifier.undismiss();
+                                  _markAsRead(notificationId);
+                                  ApiService.dio.get('/chats/list').then((resp) {
+                                    final rooms = (resp.data['data'] as List)
+                                        .cast<Map<String, dynamic>>();
+                                    notifier.updateFromChatList(rooms);
+                                  }).catchError((_) {});
+                                } else {
+                                  _markAsRead(notificationId);
+                                }
+                                widget.onClose();
+                                // Use a context outside the dialog — the
+                                // popup's own context is deactivated by onClose
+                                final actionCtx =
+                                    widget.actionContext ?? context;
+                                openNotificationTarget(actionCtx, notification);
+                              },
+                            ),
                           );
                         },
                       ),

@@ -52,7 +52,6 @@ class CurrencyService {
         return zone['zone_currency'] as String? ?? _getCurrencyFromLocale();
       }
     } catch (e) {
-      print('Failed to get currency from location: $e');
     }
 
     return _getCurrencyFromLocale();
@@ -105,7 +104,6 @@ class CurrencyService {
 
       return countryToCurrency[countryCode] ?? 'XAF';
     } catch (e) {
-      print('Failed to get currency from locale: $e');
       return 'XAF';
     }
   }
@@ -159,7 +157,6 @@ class CurrencyService {
             converted: amount * rate, currency: userCurrency);
       }
     } catch (e) {
-      print('Failed to convert price: $e');
     }
 
     return PriceConversion(converted: amount, currency: fromCurrency);
@@ -184,7 +181,6 @@ class CurrencyService {
         return PriceConversion(converted: amount * rate, currency: toCurrency);
       }
     } catch (e) {
-      print('Failed to convert price: $e');
     }
 
     return PriceConversion(converted: amount, currency: fromCurrency);

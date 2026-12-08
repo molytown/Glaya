@@ -10,6 +10,7 @@ import '../../payments/presentation/widgets/payment_deposit_dialog.dart';
 import '../../payments/presentation/widgets/cod_payment_dialog.dart';
 import '../../../../shared/services/notification_sound_service.dart';
 import '../../../../shared/providers/chat_bubble_provider.dart';
+import '../../../../shared/utils/responsive_helper.dart';
 import '../../auth/presentation/providers/auth_notifier.dart';
 
 double? _toDoubleOrNull(dynamic value) {
@@ -243,7 +244,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 8),
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      _chatButtonPadding,
                   decoration: BoxDecoration(
                     color: isMe ? _senderColor : _receiverColor,
                     borderRadius: BorderRadius.circular(16),
@@ -301,7 +302,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         if (_chatClosed)
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: _chatButtonPadding,
             color: const Color(0xFFF3F4F6),
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -375,7 +376,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
 
     if (widget.embedded) {
-      return Material(
+      Widget content = Material(
         color: Colors.white,
         child: Column(
           children: [
@@ -384,6 +385,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ],
         ),
       );
+      if (_compactChat) {
+        content = MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(0.7),
+          ),
+          child: content,
+        );
+      }
+      return content;
     }
 
     return Scaffold(
@@ -458,13 +468,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  static ButtonStyle get _bookButtonStyle => ElevatedButton.styleFrom(
+  bool get _compactChat =>
+      widget.embedded && ResponsiveHelper.isDesktop(context);
+
+  EdgeInsets get _chatButtonPadding => _compactChat
+      ? const EdgeInsets.symmetric(horizontal: 11, vertical: 8)
+      : const EdgeInsets.symmetric(horizontal: 16, vertical: 12);
+
+  double get _chatButtonFontSize => _compactChat ? 9 : 13;
+
+  ButtonStyle get _bookButtonStyle => ElevatedButton.styleFrom(
         backgroundColor: GlayaColors.berry,
         foregroundColor: Colors.white,
         elevation: 0,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: _chatButtonPadding,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+        textStyle: TextStyle(
+            fontWeight: FontWeight.w700, fontSize: _chatButtonFontSize),
       );
 
   Widget _buildProfessionalControls() {
@@ -490,7 +510,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 foregroundColor: GlayaColors.error,
                 side: const BorderSide(color: GlayaColors.error),
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    _chatButtonPadding,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30)),
               ),
@@ -566,7 +586,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 foregroundColor: GlayaColors.berry,
                 side: BorderSide(color: GlayaColors.berry),
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    _chatButtonPadding,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30)),
               ),
@@ -605,7 +625,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   foregroundColor: GlayaColors.berry,
                   side: BorderSide(color: GlayaColors.berry),
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      _chatButtonPadding,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30)),
                 ),

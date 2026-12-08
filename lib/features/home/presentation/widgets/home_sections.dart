@@ -10,7 +10,6 @@ import '../../../../shared/services/config_service.dart';
 import '../../../../shared/services/currency_service.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/widgets/content_actions.dart';
-import '../../../../shared/widgets/flowing_water_background.dart';
 import '../../../../shared/widgets/scroll_activity.dart';
 import '../../../auth/presentation/providers/auth_notifier.dart';
 import '../../../discovery/data/professional_model.dart';
@@ -330,20 +329,18 @@ class BecomeProfessionalBanner extends ConsumerWidget {
         child: Stack(
           children: [
             Positioned.fill(
-              child: _AnimatedFlowingWaterBackground(
-                baseColors: const [
+              child: _FlowingGradientBackground(
+                colors: const [
                   Color(0xFF5C3D2E),
                   Color(0xFF8B6914),
                   Color(0xFFA67C52),
                   Color(0xFFD4A76A),
                   Color(0xFFF5DEB3),
+                  Color(0xFFA67C52),
+                  Color(0xFF8B6914),
                 ],
-                baseStops: const [0.0, 0.25, 0.5, 0.75, 1.0],
-                waveColors: const [
-                  Color(0xFFF5DEB3),
-                  Color(0xFFFFF8DC),
-                  Color(0xFFD4A76A),
-                ],
+                stops: const [0.0, 0.15, 0.3, 0.5, 0.7, 0.85, 1.0],
+                duration: const Duration(seconds: 7),
               ),
             ),
             Padding(
@@ -410,34 +407,37 @@ class BecomeProfessionalBanner extends ConsumerWidget {
   }
 }
 
-class _AnimatedFlowingWaterBackground extends StatefulWidget {
-  final List<Color> baseColors;
-  final List<double> baseStops;
-  final List<Color> waveColors;
+class _FlowingGradientBackground extends StatefulWidget {
+  final List<Color> colors;
+  final List<double> stops;
+  final Duration duration;
 
-  const _AnimatedFlowingWaterBackground({
-    required this.baseColors,
-    required this.baseStops,
-    required this.waveColors,
+  const _FlowingGradientBackground({
+    required this.colors,
+    required this.stops,
+    required this.duration,
   });
 
   @override
-  State<_AnimatedFlowingWaterBackground> createState() =>
-      _AnimatedFlowingWaterBackgroundState();
+  State<_FlowingGradientBackground> createState() =>
+      _FlowingGradientBackgroundState();
 }
 
-class _AnimatedFlowingWaterBackgroundState
-    extends State<_AnimatedFlowingWaterBackground>
+class _FlowingGradientBackgroundState extends State<_FlowingGradientBackground>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  late Animation<double> _t;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: const Duration(seconds: 6),
+      duration: widget.duration,
       vsync: this,
-    )..repeat();
+    );
+    _t = CurvedAnimation(parent: _controller, curve: Curves.easeInOut)
+        .drive(Tween(begin: 0.0, end: 1.0));
+    _controller.repeat(reverse: true);
     isScrollingNotifier.addListener(_onScrollChange);
   }
 
@@ -445,7 +445,7 @@ class _AnimatedFlowingWaterBackgroundState
     if (isScrollingNotifier.value) {
       _controller.stop();
     } else {
-      _controller.repeat();
+      _controller.repeat(reverse: true);
     }
   }
 
@@ -459,19 +459,60 @@ class _AnimatedFlowingWaterBackgroundState
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: _controller,
+      animation: _t,
       builder: (context, child) {
         return CustomPaint(
-          painter: FlowingWaterPainter(
-            animation: _controller.value,
-            baseColors: widget.baseColors,
-            baseStops: widget.baseStops,
-            waveColors: widget.waveColors,
+          painter: _FlowingGradientPainter(
+            t: _t.value,
+            colors: widget.colors,
+            stops: widget.stops,
           ),
           size: Size.infinite,
         );
       },
     );
+  }
+}
+
+class _FlowingGradientPainter extends CustomPainter {
+  final double t;
+  final List<Color> colors;
+  final List<double> stops;
+
+  _FlowingGradientPainter({
+    required this.t,
+    required this.colors,
+    required this.stops,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // CSS waterFlow effect: background-size 500% 500%; pans horizontally
+    final tileW = size.width * 5;
+    final tileH = size.height * 5;
+    final dx = -4 * size.width * t;
+
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    canvas.translate(dx, -2 * size.height);
+
+    final rect = Rect.fromLTWH(0, 0, tileW, tileH);
+    final paint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: colors,
+        stops: stops,
+      ).createShader(rect);
+    canvas.drawRect(rect, paint);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_FlowingGradientPainter oldDelegate) {
+    return oldDelegate.t != t ||
+        oldDelegate.colors != colors ||
+        oldDelegate.stops != stops;
   }
 }
 

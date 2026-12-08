@@ -70,8 +70,6 @@ class NearbyProfessionalsNotifier
     _lastLng = lngStr;
 
     state = const AsyncValue.loading();
-    print(
-        'NearbyProfessionalsProvider: Fetching with location: lat=$lat, lng=$lng');
 
     try {
       final dio = ApiService.dio;
@@ -83,17 +81,11 @@ class NearbyProfessionalsNotifier
         'sortBy': 'distance',
         ...zoneQueryParams(loc),
       });
-      print(
-          'NearbyProfessionalsProvider: API response status: ${response.statusCode}');
       final data = response.data['data'] as List<dynamic>;
-      print(
-          'NearbyProfessionalsProvider: Parsed ${data.length} nearby professionals');
       state = AsyncValue.data(data
           .map((e) => ProfessionalModel.fromJson(e as Map<String, dynamic>))
           .toList());
     } catch (e, stack) {
-      print(
-          'NearbyProfessionalsProvider: Error fetching nearby professionals: $e');
       state = AsyncValue.error(e, stack);
     }
   }
@@ -183,8 +175,6 @@ final homeServiceProfessionalsProvider =
         (ref, location) async {
   final loc = ref.watch(locationProvider);
   final dio = ApiService.dio;
-  print(
-      'Fetching home service professionals with location: lat=${location.lat}, lng=${location.lng}');
   try {
     final response = await dio.get('/professionals', queryParameters: {
       'lat': location.lat,
@@ -195,15 +185,11 @@ final homeServiceProfessionalsProvider =
       'include': 'services',
       ...zoneQueryParams(loc),
     });
-    print('Home service API response status: ${response.statusCode}');
     final data = response.data['data'] as List<dynamic>;
-    print('Parsed ${data.length} home service professionals');
     return data
         .map((e) => ProfessionalModel.fromJson(e as Map<String, dynamic>))
         .toList();
   } catch (e, stack) {
-    print('Error fetching home service professionals: $e');
-    print('Stack trace: $stack');
     rethrow;
   }
 });
@@ -226,19 +212,15 @@ final trendingNowProvider =
 final heroSlidesProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   final loc = ref.watch(locationProvider);
-  print('[Hero Provider] Fetching hero slides from /hero');
   final response =
       await ApiService.dio.get('/hero', queryParameters: zoneQueryParams(loc));
-  print('[Hero Provider] Response status: ${response.statusCode}');
   final data = response.data['data'] as List<dynamic>;
-  print('[Hero Provider] Parsed ${data.length} slides');
   return data.map((e) => e as Map<String, dynamic>).toList();
 });
 
 final billboardSlidesProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   final loc = ref.watch(locationProvider);
-  print('[Billboard Provider] Fetching billboards from /billboards');
   final response = await ApiService.dio
       .get('/billboards', queryParameters: zoneQueryParams(loc));
   final data = response.data['data'] as List<dynamic>;
@@ -374,17 +356,13 @@ final categoryProfessionalsProvider =
         (ref, category) async {
   final loc = ref.watch(locationProvider);
   final dio = ApiService.dio;
-  print(
-      'Fetching category professionals for: $category (lowercase: ${category.toLowerCase()})');
   final response = await dio.get('/professionals', queryParameters: {
     'category': category.toLowerCase(),
     'limit': 6,
     'include': 'services',
     ...zoneQueryParams(loc),
   });
-  print('Category professionals API response status: ${response.statusCode}');
   final data = response.data['data'] as List<dynamic>;
-  print('Parsed ${data.length} category professionals');
   return data
       .map((e) => ProfessionalModel.fromJson(e as Map<String, dynamic>))
       .toList();

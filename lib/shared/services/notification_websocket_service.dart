@@ -69,7 +69,6 @@ class NotificationWebSocketService {
   }) async {
     // Deduplication: don't play sound if we've seen this notification recently
     if (_recentNotificationIds.contains(notificationId)) {
-      print('Notification $notificationId already processed, skipping sound');
       return;
     }
 
@@ -138,13 +137,11 @@ class NotificationWebSocketService {
     );
 
     _socket!.onConnect((_) {
-      print('Notification WebSocket connected');
       _socket!.emit('join', {'room': 'user:$userId'});
       _socket!.emit('join', {'room': 'support:$userId'});
     });
 
     _socket!.on('notification:new', (data) {
-      print('New notification received: $data');
       final notificationData = data as Map<String, dynamic>;
       _notificationController.add(notificationData);
 
@@ -161,22 +158,18 @@ class NotificationWebSocketService {
     });
 
     _socket!.on('notification:unread_count', (data) {
-      print('Unread count updated: $data');
       _unreadCountController.add(data['count'] as int);
     });
 
     _socket!.on('professional:message', (data) {
-      print('Professional message received: $data');
       final messageData = data as Map<String, dynamic>;
       _professionalMessageController.add(messageData);
     });
 
     _socket!.onDisconnect((_) {
-      print('Notification WebSocket disconnected');
     });
 
     _socket!.onError((error) {
-      print('Notification WebSocket error: $error');
     });
   }
 

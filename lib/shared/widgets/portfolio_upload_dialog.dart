@@ -241,11 +241,6 @@ class _PortfolioUploadDialogState extends ConsumerState<PortfolioUploadDialog> {
       return;
     }
 
-    print('DEBUG: Starting gallery upload');
-    print('DEBUG: Selected category: $_selectedCategory');
-    print('DEBUG: Number of files: ${_pickedFiles.length}');
-    print(
-        'DEBUG: Selected customers: ${_selectedCustomers.map((c) => c['id']).toList()}');
 
     setState(() {
       _isUploading = true;
@@ -254,7 +249,6 @@ class _PortfolioUploadDialogState extends ConsumerState<PortfolioUploadDialog> {
     });
     try {
       // Create gallery first
-      print('DEBUG: Creating gallery...');
       final galleryResponse = await ApiService.dio.post(
         '/professionals/me/portfolio/galleries',
         data: {
@@ -262,17 +256,13 @@ class _PortfolioUploadDialogState extends ConsumerState<PortfolioUploadDialog> {
           'customerIds': _selectedCustomers.map((c) => c['id']).toList(),
         },
       );
-      print('DEBUG: Gallery creation response: ${galleryResponse.data}');
       final galleryId = galleryResponse.data['data']['id'];
-      print('DEBUG: Gallery ID: $galleryId');
 
       // Upload all media files
       for (int i = 0; i < _pickedFiles.length; i++) {
         final file = _pickedFiles[i];
         final mediaType =
             file.mimeType?.startsWith('video/') ?? false ? 'video' : 'photo';
-        print(
-            'DEBUG: Uploading file $i/${_pickedFiles.length}: ${file.name}, type: $mediaType');
 
         final formData = await ApiService.buildMultipart(
           fields: {
@@ -285,9 +275,6 @@ class _PortfolioUploadDialogState extends ConsumerState<PortfolioUploadDialog> {
           fileField: 'media',
         );
 
-        print(
-            'DEBUG: Form data fields: galleryId=$galleryId, mediaType=$mediaType');
-        print('DEBUG: File size: ${_pickedFileBytes[i].length} bytes');
 
         final fileIndex = i;
         final mediaResponse = await ApiService.dio.post(
@@ -305,7 +292,6 @@ class _PortfolioUploadDialogState extends ConsumerState<PortfolioUploadDialog> {
             }
           },
         );
-        print('DEBUG: Media upload response: ${mediaResponse.data}');
       }
 
       if (mounted) {
@@ -315,7 +301,6 @@ class _PortfolioUploadDialogState extends ConsumerState<PortfolioUploadDialog> {
         );
       }
     } catch (e) {
-      print('DEBUG: Error during gallery upload: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to create gallery: ${e.toString()}')),

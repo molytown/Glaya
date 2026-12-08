@@ -21,12 +21,10 @@ class _SignupSelectionScreenState extends State<SignupSelectionScreen> {
   }
 
   void _expandCustomer() {
-    print('Customer signup button pressed');
     context.push('/signup/customer');
   }
 
   void _expandProfessional() {
-    print('Professional signup button pressed');
     context.push('/signup/professional');
   }
 
@@ -111,7 +109,6 @@ class _SignupSelectionScreenState extends State<SignupSelectionScreen> {
                                 elevation: 8,
                                 child: InkWell(
                                   onTap: () {
-                                    print('Customer signup button tapped');
                                     _expandCustomer();
                                   },
                                   borderRadius: BorderRadius.circular(buttonHeight / 2),
@@ -210,7 +207,6 @@ class _SignupSelectionScreenState extends State<SignupSelectionScreen> {
                                 elevation: 8,
                                 child: InkWell(
                                   onTap: () {
-                                    print('Professional signup button tapped');
                                     _expandProfessional();
                                   },
                                   borderRadius: BorderRadius.circular(buttonHeight / 2),

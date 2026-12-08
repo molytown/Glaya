@@ -64,13 +64,13 @@ class _FloatingChatPanel extends StatelessWidget {
           child: Material(
             color: Colors.transparent,
             child: Container(
-              width: isDesktop ? 450 : 420,
-              height: screen.height * (isDesktop ? 0.7 : 0.65),
+              width: isDesktop ? 315 : 420,
+              height: screen.height * (isDesktop ? 0.49 : 0.65),
               constraints: BoxConstraints(
-                minWidth: isDesktop ? 350 : 320,
-                maxWidth: isDesktop ? 500 : 460,
-                minHeight: 380,
-                maxHeight: isDesktop ? 700 : 640,
+                minWidth: isDesktop ? 245 : 320,
+                maxWidth: isDesktop ? 350 : 460,
+                minHeight: isDesktop ? 280 : 380,
+                maxHeight: isDesktop ? 500 : 640,
               ),
               decoration: BoxDecoration(
                 color: Colors.white,

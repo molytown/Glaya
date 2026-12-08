@@ -59,8 +59,6 @@ class _PerfMonitorOverlayState extends State<PerfMonitorOverlay> {
         final gapMs = (tsUs - _lastTimestampUs!) / 1000.0;
         if (gapMs > 250) {
           _freezeCount++;
-          debugPrint(
-              'PERF FREEZE: ${gapMs.toStringAsFixed(0)}ms gap between frames');
         }
       }
       _lastTimestampUs = tsUs;
@@ -69,12 +67,6 @@ class _PerfMonitorOverlayState extends State<PerfMonitorOverlay> {
       if (spanMs > 120) {
         final buildMs = t.buildDuration.inMicroseconds / 1000.0;
         final rasterMs = t.rasterDuration.inMicroseconds / 1000.0;
-        debugPrint(
-          'PERF STUTTER: ${spanMs.toStringAsFixed(1)}ms frame '
-          '(build ${buildMs.toStringAsFixed(1)}ms, '
-          'raster ${rasterMs.toStringAsFixed(1)}ms) — '
-          '${buildMs > rasterMs ? "UI thread" : "raster/GPU"} bottleneck',
-        );
       }
     }
 

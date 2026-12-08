@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 
@@ -73,13 +75,23 @@ Future<void> showAnnouncementDetail(
   }
 }
 
-class _AnnouncementDetailBody extends StatelessWidget {
+class _AnnouncementDetailBody extends StatefulWidget {
   final Map<String, dynamic> announcement;
 
   const _AnnouncementDetailBody({required this.announcement});
 
+  @override
+  State<_AnnouncementDetailBody> createState() =>
+      _AnnouncementDetailBodyState();
+}
+
+class _AnnouncementDetailBodyState extends State<_AnnouncementDetailBody> {
+  static const Color _fallbackTitleColor = Color(0xFF1A1A1A);
+
+  Color _titleColor = _fallbackTitleColor;
+
   List<Map<String, dynamic>> get _media {
-    final raw = announcement['media'];
+    final raw = widget.announcement['media'];
     if (raw is List) {
       return raw.whereType<Map>().map((m) => m.cast<String, dynamic>()).toList();
     }
@@ -94,9 +106,76 @@ class _AnnouncementDetailBody extends StatelessWidget {
     return [];
   }
 
+  String? get _firstImageUrl {
+    for (final item in _media) {
+      if (item['type'] == 'video') continue;
+      final url = item['url'] as String? ?? '';
+      if (url.isNotEmpty) {
+        return ConfigService().replaceLocalhost(url);
+      }
+    }
+    return null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTitleColor();
+  }
+
+  Future<void> _loadTitleColor() async {
+    final url = _firstImageUrl;
+    if (url == null) return;
+    final dominant = await _extractDominantColor(url);
+    if (dominant == null || !mounted) return;
+    setState(() => _titleColor = _adjustForContrast(dominant));
+  }
+
+  /// Downloads the image at a tiny size and averages its pixels to find the
+  /// dominant color.
+  static Future<Color?> _extractDominantColor(String url) async {
+    try {
+      final response = await http.get(Uri.parse(url));
+      if (response.statusCode != 200) return null;
+      final codec = await ui.instantiateImageCodec(
+        response.bodyBytes,
+        targetWidth: 32,
+      );
+      final frame = await codec.getNextFrame();
+      final image = frame.image;
+      final byteData =
+          await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      image.dispose();
+      codec.dispose();
+      if (byteData == null) return null;
+      final pixels = byteData.buffer.asUint8List();
+      var r = 0, g = 0, b = 0, count = 0;
+      for (var i = 0; i + 3 < pixels.length; i += 4) {
+        if (pixels[i + 3] < 128) continue;
+        r += pixels[i];
+        g += pixels[i + 1];
+        b += pixels[i + 2];
+        count++;
+      }
+      if (count == 0) return null;
+      return Color.fromARGB(255, r ~/ count, g ~/ count, b ~/ count);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Keeps the photo's hue but darkens it enough to stay readable on white.
+  static Color _adjustForContrast(Color base) {
+    final luminance =
+        0.299 * base.r + 0.587 * base.g + 0.114 * base.b;
+    final amount = luminance > 0.55 ? 0.5 : luminance > 0.3 ? 0.3 : 0.15;
+    return Color.lerp(base, Colors.black, amount) ?? base;
+  }
+
   @override
   Widget build(BuildContext context) {
     final media = _media;
+    final announcement = widget.announcement;
     final title = announcement['title'] as String? ?? 'Announcement';
     final body = announcement['body'] as String? ?? '';
     final category = announcement['category'] as String? ?? 'announcement';
@@ -118,7 +197,11 @@ class _AnnouncementDetailBody extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: _titleColor,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -155,7 +238,11 @@ class _AnnouncementDetailBody extends StatelessWidget {
                 ] else ...[
                   Text(
                     title,
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: _titleColor,
+                    ),
                   ),
                   const SizedBox(height: 12),
                 ],

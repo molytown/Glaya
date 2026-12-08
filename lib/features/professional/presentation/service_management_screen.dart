@@ -29,15 +29,11 @@ class _ServiceManagementScreenState
   bool _isUploadingImage = false;
 
   Future<void> _loadCategories() async {
-    print('[DEBUG] _loadCategories called');
     try {
       final response = await ApiService.dio.get('/categories/public');
-      print('[DEBUG] Categories response: ${response.data}');
       setState(() => _categories =
           (response.data['data'] as List).cast<Map<String, dynamic>>());
-      print('[DEBUG] Loaded ${_categories.length} categories');
     } catch (e) {
-      print('[DEBUG] Error loading categories: $e');
       // Fallback categories (no IDs since this is error case)
       setState(() => _categories = []);
     } finally {
@@ -53,34 +49,23 @@ class _ServiceManagementScreenState
   }
 
   Future<void> _loadServices() async {
-    print('[DEBUG] _loadServices called');
     try {
-      print('[DEBUG] Fetching user profile');
       // Get professional profile first
       final meResponse = await ApiService.dio.get('/users/me');
-      print('[DEBUG] User profile response: ${meResponse.data}');
       final professionalId =
           meResponse.data['data']?['professional']?['id'] as String?;
-      print('[DEBUG] Professional ID: $professionalId');
       if (professionalId == null) {
-        print('[DEBUG] No professional ID found');
         setState(() => _isLoading = false);
         return;
       }
 
-      print('[DEBUG] Fetching services for professional: $professionalId');
       final response = await ApiService.dio.get('/services', queryParameters: {
         'professional_id': professionalId,
       });
-      print('[DEBUG] Services response: ${response.data}');
       setState(() => _services =
           (response.data['data'] as List).cast<Map<String, dynamic>>());
-      print('[DEBUG] Loaded ${_services.length} services');
     } catch (e) {
-      print('[DEBUG] Error loading services: $e');
       if (e is DioException) {
-        print('[DEBUG] Dio error response: ${e.response}');
-        print('[DEBUG] Dio error type: ${e.type}');
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -118,13 +103,10 @@ class _ServiceManagementScreenState
   }
 
   Future<String?> _uploadImage() async {
-    print('[DEBUG] _uploadImage called');
     if (_pickedImage == null || _pickedImageBytes == null) {
-      print('[DEBUG] No image picked');
       return null;
     }
 
-    print('[DEBUG] Uploading image: ${_pickedImage!.name}');
     setState(() => _isUploadingImage = true);
     try {
       final formData = FormData.fromMap({
@@ -133,21 +115,15 @@ class _ServiceManagementScreenState
           filename: _pickedImage!.name,
         ),
       });
-      print('[DEBUG] Sending image upload request to /users/me/photo');
       final response = await ApiService.dio.post(
         '/users/me/photo',
         data: formData,
         options: ApiService.multipartOptions(),
       );
-      print('[DEBUG] Image upload response: ${response.data}');
       final photoUrl = response.data['data']['photoUrl'] as String?;
-      print('[DEBUG] Uploaded photo URL: $photoUrl');
       return photoUrl;
     } catch (e) {
-      print('[DEBUG] Image upload error: $e');
       if (e is DioException) {
-        print('[DEBUG] Dio error response: ${e.response}');
-        print('[DEBUG] Dio error type: ${e.type}');
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -376,20 +352,16 @@ class _ServiceManagementScreenState
               child: const Text('Cancel')),
           TextButton(
             onPressed: () async {
-              print('[DEBUG] Add service button pressed');
               // Upload image first if selected
               String? imageUrl;
               if (_pickedImage != null) {
-                print('[DEBUG] Uploading service image');
                 imageUrl = await _uploadImage();
                 if (imageUrl == null) {
-                  print('[DEBUG] Image upload failed, aborting');
                   return; // Upload failed
                 }
               }
 
               try {
-                print('[DEBUG] Creating service data');
                 final serviceData = {
                   'name': nameController.text,
                   'categoryId': categoryId,
@@ -403,20 +375,14 @@ class _ServiceManagementScreenState
                 if (imageUrl != null) {
                   serviceData['imageUrl'] = imageUrl;
                 }
-                print('[DEBUG] Service data: $serviceData');
 
-                print('[DEBUG] Sending POST request to /services');
                 await ApiService.dio.post('/services', data: serviceData);
-                print('[DEBUG] Service created successfully');
                 if (mounted) {
                   Navigator.pop(context);
                   await _loadServices();
                 }
               } catch (e) {
-                print('[DEBUG] Error adding service: $e');
                 if (e is DioException) {
-                  print('[DEBUG] Dio error response: ${e.response}');
-                  print('[DEBUG] Dio error type: ${e.type}');
                 }
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(

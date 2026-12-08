@@ -117,7 +117,6 @@ class _HomePageState extends ConsumerState<HomePage> {
         setState(() => _reels = reels.where((r) => !r.isPhoto).toList());
       }
     } catch (e) {
-      print('Error loading reels: $e');
     } finally {
       if (mounted) {
         setState(() => _isLoadingReels = false);

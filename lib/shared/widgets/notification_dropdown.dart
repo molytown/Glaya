@@ -77,6 +77,20 @@ class _NotificationDropdownState extends ConsumerState<NotificationDropdown> {
     }
   }
 
+  Future<void> _deleteNotification(String id) async {
+    try {
+      await ApiService.dio.delete('/notifications/$id');
+      ref.read(notificationCountProvider.notifier).refresh();
+      await _loadNotifications();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to delete notification: ${e.toString()}')),
+        );
+      }
+    }
+  }
+
   void _handleNotificationTap(Map<String, dynamic> notification) {
     final type = notification['type'] as String?;
     final isChat =
@@ -221,59 +235,92 @@ class _NotificationDropdownState extends ConsumerState<NotificationDropdown> {
                           final read = notification['read'] as bool? ?? false;
                           final createdAt = DateTime.parse(
                               notification['createdAt'] as String);
-                          return InkWell(
-                            onTap: () => _handleNotificationTap(notification),
-                            borderRadius: BorderRadius.circular(8),
-                            child: Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: read
-                                    ? null
-                                    : GlayaColors.berry.withValues(alpha: 0.05),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  NotificationAvatar(
-                                    notification: notification,
-                                    size: 40,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          notification['title'] ??
-                                              'Notification',
-                                          style: GlayaTextStyles.titleMedium(
-                                            color: read
-                                                ? Color(0xFF000000)
-                                                : GlayaColors.textPrimary,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          notification['body'] ?? '',
-                                          style: GlayaTextStyles.bodySmall(),
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          DateFormat('MMM d, h:mm a')
-                                              .format(createdAt),
-                                          style: const TextStyle(
-                                            fontSize: 11,
-                                            color: Color(0xFF9CA3AF),
-                                          ),
-                                        ),
-                                      ],
+                          final notificationId = notification['id'] as String;
+                          return Dismissible(
+                            key: Key(notificationId),
+                            direction: DismissDirection.endToStart,
+                            background: Container(
+                              color: Colors.red,
+                              alignment: Alignment.centerRight,
+                              padding: const EdgeInsets.only(right: 20),
+                              child: const Icon(Icons.delete, color: Colors.white),
+                            ),
+                            confirmDismiss: (direction) async {
+                              return await showDialog<bool>(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: const Text('Delete Notification'),
+                                  content: const Text('Are you sure you want to delete this notification?'),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.of(context).pop(false),
+                                      child: const Text('Cancel'),
                                     ),
-                                  ),
-                                ],
+                                    TextButton(
+                                      onPressed: () => Navigator.of(context).pop(true),
+                                      child: const Text('Delete', style: TextStyle(color: Colors.red)),
+                                    ),
+                                  ],
+                                ),
+                              ) ?? false;
+                            },
+                            onDismissed: (direction) {
+                              _deleteNotification(notificationId);
+                            },
+                            child: InkWell(
+                              onTap: () => _handleNotificationTap(notification),
+                              borderRadius: BorderRadius.circular(8),
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: read
+                                      ? null
+                                      : GlayaColors.berry.withValues(alpha: 0.05),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    NotificationAvatar(
+                                      notification: notification,
+                                      size: 40,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            notification['title'] ??
+                                                'Notification',
+                                            style: GlayaTextStyles.titleMedium(
+                                              color: read
+                                                  ? Color(0xFF000000)
+                                                  : GlayaColors.textPrimary,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            notification['body'] ?? '',
+                                            style: GlayaTextStyles.bodySmall(),
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            DateFormat('MMM d, h:mm a')
+                                                .format(createdAt),
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              color: Color(0xFF9CA3AF),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           );

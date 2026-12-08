@@ -59,15 +59,12 @@ class _ServicePortfolioPageState extends ConsumerState<ServicePortfolioPage> {
         queryParams['radius'] = 50;
       }
 
-      print('Loading galleries for serviceId: ${widget.serviceId}');
-      print('Query params: $queryParams');
 
       final response = await ApiService.dio.get(
         '/professionals/portfolio/galleries/service/${widget.serviceId}',
         queryParameters: queryParams,
       );
 
-      print('Response: ${response.data}');
 
       setState(() {
         _galleries =
@@ -76,9 +73,7 @@ class _ServicePortfolioPageState extends ConsumerState<ServicePortfolioPage> {
         _currentPage = 1;
       });
 
-      print('Loaded ${_galleries.length} galleries, total: $_total');
     } catch (e) {
-      print('Error loading galleries: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to load portfolios: ${e.toString()}')),

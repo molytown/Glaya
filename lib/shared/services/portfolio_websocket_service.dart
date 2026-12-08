@@ -26,12 +26,10 @@ class PortfolioWebSocketService {
       );
 
       _socket!.onConnect((_) {
-        print('Portfolio WebSocket connected');
         _isConnected = true;
       });
 
       _socket!.onDisconnect((_) {
-        print('Portfolio WebSocket disconnected');
         _isConnected = false;
       });
 
@@ -42,10 +40,8 @@ class PortfolioWebSocketService {
       });
 
       _socket!.onError((error) {
-        print('Portfolio WebSocket error: $error');
       });
     } catch (e) {
-      print('Failed to connect to Portfolio WebSocket: $e');
     }
   }
 

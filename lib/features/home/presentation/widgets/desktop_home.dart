@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../shared/providers/location_provider.dart';
 import '../../../../shared/services/config_service.dart';
@@ -24,7 +23,7 @@ import '../widgets/photo_reels_widget.dart';
 import '../widgets/professional_card.dart';
 import '../widgets/home_utils.dart';
 import '../../../../shared/widgets/verification_badge.dart';
-import '../../../../shared/widgets/flowing_water_background.dart';
+import '../../../../shared/widgets/slide_out_route_opener.dart';
 import '../../../../shared/theme/colors.dart';
 
 // React index.css design tokens
@@ -393,7 +392,7 @@ class _SectionHeader extends StatelessWidget {
             MouseRegion(
               cursor: SystemMouseCursors.click,
               child: GestureDetector(
-                onTap: () => context.push(route!),
+                onTap: () => openSlideOutAwareRoute(context, route!),
                 child: Row(
                   children: [
                     Text(
@@ -439,7 +438,7 @@ class _CatBar extends ConsumerWidget {
     final isActive = current == label;
     ref.read(selectedCategoryProvider.notifier).state = isActive ? null : label;
     if (!isActive) {
-      context.push('/search?category=${Uri.encodeComponent(label)}');
+      openSlideOutAwareRoute(context, '/search?category=${Uri.encodeComponent(label)}');
     }
   }
 
@@ -574,7 +573,7 @@ class _RightColumn extends ConsumerWidget {
                     MouseRegion(
                       cursor: SystemMouseCursors.click,
                       child: GestureDetector(
-                        onTap: () => context.push('/search'),
+                        onTap: () => openSlideOutAwareRoute(context, '/search'),
                         child: Row(
                           children: [
                             Text(
@@ -648,7 +647,7 @@ class _ProListRow extends StatelessWidget {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
-        onTap: () => context.push('/professional/${pro.id}'),
+        onTap: () => openSlideOutAwareRoute(context, '/professional/${pro.id}'),
         child: Container(
           padding: EdgeInsets.symmetric(
               horizontal: large ? 12 : 8, vertical: large ? 10 : 8),
@@ -753,7 +752,7 @@ class _ProListRow extends StatelessWidget {
               MouseRegion(
                 cursor: SystemMouseCursors.click,
                 child: GestureDetector(
-                  onTap: () => context.push('/professional/${pro.id}?book=1'),
+                  onTap: () => openSlideOutAwareRoute(context, '/professional/${pro.id}?book=1'),
                   child: Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
@@ -798,14 +797,18 @@ class _BecomeProBanner extends StatefulWidget {
 class _BecomeProBannerState extends State<_BecomeProBanner>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  late Animation<double> _t;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: const Duration(seconds: 6),
+      duration: const Duration(seconds: 9),
       vsync: this,
-    )..repeat();
+    );
+    _t = CurvedAnimation(parent: _controller, curve: Curves.easeInOut)
+        .drive(Tween(begin: 0.0, end: 1.0));
+    _controller.repeat(reverse: true);
     isScrollingNotifier.addListener(_onScrollChange);
   }
 
@@ -813,7 +816,7 @@ class _BecomeProBannerState extends State<_BecomeProBanner>
     if (isScrollingNotifier.value) {
       _controller.stop();
     } else {
-      _controller.repeat();
+      _controller.repeat(reverse: true);
     }
   }
 
@@ -832,25 +835,21 @@ class _BecomeProBannerState extends State<_BecomeProBanner>
         children: [
           Positioned.fill(
             child: AnimatedBuilder(
-              animation: _controller,
+              animation: _t,
               builder: (context, child) {
                 return CustomPaint(
-                  painter: FlowingWaterPainter(
-                    animation: _controller.value,
-                    baseColors: [
+                  painter: _DesktopFlowingGradientPainter(
+                    t: _t.value,
+                    colors: [
                       GlayaColors.vibrantPink,
                       GlayaColors.pinkDark,
                       GlayaColors.accentPurple,
                       GlayaColors.pinkDark,
                       GlayaColors.berry,
                       GlayaColors.accentPurple,
+                      GlayaColors.vibrantPink,
                     ],
-                    baseStops: const [0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
-                    waveColors: [
-                      Colors.white,
-                      Colors.white,
-                      Colors.white,
-                    ],
+                    stops: const [0.0, 0.15, 0.3, 0.5, 0.7, 0.85, 1.0],
                   ),
                   size: Size.infinite,
                 );
@@ -886,7 +885,7 @@ class _BecomeProBannerState extends State<_BecomeProBanner>
                       MouseRegion(
                         cursor: SystemMouseCursors.click,
                         child: GestureDetector(
-                          onTap: () => context.push('/become-professional'),
+                          onTap: () => openSlideOutAwareRoute(context, '/become-professional'),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 7),
@@ -917,6 +916,47 @@ class _BecomeProBannerState extends State<_BecomeProBanner>
         ],
       ),
     );
+  }
+}
+
+class _DesktopFlowingGradientPainter extends CustomPainter {
+  final double t;
+  final List<Color> colors;
+  final List<double> stops;
+
+  _DesktopFlowingGradientPainter({
+    required this.t,
+    required this.colors,
+    required this.stops,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final tileW = size.width * 5;
+    final tileH = size.height * 5;
+    final dx = -4 * size.width * t;
+
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    canvas.translate(dx, -2 * size.height);
+
+    final rect = Rect.fromLTWH(0, 0, tileW, tileH);
+    final paint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: colors,
+        stops: stops,
+      ).createShader(rect);
+    canvas.drawRect(rect, paint);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_DesktopFlowingGradientPainter oldDelegate) {
+    return oldDelegate.t != t ||
+        oldDelegate.colors != colors ||
+        oldDelegate.stops != stops;
   }
 }
 
@@ -971,7 +1011,7 @@ class _PremiumBanner extends StatelessWidget {
                 MouseRegion(
                   cursor: SystemMouseCursors.click,
                   child: GestureDetector(
-                    onTap: () => context.push('/premium'),
+                    onTap: () => openSlideOutAwareRoute(context, '/premium'),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 20, vertical: 10),
@@ -1041,9 +1081,9 @@ class _ServiceRow extends StatelessWidget {
 
     void open() {
       if (proId != null && proId.isNotEmpty) {
-        context.push('/professional/$proId');
+        openSlideOutAwareRoute(context, '/professional/$proId');
       } else {
-        context.push('/search?q=${Uri.encodeComponent(name)}');
+        openSlideOutAwareRoute(context, '/search?q=${Uri.encodeComponent(name)}');
       }
     }
 

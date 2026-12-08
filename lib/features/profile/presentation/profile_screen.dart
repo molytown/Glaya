@@ -15,6 +15,10 @@ import '../../../../shared/theme/colors.dart';
 import '../../../../shared/utils/haptic_feedback.dart';
 import '../../../../shared/widgets/bottom_nav.dart';
 import '../../../../shared/widgets/booking_chat_dialog.dart';
+import '../../../../shared/widgets/booking_detail_slide_out.dart';
+import '../../../../shared/widgets/page_slide_out.dart';
+import '../../../../shared/widgets/slide_out_route_opener.dart';
+import '../../../../shared/router/app_router.dart';
 import '../../../../shared/widgets/glaya_gradient_button.dart';
 import '../../auth/presentation/providers/auth_notifier.dart';
 import '../../home/presentation/screens/pick_map_screen.dart';
@@ -31,6 +35,19 @@ double? _toDouble(dynamic value) {
   if (value is num) return value.toDouble();
   if (value is String) return double.tryParse(value);
   return null;
+}
+
+Future<void> _openCall(BuildContext context, String bookingId) async {
+  final scope = SlideOutScope.maybeOf(context);
+  if (scope == null) {
+    GoRouter.of(context).push('/call/$bookingId');
+    return;
+  }
+
+  final navContext = rootNavigatorKey.currentContext;
+  scope.close();
+  await Future.delayed(const Duration(milliseconds: 300));
+  navContext?.push('/call/$bookingId');
 }
 
 // ── Edit Profile bottom sheet ─────────────────────────────────────────────────
@@ -115,28 +132,21 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
   }
 
   Future<void> _uploadPhoto() async {
-    print('[DEBUG] _uploadPhoto called');
     if (_selectedImagePath == null) {
-      print('[DEBUG] No image selected');
       return;
     }
 
-    print('[DEBUG] Selected image path: $_selectedImagePath');
     setState(() => _saving = true);
     try {
-      print('[DEBUG] Creating FormData');
       final formData = FormData.fromMap({
         'photo': await MultipartFile.fromFile(_selectedImagePath!),
       });
 
-      print('[DEBUG] Sending POST request to /users/me/photo');
       final response = await ApiService.dio.post(
         '/users/me/photo',
         data: formData,
       );
 
-      print('[DEBUG] Response status: ${response.statusCode}');
-      print('[DEBUG] Response data: ${response.data}');
 
       if (mounted) {
         setState(() => _saving = false);
@@ -152,18 +162,12 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
         widget.onSaved();
       }
     } catch (e) {
-      print('[DEBUG] Photo upload error: $e');
-      print('[DEBUG] Error type: ${e.runtimeType}');
       if (e is DioException) {
-        print('[DEBUG] Dio error response: ${e.response}');
-        print('[DEBUG] Dio error type: ${e.type}');
-        print('[DEBUG] Dio error message: ${e.message}');
       }
       if (mounted) {
         setState(() => _saving = false);
         final msg =
             (e as dynamic).response?.data?['error'] as String? ?? e.toString();
-        print('[DEBUG] Error message to display: $msg');
         setState(() => _error = msg);
       }
     }
@@ -398,9 +402,6 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                                 );
                               },
                               errorBuilder: (context, error, stackTrace) {
-                                print(
-                                  'EditProfileSheet: Image loading error: $error',
-                                );
                                 return _photoPlaceholder();
                               },
                             ),
@@ -808,7 +809,6 @@ class _ProfessionalEditSheetState extends State<_ProfessionalEditSheet> {
             .toList();
       });
     } catch (e) {
-      print('[DEBUG] Failed to load categories: $e');
     }
   }
 
@@ -1719,13 +1719,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     try {
       final r = await ApiService.dio.get('/users/me');
       final data = r.data['data'] as Map<String, dynamic>?;
-      print('ProfileScreen: Full user data received: $data');
       if (mounted && data != null) {
-        print('ProfileScreen: User ID: ${data['id']}');
-        print('ProfileScreen: User name: ${data['name']}');
-        print('ProfileScreen: Photo URL (photoUrl): ${data['photoUrl']}');
-        print('ProfileScreen: Photo URL (photo_url): ${data['photo_url']}');
-        print('ProfileScreen: All keys in user data: ${data.keys.toList()}');
         setState(() {
           _user = data;
           _notifToggles['appointmentReminders'] =
@@ -1737,7 +1731,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         });
       }
     } catch (e) {
-      print('ProfileScreen: Error loading user profile: $e');
     }
   }
 
@@ -1834,7 +1827,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         });
       }
     } catch (e) {
-      print('Error loading reels: $e');
     } finally {
       if (mounted) {
         setState(() => _isLoadingReels = false);
@@ -1907,13 +1899,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   String? get _photoUrl {
     final url =
         (_user?['photoUrl'] as String?) ?? (_user?['photo_url'] as String?);
-    print('ProfileScreen: Raw photo URL from user data: $url');
     if (url != null) {
       final replacedUrl = ConfigService().replaceLocalhost(url);
-      print('ProfileScreen: Final photo URL: $replacedUrl');
       return replacedUrl;
     }
-    print('ProfileScreen: No photo URL found');
     return null;
   }
 
@@ -2241,7 +2230,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       const SizedBox(height: 10),
                     ],
                     OutlinedButton.icon(
-                      onPressed: () => context.push('/profile'),
+                      onPressed: () => openSlideOutAwareRoute(context, '/profile'),
                       icon: const Icon(
                         Icons.share,
                         size: 16,
@@ -2291,7 +2280,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       actions: [
         IconButton(
           icon: const Icon(Icons.notifications_outlined, color: Colors.white),
-          onPressed: () => context.push('/notifications'),
+          onPressed: () => openSlideOutAwareRoute(context, '/notifications'),
         ),
       ],
     );
@@ -2349,9 +2338,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       );
 
   Widget _buildAvatarWithFallback(String? url) {
-    print('ProfileScreen: Building avatar with URL: $url');
     if (url == null || url.isEmpty) {
-      print('ProfileScreen: URL is null or empty, using fallback');
       return _avatarFallback();
     }
 
@@ -2381,8 +2368,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           );
         },
         errorBuilder: (context, error, stackTrace) {
-          print('ProfileScreen: Image loading error for URL $url: $error');
-          print('ProfileScreen: Stack trace: $stackTrace');
           return _avatarFallback();
         },
       ),
@@ -2390,8 +2375,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _openEditProfile() async {
-    print('[DEBUG] _openEditProfile called');
-    print('[DEBUG] User data: $_user');
     final isProfessional = _role != 'customer';
     // Ensure professional data is loaded before choosing the sheet
     if (isProfessional && _professional == null) {
@@ -2403,9 +2386,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) {
-        print('[DEBUG] EditProfileSheet builder called');
         final onSaved = () async {
-          print('[DEBUG] Profile onSaved callback called');
           await _loadUserProfile();
           await _loadProfessional();
           // Refresh auth state to update photo URL in home screen header
@@ -2430,9 +2411,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         return _EditProfileSheet(user: _user!, onSaved: onSaved);
       },
     ).then((_) {
-      print('[DEBUG] Bottom sheet closed');
     }).catchError((e) {
-      print('[DEBUG] Error showing bottom sheet: $e');
     });
   }
 
@@ -2549,7 +2528,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               _sectionTitle('Beauty Trust Score', Icons.verified_outlined),
               const Spacer(),
               GestureDetector(
-                onTap: () => context.push('/loyalty'),
+                onTap: () => openSlideOutAwareRoute(context, '/loyalty'),
                 child: Row(
                   children: [
                     Text(
@@ -2845,7 +2824,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               _sectionTitle('My Services', Icons.content_cut),
               const Spacer(),
               GestureDetector(
-                onTap: () => context.push('/services'),
+                onTap: () => openSlideOutAwareRoute(context, '/services'),
                 child: Row(
                   children: [
                     Text(
@@ -2868,7 +2847,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          _emptyRow('Manage your services', () => context.push('/services')),
+          _emptyRow('Manage your services', () => openSlideOutAwareRoute(context, '/services')),
         ],
       ),
     );
@@ -2888,7 +2867,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               _sectionTitle('My Portfolio', Icons.photo_library_outlined),
               const Spacer(),
               GestureDetector(
-                onTap: () => context.push('/portfolio'),
+                onTap: () => openSlideOutAwareRoute(context, '/portfolio'),
                 child: Row(
                   children: [
                     Text(
@@ -2911,7 +2890,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          _emptyRow('Manage your portfolio', () => context.push('/portfolio')),
+          _emptyRow('Manage your portfolio', () => openSlideOutAwareRoute(context, '/portfolio')),
         ],
       ),
     );
@@ -2950,7 +2929,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           _sectionTitle('Upcoming Appointment', Icons.event_outlined),
           const SizedBox(height: 12),
           if (b == null)
-            _emptyRow('No upcoming appointments', () => context.push('/book'))
+            _emptyRow('No upcoming appointments', () => openSlideOutAwareRoute(context, '/book'))
           else ...[
             _upcomingAppointmentCard(b),
           ],
@@ -3097,7 +3076,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: bookingId != null
-                      ? () => context.push('/call/$bookingId')
+                      ? () {
+                          _openCall(context, bookingId);
+                        }
                       : null,
                   icon: Icon(
                     Icons.phone_outlined,
@@ -3125,7 +3106,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               Expanded(
                 child: ElevatedButton.icon(
                   onPressed: bookingId != null
-                      ? () => context.push('/bookings/$bookingId')
+                      ? () {
+                          openBookingDetails(context, bookingId);
+                        }
                       : null,
                   icon: const Icon(Icons.visibility_outlined, size: 16),
                   label: const Text(
@@ -3179,7 +3162,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const Spacer(),
               GestureDetector(
-                onTap: () => context.push('/wallet'),
+                onTap: () => openSlideOutAwareRoute(context, '/wallet'),
                 child: const Icon(
                   Icons.chevron_right,
                   size: 18,
@@ -3218,7 +3201,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             children: [
               Expanded(
                 child: ElevatedButton(
-                  onPressed: () => context.push('/wallet'),
+                  onPressed: () => openSlideOutAwareRoute(context, '/wallet'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: GlayaColors.berry,
                     foregroundColor: Colors.white,
@@ -3237,7 +3220,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: TextButton(
-                  onPressed: () => context.push('/wallet'),
+                  onPressed: () => openSlideOutAwareRoute(context, '/wallet'),
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
@@ -3415,7 +3398,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final currency = profile?['currency'] as String? ?? 'XAF';
     final label = currency == 'XAF' ? 'FCFA' : currency;
     return InkWell(
-      onTap: () => context.push('/ambassador'),
+      onTap: () => openSlideOutAwareRoute(context, '/ambassador'),
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.all(18),
@@ -3545,7 +3528,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     );
                   } else {
-                    context.push(a.$3);
+                    openSlideOutAwareRoute(context, a.$3);
                   }
                 },
                 borderRadius: BorderRadius.circular(12),
@@ -3801,7 +3784,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: 8),
           ...items.map(
             (t) => InkWell(
-              onTap: t.$3 != null ? () => context.push(t.$3!) : null,
+              onTap: t.$3 != null
+                  ? () {
+                      openSlideOutAwareRoute(context, t.$3!);
+                    }
+                  : null,
               borderRadius: BorderRadius.circular(10),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -4076,7 +4063,6 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
   }
 
   void _openEditProfile() {
-    print('[DEBUG] _CustomerProfileView: _openEditProfile called');
     // Call the parent's edit profile callback
     widget.onEditProfile();
   }
@@ -4188,7 +4174,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
             shape: const CircleBorder(side: BorderSide(color: line)),
             child: IconButton(
               tooltip: 'Settings',
-              onPressed: () => context.push('/settings'),
+              onPressed: () => openSlideOutAwareRoute(context, '/settings'),
               icon: Icon(Icons.settings_outlined, color: ink),
               constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
             ),
@@ -4851,7 +4837,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
                 Text(item.when,
                     style: TextStyle(fontSize: 14, color: ink)),
                 FilledButton(
-                  onPressed: () => context.push('/bookings'),
+                  onPressed: () => openSlideOutAwareRoute(context, '/bookings'),
                   style: FilledButton.styleFrom(
                     backgroundColor: accent,
                     minimumSize: const Size(0, 40),
@@ -4880,7 +4866,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
     final currency = profile?['currency'] as String? ?? 'XAF';
     final label = currency == 'XAF' ? 'FCFA' : currency;
     return InkWell(
-      onTap: () => context.push('/ambassador'),
+      onTap: () => openSlideOutAwareRoute(context, '/ambassador'),
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -4932,12 +4918,12 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
         radius: 20,
         child: Column(
           children: [
-            _row('Saved addresses', onTap: () => context.push('/addresses')),
+            _row('Saved addresses', onTap: () => openSlideOutAwareRoute(context, '/addresses')),
             _divider(),
-            _row('Payment methods', onTap: () => context.push('/wallet')),
+            _row('Payment methods', onTap: () => openSlideOutAwareRoute(context, '/wallet')),
             _divider(),
             _row('Ambassador Program',
-                onTap: () => context.push('/ambassador')),
+                onTap: () => openSlideOutAwareRoute(context, '/ambassador')),
             _divider(),
             _row('Language', trailingText: 'English', onTap: () {}),
             _divider(),
@@ -4968,7 +4954,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
               ),
             ),
             _divider(),
-            _row('Help & support', onTap: () => context.push('/support')),
+            _row('Help & support', onTap: () => openSlideOutAwareRoute(context, '/support')),
           ],
         ),
       );

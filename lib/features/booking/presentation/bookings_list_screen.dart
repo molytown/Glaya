@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../shared/services/api_service.dart';
 import '../../../../shared/theme/colors.dart';
-import '../../../../shared/theme/text_styles.dart';
 import '../../../../shared/widgets/bottom_nav.dart';
+import '../../../../shared/widgets/booking_detail_slide_out.dart';
 import '../../auth/presentation/providers/auth_notifier.dart';
 
 class BookingsListScreen extends ConsumerStatefulWidget {
@@ -84,16 +83,11 @@ class _BookingsListScreenState extends ConsumerState<BookingsListScreen>
         default: // Upcoming: all active statuses
           statuses = ['requested', 'pending', 'accepted', 'deposit_required', 'confirmed', 'in_progress'];
       }
-      print('[Bookings] Loading bookings for tab index: ${_tabController.index}, statuses: $statuses');
       final response = await ApiService.dio.get('/bookings');
-      print('[Bookings] Response data: ${response.data}');
       final all = (response.data['data'] as List).cast<Map<String, dynamic>>();
-      print('[Bookings] All bookings statuses: ${all.map((b) => b['status']).toList()}');
       final filtered = all.where((b) => statuses.contains(b['status'] as String? ?? '')).toList();
-      print('[Bookings] Filtered count: ${filtered.length} for statuses: $statuses');
       setState(() => _bookings = filtered);
     } catch (e) {
-      print('[Bookings] Error: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to load bookings: ${e.toString()}')),
@@ -187,7 +181,9 @@ class _BookingsListScreenState extends ConsumerState<BookingsListScreen>
                     isThreeLine: true,
                     trailing: const Icon(Icons.chevron_right,
                         color: Color(0xFFCCCCCC)),
-                    onTap: () => context.push('/bookings/${booking['id']}'),
+                    onTap: () {
+                      openBookingDetails(context, booking['id'].toString());
+                    },
                   ),
                 );
               },

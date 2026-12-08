@@ -45,7 +45,6 @@ class _PhoneInputScreenState extends ConsumerState<PhoneInputScreen> {
   }
 
   Future<void> _submit() async {
-    print('Sign-in submit button pressed');
     final rawPhone = _phoneController.text.trim();
     final phone = '$_countryCode$rawPhone';
     final password = _passwordController.text;
@@ -63,13 +62,11 @@ class _PhoneInputScreenState extends ConsumerState<PhoneInputScreen> {
     if (mounted) setState(() => _isLoading = true);
 
     try {
-      print('[LOGIN] Attempting login with phone: $phone');
 
       // Use Future.microtask to prevent blocking the main thread
       await Future.microtask(() async {
         if (_useOtp) {
           await ref.read(authNotifierProvider.notifier).requestOtp(phone);
-          print('[LOGIN] OTP requested, navigating to OTP verify');
           final ambassadorCode =
               GoRouterState.of(context).uri.queryParameters['ambassador'];
           final otpPath = ambassadorCode != null
@@ -85,14 +82,11 @@ class _PhoneInputScreenState extends ConsumerState<PhoneInputScreen> {
             );
       });
 
-      print('[LOGIN] Login successful, navigating to home');
       if (mounted) {
         final from = GoRouterState.of(context).uri.queryParameters['from'];
-        print('[LOGIN] Navigation target: ${from ?? '/'}');
         context.go(from ?? '/');
       }
     } catch (e) {
-      print('[LOGIN] Login failed: $e');
       String errorMessage = 'Login failed. Please try again.';
 
       if (e is DioException) {
@@ -366,7 +360,6 @@ class _PhoneInputScreenState extends ConsumerState<PhoneInputScreen> {
                       ),
                       child: TextButton(
                         onPressed: () {
-                          print('Sign Up button pressed on sign-in screen');
                           context.push('/signup-selection');
                         },
                         style: TextButton.styleFrom(

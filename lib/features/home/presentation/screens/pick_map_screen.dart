@@ -65,7 +65,6 @@ class _PickMapScreenState extends State<PickMapScreen> {
         await locationController.getCurrentLocation(false);
       }
     } catch (e) {
-      print('Error ensuring location loaded: $e');
     }
   }
 
@@ -111,7 +110,6 @@ class _PickMapScreenState extends State<PickMapScreen> {
       }
     } catch (e) {
       // Silently fail if service points can't be loaded
-      print('Error loading service points: $e');
     } finally {
       if (mounted) setState(() => _isLoadingServicePoints = false);
     }

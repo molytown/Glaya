@@ -9,6 +9,7 @@ import '../../../../shared/theme/colors.dart';
 import '../../../../shared/providers/location_provider.dart';
 import '../../auth/presentation/providers/auth_notifier.dart';
 import '../../../../shared/widgets/booking_chat_dialog.dart';
+import '../../../../shared/widgets/page_slide_out.dart';
 import '../../../../shared/router/app_router.dart';
 import '../../../../shared/utils/responsive_helper.dart';
 import '../../payments/presentation/widgets/payment_deposit_dialog.dart';
@@ -75,12 +76,17 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
   void _openChat() {
     final wide = ResponsiveHelper.isTablet(context);
     if (widget.embedded && wide) {
-      Navigator.of(context).pop();
-      final navContext = rootNavigatorKey.currentContext;
-      if (navContext != null) {
-        showBookingChatDialog(navContext, widget.bookingId);
+      // Inside PageSlideOut, showBookingChatDialog closes the slide-out once
+      // via PageSlideOut.closeAll(). For the standalone booking slide-out,
+      // pop it here before opening chat.
+      if (SlideOutScope.maybeOf(context) == null) {
+        Navigator.of(context).pop();
+        final navContext = rootNavigatorKey.currentContext;
+        if (navContext != null) {
+          showBookingChatDialog(navContext, widget.bookingId);
+        }
+        return;
       }
-      return;
     }
     showBookingChatDialog(context, widget.bookingId);
   }
@@ -437,6 +443,9 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
   }
 
   Widget _embeddedHeader() {
+    if (SlideOutScope.maybeOf(context) != null) {
+      return const SizedBox.shrink();
+    }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       decoration: const BoxDecoration(
@@ -447,7 +456,14 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         children: [
           IconButton(
             icon: const Icon(Icons.close, color: Color(0xFF1A1A1A)),
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () {
+              final scope = SlideOutScope.maybeOf(context);
+              if (scope != null) {
+                scope.pop();
+              } else {
+                Navigator.of(context).pop();
+              }
+            },
           ),
           const Expanded(
             child: Text('Booking Details',

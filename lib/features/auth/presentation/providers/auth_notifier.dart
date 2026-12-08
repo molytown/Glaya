@@ -21,12 +21,9 @@ class AuthNotifier extends StateNotifier<AsyncValue<User?>> {
 
   Future<void> _loadUser() async {
     try {
-      print('[AUTH] Loading user from storage...');
       final user = await _repository.getCurrentUser();
-      print('[AUTH] User loaded: ${user?.name}, role: ${user?.role}');
       state = AsyncValue.data(user);
     } catch (e) {
-      print('[AUTH] Error loading user: $e');
       // If user is not authenticated (401), set state to null instead of error
       // This allows the router to redirect to login without showing error
       state = const AsyncValue.data(null);
