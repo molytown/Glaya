@@ -3,7 +3,7 @@ default_platform(:ios)
 platform :ios do
   # Submits the latest processed build for App Store review.
   # Uses existing App Store Connect metadata/screenshots — nothing is
-  # overwritten. Run after the build finishes processing in TestFlight.
+  # overwritten. Retries while Apple is still processing the build.
   lane :submit_review do
     api_key = app_store_connect_api_key(
       key_id: ENV["APP_STORE_CONNECT_KEY_ID"],
@@ -13,15 +13,28 @@ platform :ios do
       in_house: false
     )
 
-    deliver(
-      api_key: api_key,
-      app_identifier: "com.glaya.app",
-      skip_binary_upload: true,
-      skip_metadata: true,
-      skip_screenshots: true,
-      submit_for_review: true,
-      automatic_release: false,
-      force: true
-    )
+    attempts = 0
+    begin
+      deliver(
+        api_key: api_key,
+        app_identifier: "com.glaya.app",
+        skip_binary_upload: true,
+        skip_metadata: true,
+        skip_screenshots: true,
+        submit_for_review: true,
+        automatic_release: false,
+        force: true
+      )
+    rescue => e
+      attempts += 1
+      # Only retry while Apple is still processing the uploaded build.
+      # Auth/config errors fail fast instead of looping for an hour.
+      if attempts < 30 && e.message =~ /process|state|valid|build/i
+        UI.message("Submit not ready yet (#{attempts}/30) — retrying in 2 minutes...")
+        sleep(120)
+        retry
+      end
+      raise e
+    end
   end
 end
