@@ -65,6 +65,9 @@ workflows:
     triggering:
       events:
         - tag
+      tag_patterns:
+        - pattern: 'v*'
+          include: true
     integrations:
       app_store_connect: codemagic
     environment:
@@ -210,6 +213,9 @@ workflows:
     triggering:
       events:
         - tag
+      tag_patterns:
+        - pattern: 'v*'
+          include: true
     integrations:
       app_store_connect: codemagic
     environment:
