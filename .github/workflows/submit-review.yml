@@ -1,19 +1,18 @@
 name: Submit iOS for Review
 
-# Runs automatically after the "iOS" workflow completes successfully —
-# i.e. right after the IPA has been uploaded to App Store Connect.
-# The lane retries until Apple finishes processing the build, then
-# submits it for review. Can also be triggered manually.
+# Runs automatically after the "iOS" or "macOS" workflow completes
+# successfully — i.e. right after the build has been uploaded to
+# App Store Connect. The lanes retry until Apple finishes processing,
+# then submit for review. Can also be triggered manually.
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["iOS"]
+    workflows: ["iOS", "macOS"]
     types: [completed]
 
 jobs:
-  submit:
-    name: Submit latest build for App Store review
-    # Only run when the iOS build actually succeeded
+  submit-ios:
+    name: Submit iOS build for App Store review
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -28,9 +27,32 @@ jobs:
       - name: Install fastlane
         run: gem install fastlane --no-document
 
-      - name: Submit for review
+      - name: Submit iOS for review
         env:
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
-        run: fastlane submit_review
+        run: fastlane ios submit_review
+
+  submit-macos:
+    name: Submit macOS build for App Store review
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+
+      - name: Install fastlane
+        run: gem install fastlane --no-document
+
+      - name: Submit macOS for review
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: fastlane osx submit_review

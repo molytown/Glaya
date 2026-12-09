@@ -1,40 +1,59 @@
 default_platform(:ios)
 
+def glaya_api_key
+  app_store_connect_api_key(
+    key_id: ENV["APP_STORE_CONNECT_KEY_ID"],
+    issuer_id: ENV["APP_STORE_CONNECT_ISSUER_ID"],
+    key_content: ENV["APP_STORE_CONNECT_PRIVATE_KEY"],
+    duration: 1200,
+    in_house: false
+  )
+end
+
+def submit_for_review(platform_name)
+  api_key = glaya_api_key
+  attempts = 0
+  begin
+    deliver(
+      api_key: api_key,
+      app_identifier: "com.glaya.app",
+      platform: platform_name,
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_screenshots: true,
+      submit_for_review: true,
+      automatic_release: false,
+      force: true
+    )
+  rescue => e
+    attempts += 1
+    if e.message =~ /already|waiting for review|in review/i
+      UI.success("#{platform_name} version already submitted for review — nothing to do.")
+      return
+    end
+    # Only retry while Apple is still processing the uploaded build.
+    # Auth/config errors fail fast instead of looping for an hour.
+    if attempts < 30 && e.message =~ /process|state|valid|build/i
+      UI.message("#{platform_name} submit not ready yet (#{attempts}/30) — retrying in 2 minutes...")
+      sleep(120)
+      retry
+    end
+    raise e
+  end
+end
+
 platform :ios do
-  # Submits the latest processed build for App Store review.
+  # Submits the latest processed iOS build for App Store review.
   # Uses existing App Store Connect metadata/screenshots — nothing is
   # overwritten. Retries while Apple is still processing the build.
   lane :submit_review do
-    api_key = app_store_connect_api_key(
-      key_id: ENV["APP_STORE_CONNECT_KEY_ID"],
-      issuer_id: ENV["APP_STORE_CONNECT_ISSUER_ID"],
-      key_content: ENV["APP_STORE_CONNECT_PRIVATE_KEY"],
-      duration: 1200,
-      in_house: false
-    )
+    submit_for_review("ios")
+  end
+end
 
-    attempts = 0
-    begin
-      deliver(
-        api_key: api_key,
-        app_identifier: "com.glaya.app",
-        skip_binary_upload: true,
-        skip_metadata: true,
-        skip_screenshots: true,
-        submit_for_review: true,
-        automatic_release: false,
-        force: true
-      )
-    rescue => e
-      attempts += 1
-      # Only retry while Apple is still processing the uploaded build.
-      # Auth/config errors fail fast instead of looping for an hour.
-      if attempts < 30 && e.message =~ /process|state|valid|build/i
-        UI.message("Submit not ready yet (#{attempts}/30) — retrying in 2 minutes...")
-        sleep(120)
-        retry
-      end
-      raise e
-    end
+platform :osx do
+  # Same as above, for the macOS build.
+  lane :submit_review do
+    submit_for_review("osx")
   end
 end
