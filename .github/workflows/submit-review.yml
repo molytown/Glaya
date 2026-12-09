@@ -1,0 +1,28 @@
+name: Submit iOS for Review
+
+# Manual trigger only — run this AFTER App Store Connect emails you that the
+# uploaded build has finished processing (TestFlight → build shows "Ready to Submit").
+on:
+  workflow_dispatch:
+
+jobs:
+  submit:
+    name: Submit latest build for App Store review
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+
+      - name: Install fastlane
+        run: gem install fastlane --no-document
+
+      - name: Submit for review
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: fastlane submit_review
