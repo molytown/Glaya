@@ -1,11 +1,9 @@
 name: iOS
 
 on:
+  # Manual fallback only — Codemagic handles tag-triggered App Store builds
+  # while GitHub's macOS runners are capacity-constrained.
   workflow_dispatch:
-  # Tag a release (e.g. `git tag v1.2.0 && git push --tags`) to build and
-  # upload to TestFlight.
-  push:
-    tags: ['v*']
 
 jobs:
   ipa:

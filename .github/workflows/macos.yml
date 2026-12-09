@@ -1,9 +1,9 @@
 name: macOS
 
 on:
+  # Manual fallback only — Codemagic handles tag-triggered App Store builds
+  # while GitHub's macOS runners are capacity-constrained.
   workflow_dispatch:
-  push:
-    tags: ['v*']
 
 jobs:
   pkg:

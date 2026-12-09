@@ -61,7 +61,10 @@ workflows:
   ios-app-store:
     name: iOS App Store
     instance_type: mac_mini_m2
-    max_build_duration: 60
+    max_build_duration: 120
+    triggering:
+      events:
+        - tag
     integrations:
       app_store_connect: codemagic
     environment:
@@ -91,13 +94,22 @@ workflows:
           pod install --repo-update || pod install --repo-update || pod install --repo-update
       - name: Build iOS IPA
         script: xcode-project build-ipa --workspace "ios/Runner.xcworkspace" --scheme Runner
+      - name: Upload IPA and submit for App Store review
+        script: |
+          set -e
+          mkdir -p "$HOME/private_keys" "$CM_BUILD_DIR/asc_key"
+          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_IDENTIFIER}.p8"
+          cat > "$CM_BUILD_DIR/api_key.json" <<EOF
+          {"key_id":"$APP_STORE_CONNECT_KEY_IDENTIFIER","issuer_id":"$APP_STORE_CONNECT_ISSUER_ID","key_filepath":"$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_IDENTIFIER}.p8","duration":1200,"in_house":false}
+          EOF
+          export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
+          export APP_STORE_CONNECT_KEY_FILE="$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_IDENTIFIER}.p8"
+          IPA=$(find build/ios/ipa -name "*.ipa" | head -1)
+          fastlane pilot upload --ipa "$IPA" --api_key_path "$CM_BUILD_DIR/api_key.json"
+          fastlane ios submit_review
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
-    publishing:
-      app_store_connect:
-        auth: integration
-        submit_to_testflight: true
 
   macos-direct:
     name: macOS Direct (.app zip, unsigned)
@@ -194,7 +206,10 @@ workflows:
   macos-app-store:
     name: macOS App Store
     instance_type: mac_mini_m2
-    max_build_duration: 90
+    max_build_duration: 120
+    triggering:
+      events:
+        - tag
     integrations:
       app_store_connect: codemagic
     environment:
@@ -234,9 +249,17 @@ workflows:
           rm -f unsigned.pkg
           mkdir -p "$CM_BUILD_DIR/artifacts"
           mv Glaya-macos.pkg "$CM_BUILD_DIR/artifacts/"
+      - name: Upload package and submit for App Store review
+        script: |
+          set -e
+          mkdir -p "$HOME/private_keys"
+          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_IDENTIFIER}.p8"
+          export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
+          export APP_STORE_CONNECT_KEY_FILE="$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_IDENTIFIER}.p8"
+          PKG=$(find "$CM_BUILD_DIR/artifacts" -name "*.pkg" | head -1)
+          xcrun altool --upload-package "$PKG" --type osx \
+            --apiKey "$APP_STORE_CONNECT_KEY_IDENTIFIER" \
+            --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
+          fastlane osx submit_review
     artifacts:
       - $CM_BUILD_DIR/artifacts/*.pkg
-    publishing:
-      app_store_connect:
-        auth: integration
-        submit_to_testflight: true
