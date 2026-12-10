@@ -1,6 +1,12 @@
 workflows:
   android-apk:
     name: Android APK (Debug)
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'manual-only-*'
+          include: true
     instance_type: linux_x2
     max_build_duration: 60
     environment:
@@ -16,6 +22,12 @@ workflows:
 
   android-app-bundle:
     name: Android App Bundle (Release)
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'manual-only-*'
+          include: true
     instance_type: linux_x2
     max_build_duration: 60
     environment:
@@ -31,6 +43,12 @@ workflows:
 
   ios-simulator:
     name: iOS Simulator Build
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'manual-only-*'
+          include: true
     instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
@@ -132,6 +150,12 @@ workflows:
 
   macos-direct:
     name: macOS Direct (.app zip, unsigned)
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'manual-only-*'
+          include: true
     instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
@@ -156,6 +180,12 @@ workflows:
 
   macos-dmg:
     name: macOS DMG (Developer ID signed + notarized)
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'manual-only-*'
+          include: true
     instance_type: mac_mini_m2
     max_build_duration: 90
     environment:
