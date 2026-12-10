@@ -68,20 +68,18 @@ workflows:
       tag_patterns:
         - pattern: 'v*'
           include: true
-    integrations:
-      app_store_connect: Glaya ios
     environment:
       flutter: stable
       xcode: latest
       cocoapods: default
+      groups:
+        - appstore_credentials
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.glaya.app
     scripts:
       - name: Set up keychain
         script: keychain initialize
-      - name: Fetch signing files
-        script: app-store-connect fetch-signing-files "com.glaya.app" --platform IOS --type APP_STORE --create
       - name: Set up code signing
         script: |
           keychain add-certificates
