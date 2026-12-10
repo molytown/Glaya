@@ -118,8 +118,6 @@ workflows:
           tail -1 "$KEY_FILE"
           grep -c "PRIVATE KEY" "$KEY_FILE" || true
           echo "=== end diagnostics ==="
-          # Latest fastlane rewraps single-line PEMs (spaceship #30456)
-          sudo gem install fastlane --no-document
           jq -n \
             --arg key_id "$APP_STORE_CONNECT_KEY_IDENTIFIER" \
             --arg issuer_id "$APP_STORE_CONNECT_ISSUER_ID" \
