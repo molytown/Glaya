@@ -101,8 +101,9 @@ workflows:
         script: |
           set -e
           mkdir -p "$HOME/private_keys" "$CM_BUILD_DIR/asc_key"
-          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_IDENTIFIER}.p8"
           KEY_FILE="$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_IDENTIFIER}.p8"
+          # Env vars may store the PEM with literal \n escapes — normalize to real newlines
+          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" | perl -pe 's/\\n/\n/g' > "$KEY_FILE"
           jq -n \
             --arg key_id "$APP_STORE_CONNECT_KEY_IDENTIFIER" \
             --arg issuer_id "$APP_STORE_CONNECT_ISSUER_ID" \
