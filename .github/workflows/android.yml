@@ -1,8 +1,7 @@
 name: Android
 
 on:
-  push:
-    branches: [main]
+  # Manual only — no auto-builds on push (was spamming failure emails)
   workflow_dispatch:
   # Tag a release (e.g. `git tag v1.2.0 && git push --tags`) to build the AAB
   # and to trigger the iOS deploy workflow too.
