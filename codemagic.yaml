@@ -57,6 +57,7 @@ workflows:
           zip -r Glaya.app.zip Runner.app
     artifacts:
       - build/ios/iphonesimulator/*.zip
+      - build/ios/iphonesimulator/Runner.app
 
   ios-app-store:
     name: iOS App Store
