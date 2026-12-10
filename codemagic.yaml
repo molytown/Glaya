@@ -103,12 +103,27 @@ workflows:
           set -e
           mkdir -p "$HOME/private_keys" "$CM_BUILD_DIR/asc_key"
           KEY_FILE="$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_IDENTIFIER}.p8"
-          # Env vars may store the PEM with literal \n escapes — normalize to real newlines
-          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" | perl -pe 's/\\n/\n/g' > "$KEY_FILE"
+          # Normalize the PEM: strip surrounding quotes/whitespace, convert
+          # literal \n and \r\n escapes to real newlines, drop empty lines.
+          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" \
+            | tr -d '\r' \
+            | sed -e 's/^["'"'"']//' -e 's/["'"'"']$//' \
+            | perl -pe 's/\\r\\n/\n/g; s/\\n/\n/g' \
+            | awk 'NF' > "$KEY_FILE"
+          echo "=== ASC key diagnostics ==="
+          echo "key_id=$APP_STORE_CONNECT_KEY_IDENTIFIER"
+          echo "issuer_id=$APP_STORE_CONNECT_ISSUER_ID"
+          wc -l "$KEY_FILE"
+          head -1 "$KEY_FILE"
+          tail -1 "$KEY_FILE"
+          grep -c "PRIVATE KEY" "$KEY_FILE" || true
+          echo "=== end diagnostics ==="
+          # Latest fastlane rewraps single-line PEMs (spaceship #30456)
+          sudo gem install fastlane --no-document
           jq -n \
             --arg key_id "$APP_STORE_CONNECT_KEY_IDENTIFIER" \
             --arg issuer_id "$APP_STORE_CONNECT_ISSUER_ID" \
-            --arg key "$(cat "$KEY_FILE")" \
+            --rawfile key "$KEY_FILE" \
             '{key_id:$key_id, issuer_id:$issuer_id, key:$key, duration:1200, in_house:false}' \
             > "$CM_BUILD_DIR/api_key.json"
           IPA=$(find build/ios/ipa -name "*.ipa" | head -1)
