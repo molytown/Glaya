@@ -262,9 +262,9 @@ workflows:
       tag_patterns:
         - pattern: 'v*'
           include: true
-    integrations:
-      app_store_connect: Glaya ios
     environment:
+      groups:
+        - appstore_credentials
       flutter: stable
       xcode: latest
       cocoapods: default
@@ -274,9 +274,13 @@ workflows:
       - name: Set up keychain
         script: keychain initialize
       - name: Fetch signing files
-        script: app-store-connect fetch-signing-files "com.glaya.app" --platform MAC_OS --type MAC_APP_STORE --create
+        script: |
+          export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
+          app-store-connect fetch-signing-files "com.glaya.app.mac" --platform MAC_OS --type MAC_APP_STORE --create
       - name: Fetch installer distribution certificate
-        script: app-store-connect certificates list --type MAC_INSTALLER_DISTRIBUTION --save || app-store-connect certificates create --type MAC_INSTALLER_DISTRIBUTION --save
+        script: |
+          export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
+          app-store-connect certificates list --type MAC_INSTALLER_DISTRIBUTION --save || app-store-connect certificates create --type MAC_INSTALLER_DISTRIBUTION --save
       - name: Set up signing certificate
         script: keychain add-certificates
       - name: Set up code signing settings on Xcode project
@@ -289,7 +293,7 @@ workflows:
           APP_PATH=$(find build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -1)
           cd "$(dirname "$APP_PATH")"
           xcrun productbuild --component "$(basename "$APP_PATH")" /Applications/ unsigned.pkg
-          INSTALLER_CERT_NAME=$(keychain list-certificates | jq -r '.[] | select(.common_name | contains("Mac Installer Distribution") or contains("Mac App Distribution")) | .common_name' | head -1)
+          INSTALLER_CERT_NAME=$(security find-identity -v | grep -iE "installer|mac app distribution" | sed -E 's/.*"(.*)".*/\1/' | head -1)
           if [ -z "$INSTALLER_CERT_NAME" ]; then
             echo "ERROR: No installer distribution certificate found in keychain"
             exit 1
@@ -303,13 +307,18 @@ workflows:
         script: |
           set -e
           mkdir -p "$HOME/private_keys"
-          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_IDENTIFIER}.p8"
+          KEY_FILE="$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_IDENTIFIER}.p8"
+          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" \
+            | tr -d '\r' \
+            | sed -e 's/^["'"'"']//' -e 's/["'"'"']$//' \
+            | perl -pe 's/\\r\\n/\n/g; s/\\n/\n/g' \
+            | awk 'NF' > "$KEY_FILE"
           export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
-          export APP_STORE_CONNECT_KEY_FILE="$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_IDENTIFIER}.p8"
+          export APP_STORE_CONNECT_KEY_FILE="$KEY_FILE"
           PKG=$(find "$CM_BUILD_DIR/artifacts" -name "*.pkg" | head -1)
           xcrun altool --upload-package "$PKG" --type osx \
             --apiKey "$APP_STORE_CONNECT_KEY_IDENTIFIER" \
             --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
-          fastlane osx submit_review
+          echo "Upload complete — select the build and submit for review in App Store Connect"
     artifacts:
       - $CM_BUILD_DIR/artifacts/*.pkg
