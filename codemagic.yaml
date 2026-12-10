@@ -69,7 +69,7 @@ workflows:
         - pattern: 'v*'
           include: true
     integrations:
-      app_store_connect: codemagic
+      app_store_connect: Glaya ios
     environment:
       flutter: stable
       xcode: latest
@@ -219,7 +219,7 @@ workflows:
         - pattern: 'v*'
           include: true
     integrations:
-      app_store_connect: codemagic
+      app_store_connect: Glaya ios
     environment:
       flutter: stable
       xcode: latest
