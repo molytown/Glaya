@@ -328,6 +328,14 @@ class ApiService {
     });
   }
 
+  /// Ping backend on app open so admins get user activity alerts.
+  /// Fire-and-forget; failures are ignored.
+  static Future<void> recordAppOpen() async {
+    try {
+      await dio.post('/users/app-open');
+    } catch (_) {}
+  }
+
   // Onboarding API methods
   static Future<List<Map<String, dynamic>>> getOnboardingMessages() async {
     final response = await dio.get('/api/v1/onboarding/messages');

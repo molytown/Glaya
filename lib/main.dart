@@ -583,6 +583,9 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
     _webSocketService.connect();
     _notificationService.connect(_userId!);
 
+    // Alert admins that this user opened the app
+    ApiService.recordAppOpen();
+
     // Register FCM token now that we have an authenticated session
     registerFcmTokenForCurrentUser();
 
