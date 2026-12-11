@@ -16,11 +16,9 @@ import 'shared/services/config_service.dart';
 import 'shared/theme/app_theme.dart';
 import 'shared/theme/colors.dart';
 import 'shared/constants/api_constants.dart';
-import 'shared/utils/responsive_helper.dart';
 import 'ui/app_theme_glaya2.dart';
 import 'features/home/controller/location_controller.dart';
 import 'shared/widgets/announcement_detail.dart';
-import 'shared/widgets/floating_chat_bubble.dart';
 import 'shared/widgets/glaya_scroll_behavior.dart';
 import 'shared/widgets/booking_chat_dialog.dart';
 import 'shared/widgets/booking_detail_slide_out.dart';
@@ -850,17 +848,7 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
 
   @override
   Widget build(BuildContext context) {
-    final Widget body;
-    if (widget.user == null || ResponsiveHelper.isDesktop(context)) {
-      body = widget.child;
-    } else {
-      body = Stack(
-        children: [
-          widget.child,
-          const Positioned.fill(child: FloatingChatBubble()),
-        ],
-      );
-    }
+    final Widget body = widget.child;
 
     // Christmas backdrop (trees on Nov 1 → Jan 5) sits behind all content;
     // snowfall overlay stays on top. Both render nothing off-season.
