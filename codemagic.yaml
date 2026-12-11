@@ -276,7 +276,7 @@ workflows:
       - name: Fetch signing files
         script: |
           export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
-          app-store-connect fetch-signing-files "com.glaya.app.mac" --platform MAC_OS --type MAC_APP_STORE --create
+          app-store-connect fetch-signing-files "com.glaya.app" --platform MAC_OS --type MAC_APP_STORE --create
       - name: Fetch installer distribution certificate
         script: |
           export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
