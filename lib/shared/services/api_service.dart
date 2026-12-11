@@ -336,6 +336,14 @@ class ApiService {
     } catch (_) {}
   }
 
+  /// Guest app-open ping — no account, so this triggers the guest alert
+  /// sound in the admin panel. Fire-and-forget.
+  static Future<void> recordGuestAppOpen() async {
+    try {
+      await dio.post('/analytics/app-open');
+    } catch (_) {}
+  }
+
   // Onboarding API methods
   static Future<List<Map<String, dynamic>>> getOnboardingMessages() async {
     final response = await dio.get('/api/v1/onboarding/messages');

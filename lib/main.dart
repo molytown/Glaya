@@ -576,7 +576,11 @@ class _AppWithBubbleState extends ConsumerState<_AppWithBubble> {
     // Prefer live user id, fall back to stored one (cold start)
     final liveId = widget.user?.id?.toString();
     _userId = liveId ?? await StorageService.getUserId();
-    if (_userId == null) return;
+    if (_userId == null) {
+      // Guests have no account — ping so admins hear the guest app-open sound.
+      ApiService.recordGuestAppOpen();
+      return;
+    }
 
     _webSocketService.connect();
     _notificationService.connect(_userId!);
