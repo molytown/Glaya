@@ -136,14 +136,10 @@ workflows:
           tail -1 "$KEY_FILE"
           grep -c "PRIVATE KEY" "$KEY_FILE" || true
           echo "=== end diagnostics ==="
-          jq -n \
-            --arg key_id "$APP_STORE_CONNECT_KEY_IDENTIFIER" \
-            --arg issuer_id "$APP_STORE_CONNECT_ISSUER_ID" \
-            --rawfile key "$KEY_FILE" \
-            '{key_id:$key_id, issuer_id:$issuer_id, key:$key, duration:1200, in_house:false}' \
-            > "$CM_BUILD_DIR/api_key.json"
           IPA=$(find build/ios/ipa -name "*.ipa" | head -1)
-          fastlane pilot upload --ipa "$IPA" --api_key_path "$CM_BUILD_DIR/api_key.json"
+          xcrun altool --upload-app -f "$IPA" -t ios \
+            --apiKey "$APP_STORE_CONNECT_KEY_IDENTIFIER" \
+            --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
