@@ -314,7 +314,7 @@ workflows:
       - name: Fetch signing files
         script: |
           export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
-          app-store-connect fetch-signing-files "com.glaya.app" --platform MAC_OS --type MAC_APP_STORE --certificate-key="@env:CERTIFICATE_PRIVATE_KEY" --create
+          app-store-connect fetch-signing-files "com.glaya.app" --platform MAC_OS --type MAC_APP_STORE --certificate-key="@env:CERTIFICATE_PRIVATE_KEY" --create --delete-stale-profiles
       - name: Set up signing certificate
         script: keychain add-certificates
       - name: Set up code signing settings on Xcode project
