@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:dio/dio.dart';
@@ -1809,7 +1810,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     try {
       final r = await ApiService.dio.get('/favorites');
       final list = (r.data['data'] as List? ?? []).cast<Map<String, dynamic>>();
-      if (mounted) setState(() => _favorites = list.take(5).toList());
+      if (mounted) setState(() => _favorites = list);
     } catch (_) {}
   }
 
@@ -1967,6 +1968,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       photos: _photos,
       ambassador: _ambassador,
       loyalty: _loyalty,
+      favorites: _favorites,
+      reviewCount: _reviewCount,
       logout: _logout,
       refreshUser: () => ref.read(authNotifierProvider.notifier).refreshUser(),
       onEditProfile: _openEditProfile,
@@ -3931,6 +3934,8 @@ class _CustomerProfileView extends StatefulWidget {
   final List<Reel> photos;
   final Map<String, dynamic>? ambassador;
   final Map<String, dynamic>? loyalty;
+  final List<Map<String, dynamic>> favorites;
+  final int reviewCount;
   final VoidCallback logout;
   final VoidCallback refreshUser;
   final VoidCallback onEditProfile;
@@ -3949,6 +3954,8 @@ class _CustomerProfileView extends StatefulWidget {
     this.photos = const [],
     this.ambassador,
     this.loyalty,
+    this.favorites = const [],
+    this.reviewCount = 0,
     required this.logout,
     required this.refreshUser,
     required this.onEditProfile,
@@ -4058,8 +4065,19 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
   }
 
   List<BookingItem> get _savedList {
-    // TODO: Fetch saved professionals from API
-    return [];
+    return widget.favorites
+        .where((f) => f['type'] == 'professional')
+        .map(
+          (f) => BookingItem(
+            (f['name'] as String?) ?? 'Saved professional',
+            'Professional',
+            'Saved',
+            '',
+            'View',
+            professionalId: f['targetId'] as String?,
+          ),
+        )
+        .toList();
   }
 
   void _openEditProfile() {
@@ -4357,7 +4375,14 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: () {
-                  // TODO: Implement share functionality
+                  final code = widget.user?['referralCode'] ??
+                      widget.user?['referral_code'];
+                  final text = code != null && code.toString().isNotEmpty
+                      ? 'Join me on Glaya — beauty services at your doorstep. '
+                          'Use my referral code $code: https://glaya.space'
+                      : 'Join me on Glaya — beauty services at your doorstep: '
+                          'https://glaya.space';
+                  Share.share(text);
                 },
                 icon: const Icon(Icons.share, size: 18),
                 label: const Text('Share Profile'),
@@ -4691,9 +4716,9 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
         children: [
           _stat(widget.totalBookings.toString(), 'Bookings'),
           const SizedBox(width: 10),
-          _stat('0', 'Saved'),
+          _stat('${widget.favorites.length}', 'Saved'),
           const SizedBox(width: 10),
-          _stat('0', 'Reviews'),
+          _stat('${widget.reviewCount}', 'Reviews'),
         ],
       );
 
@@ -4837,7 +4862,9 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
                 Text(item.when,
                     style: TextStyle(fontSize: 14, color: ink)),
                 FilledButton(
-                  onPressed: () => openSlideOutAwareRoute(context, '/bookings'),
+                  onPressed: () => item.professionalId != null
+                      ? context.push('/professional/${item.professionalId}')
+                      : openSlideOutAwareRoute(context, '/bookings'),
                   style: FilledButton.styleFrom(
                     backgroundColor: accent,
                     minimumSize: const Size(0, 40),
@@ -5008,5 +5035,13 @@ enum BookingTab { upcoming, past, saved }
 
 class BookingItem {
   final String title, subtitle, tag, when, cta;
-  const BookingItem(this.title, this.subtitle, this.tag, this.when, this.cta);
+  final String? professionalId;
+  const BookingItem(
+    this.title,
+    this.subtitle,
+    this.tag,
+    this.when,
+    this.cta, {
+    this.professionalId,
+  });
 }

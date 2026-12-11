@@ -7,7 +7,6 @@ import 'package:intl/intl.dart';
 import '../../../../shared/providers/location_provider.dart';
 import '../../../../shared/services/api_service.dart';
 import '../../../../shared/services/config_service.dart';
-import '../../../../shared/services/currency_service.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/widgets/content_actions.dart';
 import '../../../../shared/widgets/scroll_activity.dart';
@@ -92,23 +91,9 @@ class PopularServicesRow extends ConsumerWidget {
     final mapped = items.map((item) {
       final name = (item['name'] ?? item['title'] ?? 'Service').toString();
       final priceValue = item['price'] ?? item['priceFrom'];
+      final priceAmount =
+          priceValue != null ? parseNum(priceValue).toDouble() : null;
       final itemCurrency = item['currency']?.toString() ?? 'XAF';
-
-      // Convert price to user's currency if different
-      String price;
-      if (priceValue != null) {
-        if (itemCurrency != userCurrency) {
-          // TODO: Implement currency conversion
-          // For now, just display in the service's currency
-          price =
-              '${_getSymbolFromCode(itemCurrency)}${parseNum(priceValue).toStringAsFixed(0)}+';
-        } else {
-          price =
-              '${_getSymbolFromCode(itemCurrency)}${parseNum(priceValue).toStringAsFixed(0)}+';
-        }
-      } else {
-        price = '';
-      }
 
       final rawRating = item['rating'] ?? item['avgRating'];
       final rating =
@@ -119,9 +104,10 @@ class PopularServicesRow extends ConsumerWidget {
       final proName =
           (pro?['user'] as Map<String, dynamic>?)?['name']?.toString() ??
               pro?['businessName']?.toString();
-      return {
+      return <String, dynamic>{
         'name': name,
-        'price': price,
+        'priceAmount': priceAmount,
+        'priceCurrency': itemCurrency,
         'rating': rating,
         'imageUrl': imageUrl,
         'professionalId': professionalId,
@@ -273,16 +259,26 @@ class PopularServicesRow extends ConsumerWidget {
                           Row(
                             children: [
                               Flexible(
-                                child: Text(
-                                  service['price'] ?? '',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.white,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                                child: service['priceAmount'] != null
+                                    ? _ConvertedServicePrice(
+                                        amount: (service['priceAmount']
+                                                as num)
+                                            .toDouble(),
+                                        fromCurrency:
+                                            service['priceCurrency']
+                                                    as String? ??
+                                                'XAF',
+                                      )
+                                    : Text(
+                                        service['price'] ?? '',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w800,
+                                          color: Colors.white,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                               ),
                               const Spacer(),
                               const Icon(Icons.star,
@@ -1341,6 +1337,39 @@ class UpcomingAppointmentCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Price label that converts the service's currency to the user's
+/// location currency via [convertedPriceProvider].
+class _ConvertedServicePrice extends ConsumerWidget {
+  final double amount;
+  final String fromCurrency;
+
+  const _ConvertedServicePrice({
+    required this.amount,
+    required this.fromCurrency,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final converted = ref.watch(convertedPriceProvider(
+        (amount: amount, fromCurrency: fromCurrency)));
+    final targetCurrency = ref.watch(userCurrencyProvider);
+    final value = converted.value ?? amount;
+    final code = (targetCurrency != null && targetCurrency.isNotEmpty)
+        ? targetCurrency
+        : fromCurrency;
+    return Text(
+      '${_getSymbolFromCode(code)}${NumberFormat('#,##0').format(value)}+',
+      style: const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w800,
+        color: Colors.white,
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
   }
 }

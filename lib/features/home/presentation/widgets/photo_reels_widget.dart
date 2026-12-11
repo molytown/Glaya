@@ -11,6 +11,7 @@ import '../../../../shared/utils/responsive_helper.dart';
 import '../../../../shared/widgets/verification_badge.dart';
 import '../../../reels/data/models/reel_model.dart';
 import '../../../reels/data/repositories/reel_repository.dart';
+import '../../../reels/presentation/reel_screen.dart';
 import '../../../../shared/providers/location_provider.dart';
 
 /// Widget for displaying photo-only reels in a vertical 1-column layout on tablet
@@ -153,7 +154,7 @@ class _HorizontalPhotoCarousel extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: reels.length,
         itemBuilder: (context, index) {
-          return _PhotoCard(reel: reels[index]);
+          return _PhotoCard(reel: reels[index], reels: reels);
         },
       ),
     );
@@ -248,6 +249,7 @@ class _GridPhotoRowState extends State<_GridPhotoRow> {
               itemBuilder: (context, index) {
                 return _PhotoCard(
                   reel: widget.reels[index],
+                  reels: widget.reels,
                   width: cardWidth,
                   height: cardHeight,
                 );
@@ -262,11 +264,13 @@ class _GridPhotoRowState extends State<_GridPhotoRow> {
 
 class _PhotoCard extends StatelessWidget {
   final Reel reel;
+  final List<Reel> reels;
   final double? width;
   final double? height;
 
   const _PhotoCard({
     required this.reel,
+    required this.reels,
     this.width = 120,
     this.height = 200,
   });
@@ -284,7 +288,16 @@ class _PhotoCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
-        // TODO: Navigate to reel viewer or gallery viewer
+        final index = reels.indexWhere((r) => r.id == reel.id);
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ReelScreen(
+              reels: reels,
+              initialIndex: index < 0 ? 0 : index,
+            ),
+          ),
+        );
       },
       child: Container(
         width: width,

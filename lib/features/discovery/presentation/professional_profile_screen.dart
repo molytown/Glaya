@@ -71,21 +71,31 @@ class _ProfessionalProfileScreenState
       setState(() {
         _isFavorited = list.any(
           (f) =>
-              (f as Map<String, dynamic>)['professional']?['id'] ==
-              widget.professionalId,
+              (f as Map<String, dynamic>)['targetId'] ==
+                  widget.professionalId &&
+              f['type'] == 'professional',
         );
       });
     } catch (_) {}
   }
 
-  Future<void> _toggleFavorite(String professionalId) async {
+  Future<void> _toggleFavorite(ProfessionalModel professional) async {
     try {
       if (_isFavorited) {
-        await ApiService.dio.delete('/favorites/$professionalId');
+        await ApiService.dio.delete(
+          '/favorites',
+          data: {'targetId': professional.id, 'type': 'professional'},
+        );
       } else {
         await ApiService.dio.post(
           '/favorites',
-          data: {'professionalId': professionalId},
+          data: {
+            'targetId': professional.id,
+            'type': 'professional',
+            'name': professional.businessName ?? professional.name,
+            if (professional.photoUrl != null)
+              'photoUrl': professional.photoUrl,
+          },
         );
       }
       setState(() => _isFavorited = !_isFavorited);
@@ -177,7 +187,7 @@ class _ProfessionalProfileScreenState
                         // Header actions
                         _buildIconButton(
                           icon: _isFavorited ? Icons.favorite : Icons.favorite_border,
-                          onPressed: () => _toggleFavorite(professional.id),
+                          onPressed: () => _toggleFavorite(professional),
                         ),
                         const SizedBox(width: 8),
                         _buildIconButton(

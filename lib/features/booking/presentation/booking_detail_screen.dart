@@ -154,6 +154,78 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
     if (confirm == true) _performAction('cancel');
   }
 
+  Future<void> _reportProblem() async {
+    const types = {
+      'no_show': 'Professional no-show',
+      'late': 'Late arrival',
+      'service_quality': 'Service not as described',
+      'payment': 'Payment issue',
+      'behavior': 'Unprofessional behavior',
+      'other': 'Other',
+    };
+    var type = 'other';
+    final descCtrl = TextEditingController();
+    final submitted = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: const Text('Report a problem'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  initialValue: type,
+                  decoration: const InputDecoration(labelText: 'Issue type'),
+                  items: types.entries
+                      .map((e) =>
+                          DropdownMenuItem(value: e.key, child: Text(e.value)))
+                      .toList(),
+                  onChanged: (v) => setD(() => type = v ?? 'other'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: descCtrl,
+                  maxLines: 4,
+                  decoration: const InputDecoration(
+                    labelText: 'Describe the issue',
+                    hintText: 'What happened?',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Submit report'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (submitted != true) return;
+    final desc = descCtrl.text.trim();
+    if (desc.isEmpty) {
+      _snack('Please describe the issue', error: true);
+      return;
+    }
+    try {
+      await ApiService.dio.post('/disputes', data: {
+        'booking_id': widget.bookingId,
+        'type': type,
+        'description': desc,
+      });
+      _snack('Report submitted. Our team will review it.');
+    } catch (e) {
+      _snack('Failed to submit report: $e', error: true);
+    }
+  }
+
   double get _outstandingBalance {
     final v =
         _booking?['outstandingBalance'] ?? _booking?['outstanding_balance'];
@@ -726,7 +798,18 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
               ),
             ),
           ],
-          const SizedBox(height: 24),
+
+          // ── Report a problem (dispute) ────────────────────────────────
+          const SizedBox(height: 12),
+          Center(
+            child: TextButton.icon(
+              onPressed: _reportProblem,
+              icon: const Icon(Icons.report_outlined, size: 16),
+              label: const Text('Report a problem',
+                  style: TextStyle(fontSize: 13)),
+            ),
+          ),
+          const SizedBox(height: 12),
         ],
       ),
     );
