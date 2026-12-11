@@ -280,7 +280,8 @@ workflows:
       - name: Fetch installer distribution certificate
         script: |
           export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
-          app-store-connect certificates create --type MAC_INSTALLER_DISTRIBUTION --certificate-key="@env:CERTIFICATE_PRIVATE_KEY" --save || true
+          app-store-connect certificates list --type MAC_INSTALLER_DISTRIBUTION || true
+          app-store-connect certificates create --type MAC_INSTALLER_DISTRIBUTION --certificate-key="@env:CERTIFICATE_PRIVATE_KEY" --save
       - name: Fetch signing files
         script: |
           export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
@@ -297,6 +298,10 @@ workflows:
           APP_PATH=$(find build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -1)
           cd "$(dirname "$APP_PATH")"
           xcrun productbuild --component "$(basename "$APP_PATH")" /Applications/ unsigned.pkg
+          echo "=== codesigning identities ==="
+          security find-identity -v || true
+          echo "=== saved cert files ==="
+          find "$HOME" -name "*.p12" 2>/dev/null | head -20
           INSTALLER_CERT_NAME=$(security find-identity -v | grep -iE "installer|mac app distribution" | sed -E 's/.*"(.*)".*/\1/' | head -1)
           if [ -z "$INSTALLER_CERT_NAME" ]; then
             echo "ERROR: No installer distribution certificate found in keychain"
