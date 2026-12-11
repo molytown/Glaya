@@ -301,11 +301,14 @@ workflows:
       - name: Fetch Mac app distribution certificate
         script: |
           export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
-          app-store-connect certificates create --type MAC_APP_DISTRIBUTION --certificate-key="@env:CERTIFICATE_PRIVATE_KEY" --save || true
+          # Reuse the existing cert when present (create would 409 on rebuilds);
+          # --certificate-key ensures we only save certs paired with our key.
+          app-store-connect certificates list --type MAC_APP_DISTRIBUTION --certificate-key="@env:CERTIFICATE_PRIVATE_KEY" --save || \
+          app-store-connect certificates create --type MAC_APP_DISTRIBUTION --certificate-key="@env:CERTIFICATE_PRIVATE_KEY" --save
       - name: Fetch installer distribution certificate
         script: |
           export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
-          app-store-connect certificates list --type MAC_INSTALLER_DISTRIBUTION || true
+          app-store-connect certificates list --type MAC_INSTALLER_DISTRIBUTION --certificate-key="@env:CERTIFICATE_PRIVATE_KEY" --save || \
           app-store-connect certificates create --type MAC_INSTALLER_DISTRIBUTION --certificate-key="@env:CERTIFICATE_PRIVATE_KEY" --save
       - name: Fetch signing files
         script: |
