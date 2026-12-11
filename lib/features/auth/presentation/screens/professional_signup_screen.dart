@@ -172,6 +172,13 @@ class _ProfessionalSignupScreenState
       );
       return;
     }
+    if (_selectedLocation == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Please pin your business location on the map')),
+      );
+      return;
+    }
 
     setState(() => _isLoading = true);
     try {
