@@ -305,6 +305,8 @@ workflows:
           # --certificate-key ensures we only save certs paired with our key.
           app-store-connect certificates list --type MAC_APP_DISTRIBUTION --certificate-key="@env:CERTIFICATE_PRIVATE_KEY" --save || \
           app-store-connect certificates create --type MAC_APP_DISTRIBUTION --certificate-key="@env:CERTIFICATE_PRIVATE_KEY" --save
+          echo "=== MAC_APP_DISTRIBUTION certs on account ==="
+          app-store-connect certificates list --type MAC_APP_DISTRIBUTION || true
       - name: Fetch installer distribution certificate
         script: |
           export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
@@ -313,6 +315,23 @@ workflows:
       - name: Fetch signing files
         script: |
           export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
+          # Delete existing Mac App Store profiles first — a profile created before
+          # the current signing cert existed is reused as-is and fails at build time.
+          app-store-connect profiles list --type MAC_APP_STORE --json > /tmp/mac_profiles.json || true
+          python3 -c "
+          import json
+          try:
+              data = json.load(open('/tmp/mac_profiles.json'))
+          except Exception:
+              data = []
+          if isinstance(data, dict):
+              data = data.get('data', data.get('profiles', []))
+          for p in data:
+              if isinstance(p, dict) and 'glaya' in str(p.get('attributes', {}).get('name', '')).lower():
+                  print(p.get('id'))
+          " | while read -r pid; do
+            [ -n "$pid" ] && app-store-connect profiles delete "$pid" --ignore-not-found || true
+          done
           app-store-connect fetch-signing-files "com.glaya.app" --platform MAC_OS --type MAC_APP_STORE --certificate-key="@env:CERTIFICATE_PRIVATE_KEY" --create --delete-stale-profiles
       - name: Set up signing certificate
         script: keychain add-certificates
