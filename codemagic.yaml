@@ -148,6 +148,35 @@ workflows:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
 
+  macos-simulator:
+    name: macOS Simulator (.app debug)
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'manual-only-*'
+          include: true
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Build macOS debug app
+        script: flutter build macos --debug
+      - name: Package .app for preview
+        script: |
+          APP_PATH=$(find build/macos/Build/Products/Debug -maxdepth 1 -name "*.app" | head -1)
+          cd "$(dirname "$APP_PATH")"
+          zip -r -y "Glaya-macos-debug.zip" "$(basename "$APP_PATH")"
+          mkdir -p "$CM_BUILD_DIR/artifacts"
+          mv "Glaya-macos-debug.zip" "$CM_BUILD_DIR/artifacts/"
+    artifacts:
+      - $CM_BUILD_DIR/artifacts/*.zip
+
   macos-direct:
     name: macOS Direct (.app zip, unsigned)
     triggering:
