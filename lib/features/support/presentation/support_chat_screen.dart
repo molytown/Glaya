@@ -131,7 +131,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
 
   Future<void> _loadMessages() async {
     try {
-      final response = await ApiService.dio.get('/support-chat/messages');
+      final response = await ApiService.dio.get('/support/messages');
       setState(() {
         _messages =
             (response.data['data'] as List).cast<Map<String, dynamic>>();
@@ -166,7 +166,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
 
     try {
       await ApiService.dio.post(
-        '/support-chat/message',
+        '/support/message',
         data: {
           'content': content,
           if (_category != null) 'category': _category,

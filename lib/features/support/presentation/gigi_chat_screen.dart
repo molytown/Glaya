@@ -128,7 +128,7 @@ class _GigiChatScreenState extends ConsumerState<GigiChatScreen> {
   Future<void> _loadHumanMessages() async {
     setState(() => _humanLoading = true);
     try {
-      final response = await ApiService.dio.get('/support-chat/messages');
+      final response = await ApiService.dio.get('/support/messages');
       setState(() {
         _humanMessages =
             (response.data['data'] as List).cast<Map<String, dynamic>>();
@@ -157,7 +157,7 @@ class _GigiChatScreenState extends ConsumerState<GigiChatScreen> {
     _scrollToBottom();
     try {
       await ApiService.dio
-          .post('/support-chat/message', data: {'content': text});
+          .post('/support/message', data: {'content': text});
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
