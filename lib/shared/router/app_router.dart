@@ -58,6 +58,7 @@ import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/auth/presentation/providers/auth_notifier.dart';
 import '../../features/onboarding/presentation/onboarding_chat_screen.dart';
 import '../../features/support/presentation/support_chat_screen.dart';
+import '../../features/support/presentation/support_tickets_screen.dart';
 import '../../features/support/presentation/gigi_chat_screen.dart';
 import '../../ui/screens/home_glaya2.dart';
 import '../../ui/screens/discover_glaya2.dart';
@@ -308,6 +309,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/notifications',
             builder: (context, state) => const NotificationsScreen(),
+          ),
+          GoRoute(
+            path: '/support',
+            builder: (context, state) => const SupportTicketsScreen(),
           ),
           GoRoute(
             path: '/support/chat',

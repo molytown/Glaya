@@ -1974,7 +1974,7 @@ class _StylistProfilePageState extends ConsumerState<StylistProfilePage> {
   }
 
   void _openSupportChat() {
-    context.push('/support/chat');
+    context.push('/support');
   }
 
   Widget _buildLogoutButton() {

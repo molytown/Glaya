@@ -3746,7 +3746,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final items = [
       (Icons.smart_toy_outlined, 'Gigi (AI Support)', '/support/gigi', null),
       (Icons.help_outline, 'Help Centre', '/cms/support', null),
-      (Icons.chat_bubble_outline, 'Human Support', '/support/chat', null),
+      (Icons.chat_bubble_outline, 'My Support Tickets', '/support', null),
       (Icons.report_problem_outlined, 'Report Issue', '/cms/support', null),
       (Icons.menu_book_outlined, 'FAQs', '/cms/support', null),
     ];
@@ -4981,7 +4981,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
               ),
             ),
             _divider(),
-            _row('Help & support', onTap: () => openSlideOutAwareRoute(context, '/support/chat')),
+            _row('Help & support', onTap: () => openSlideOutAwareRoute(context, '/support')),
           ],
         ),
       );
