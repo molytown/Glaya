@@ -25,6 +25,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
   String? _userId;
   bool _isLoading = true;
   String? _category;
+  String? _ticketId;
   bool _categoryPromptShown = false;
 
   static const _categories = <String, String>{
@@ -46,34 +47,32 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
   Future<void> _initialize() async {
     final userId = await StorageService.getUserId();
     _userId = userId;
-    // New-ticket flow: category was picked on the tickets page — skip the
-    // prompt and seed the automated greeting.
-    if (widget.initialCategory != null &&
-        _categories.containsKey(widget.initialCategory)) {
+    // New-ticket flow: category was picked on the tickets page — show a fresh
+    // thread with the automated greeting instead of the merged message history.
+    final isNewTicket = widget.initialCategory != null &&
+        _categories.containsKey(widget.initialCategory);
+    if (isNewTicket) {
       _category = widget.initialCategory;
       _categoryPromptShown = true;
+      _isLoading = false;
+      _messages.add({
+        'content':
+            'Hi! Please explain your issue and our team will get back to you as soon as possible.',
+        'senderId': 'glaya-support',
+        'sender': {'name': 'Glaya Support', 'isAdmin': true},
+        'createdAt': DateTime.now().toIso8601String(),
+      });
     }
     if (userId != null) {
       _notificationService.connect(userId);
       _notificationService.notificationStream.listen(_onNewMessage);
       _notificationService.professionalMessageStream.listen(_onNewMessage);
-      await _loadMessages();
-      if (_messages.isEmpty) {
-        if (widget.initialCategory != null) {
-          setState(() {
-            _messages.add({
-              'content':
-                  'Hi! Please explain your issue and our team will get back to you as soon as possible.',
-              'senderId': 'glaya-support',
-              'sender': {'name': 'Glaya Support', 'isAdmin': true},
-              'createdAt': DateTime.now().toIso8601String(),
-            });
-          });
-          _scrollToBottom();
-        } else {
-          _promptCategory();
-        }
+      if (!isNewTicket) {
+        await _loadMessages();
+        if (_messages.isEmpty) _promptCategory();
       }
+    } else {
+      _isLoading = false;
     }
   }
 
@@ -168,10 +167,26 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
   }
 
   void _onNewMessage(Map<String, dynamic> data) {
+    // In new-ticket mode, ignore socket messages until the ticket exists —
+    // they may belong to older conversations.
+    if (widget.initialCategory != null && _ticketId == null) return;
     setState(() {
       _messages.add(data);
     });
     _scrollToBottom();
+  }
+
+  Future<void> _loadTicketMessages() async {
+    if (_ticketId == null) return;
+    try {
+      final response =
+          await ApiService.dio.get('/support/tickets/$_ticketId/messages');
+      final data = response.data['data'] as Map<String, dynamic>;
+      setState(() {
+        _messages = (data['messages'] as List).cast<Map<String, dynamic>>();
+      });
+      _scrollToBottom();
+    } catch (_) {}
   }
 
   Future<void> _sendMessage() async {
@@ -189,13 +204,20 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
     });
 
     try {
-      await ApiService.dio.post(
+      final response = await ApiService.dio.post(
         '/support/message',
         data: {
           'content': content,
           if (_category != null) 'category': _category,
+          if (_ticketId != null) 'ticketId': _ticketId,
         },
       );
+      // First send creates the ticket — capture its id and load the real thread
+      final newTicketId = response.data?['data']?['ticketId'] as String?;
+      if (newTicketId != null && _ticketId == null) {
+        _ticketId = newTicketId;
+        await _loadTicketMessages();
+      }
     } catch (e) {
       ScaffoldMessenger.of(
         context,
