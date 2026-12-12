@@ -4981,7 +4981,7 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
               ),
             ),
             _divider(),
-            _row('Help & support', onTap: () => openSlideOutAwareRoute(context, '/support')),
+            _row('Help & support', onTap: () => openSlideOutAwareRoute(context, '/support/chat')),
           ],
         ),
       );
