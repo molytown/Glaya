@@ -316,7 +316,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/support/chat',
-            builder: (context, state) => const SupportChatScreen(),
+            builder: (context, state) =>
+                SupportChatScreen(initialCategory: state.extra as String?),
           ),
           GoRoute(
             path: '/support/gigi',

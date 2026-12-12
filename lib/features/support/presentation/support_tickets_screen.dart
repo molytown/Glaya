@@ -97,6 +97,54 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
     }
   }
 
+  void _showCreateTicketSheet() {
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Create a new ticket',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Choose a topic so the right team can help you.',
+                style: TextStyle(fontSize: 13, color: Color(0xFF000000)),
+              ),
+              const SizedBox(height: 16),
+              ..._categories.entries.map((e) => ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      _categoryIcon(e.key),
+                      color: GlayaColors.berry,
+                      size: 22,
+                    ),
+                    title: Text(e.value,
+                        style: const TextStyle(
+                            fontSize: 14, fontWeight: FontWeight.w600)),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      context.push('/support/chat', extra: e.key);
+                    },
+                  )),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   String _timeAgo(String? iso) {
     if (iso == null) return '';
     try {
@@ -122,8 +170,8 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.add_comment_outlined),
-            tooltip: 'New conversation',
-            onPressed: () => context.push('/support/chat'),
+            tooltip: 'Create new ticket',
+            onPressed: _showCreateTicketSheet,
           ),
         ],
       ),
@@ -153,9 +201,9 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
                         ),
                         const SizedBox(height: 24),
                         ElevatedButton.icon(
-                          onPressed: () => context.push('/support/chat'),
-                          icon: const Icon(Icons.chat_bubble_outline),
-                          label: const Text('New conversation'),
+                          onPressed: _showCreateTicketSheet,
+                          icon: const Icon(Icons.add_comment_outlined),
+                          label: const Text('Create new ticket'),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: GlayaColors.berry,
                             foregroundColor: Colors.white,

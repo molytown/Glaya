@@ -9,7 +9,9 @@ import '../../../../shared/theme/colors.dart';
 import '../../auth/presentation/providers/auth_notifier.dart';
 
 class SupportChatScreen extends ConsumerStatefulWidget {
-  const SupportChatScreen({super.key});
+  final String? initialCategory;
+
+  const SupportChatScreen({super.key, this.initialCategory});
 
   @override
   ConsumerState<SupportChatScreen> createState() => _SupportChatScreenState();
@@ -44,12 +46,34 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
   Future<void> _initialize() async {
     final userId = await StorageService.getUserId();
     _userId = userId;
+    // New-ticket flow: category was picked on the tickets page — skip the
+    // prompt and seed the automated greeting.
+    if (widget.initialCategory != null &&
+        _categories.containsKey(widget.initialCategory)) {
+      _category = widget.initialCategory;
+      _categoryPromptShown = true;
+    }
     if (userId != null) {
       _notificationService.connect(userId);
       _notificationService.notificationStream.listen(_onNewMessage);
       _notificationService.professionalMessageStream.listen(_onNewMessage);
       await _loadMessages();
-      if (_messages.isEmpty) _promptCategory();
+      if (_messages.isEmpty) {
+        if (widget.initialCategory != null) {
+          setState(() {
+            _messages.add({
+              'content':
+                  'Hi! Please explain your issue and our team will get back to you as soon as possible.',
+              'senderId': 'glaya-support',
+              'sender': {'name': 'Glaya Support', 'isAdmin': true},
+              'createdAt': DateTime.now().toIso8601String(),
+            });
+          });
+          _scrollToBottom();
+        } else {
+          _promptCategory();
+        }
+      }
     }
   }
 
