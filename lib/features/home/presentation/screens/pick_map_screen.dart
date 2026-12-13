@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../shared/services/api_service.dart';
+import '../../../../shared/providers/location_provider.dart';
 import '../../controller/location_controller.dart';
 import '../../models/address_model.dart';
 import 'location_search_dialog.dart';
@@ -453,6 +455,18 @@ class _PickMapScreenState extends State<PickMapScreen> {
       address.zoneData!.addAll(response.zoneData);
 
       await locationController.saveUserAddress(address);
+
+      // Sync the Riverpod location provider so zone-scoped content
+      // (professionals, services, reels…) refreshes immediately.
+      final lat = double.tryParse(address.latitude ?? '');
+      final lng = double.tryParse(address.longitude ?? '');
+      if (lat != null && lng != null && mounted) {
+        try {
+          await ProviderScope.containerOf(context, listen: false)
+              .read(locationProvider.notifier)
+              .setLocation(lat, lng);
+        } catch (_) {}
+      }
 
       if (mounted) {
         // Return the picked position + address so callers (edit profile,

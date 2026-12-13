@@ -21,6 +21,10 @@ class LocationState {
   final String? zoneId;
   final String? zoneName;
 
+  /// True when the user explicitly picked this location — GPS must not
+  /// override it on subsequent launches.
+  final bool manual;
+
   const LocationState({
     this.lat,
     this.lng,
@@ -33,6 +37,7 @@ class LocationState {
     this.countryCode,
     this.zoneId,
     this.zoneName,
+    this.manual = false,
   });
 
   bool get hasLocation => lat != null && lng != null;
@@ -49,6 +54,7 @@ class LocationState {
     String? countryCode,
     String? zoneId,
     String? zoneName,
+    bool? manual,
   }) {
     return LocationState(
       lat: lat ?? this.lat,
@@ -62,6 +68,7 @@ class LocationState {
       countryCode: countryCode ?? this.countryCode,
       zoneId: zoneId ?? this.zoneId,
       zoneName: zoneName ?? this.zoneName,
+      manual: manual ?? this.manual,
     );
   }
 }
@@ -88,9 +95,26 @@ const _locationCacheKey = 'glaya_cached_location';
 Future<LocationState?> readCachedLocation() async {
   try {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_locationCacheKey);
-    if (raw == null) return null;
-    final j = jsonDecode(raw) as Map<String, dynamic>;
+    var raw = prefs.getString(_locationCacheKey);
+    Map<String, dynamic>? j;
+    if (raw != null) {
+      j = jsonDecode(raw) as Map<String, dynamic>;
+    } else {
+      // Fall back to the legacy GetX LocationController keys — addresses
+      // picked via the old PickMapScreen flows (signup, profile edit,
+      // professional onboarding) are stored under these keys only.
+      final latStr = prefs.getString('user_latitude');
+      final lngStr = prefs.getString('user_longitude');
+      final lat = double.tryParse(latStr ?? '');
+      final lng = double.tryParse(lngStr ?? '');
+      if (lat == null || lng == null || (lat == 0 && lng == 0)) return null;
+      j = {
+        'lat': lat,
+        'lng': lng,
+        'locationName': prefs.getString('user_address'),
+        'manual': true,
+      };
+    }
     final lat = (j['lat'] as num?)?.toDouble();
     final lng = (j['lng'] as num?)?.toDouble();
     if (lat == null || lng == null) return null;
@@ -107,6 +131,7 @@ Future<LocationState?> readCachedLocation() async {
       zoneName: j['zoneName'] as String?,
       availableCategories: (j['categories'] as List?)?.cast<String>(),
       inServiceZone: j['inServiceZone'] == true,
+      manual: j['manual'] == true,
     );
   } catch (_) {
     return null;
@@ -151,11 +176,14 @@ class LocationNotifier extends StateNotifier<LocationState> {
             'zoneName': s.zoneName,
             'categories': s.availableCategories,
             'inServiceZone': s.inServiceZone,
+            'manual': s.manual,
           }));
     } catch (_) {}
   }
 
   Future<void> _fetchLocation() async {
+    // A manually picked location is authoritative — don't let GPS override it.
+    if (state.manual) return;
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
@@ -473,6 +501,7 @@ class LocationNotifier extends StateNotifier<LocationState> {
       locationName: locationName ?? 'Selected location',
       countryCode: countryCode,
       currency: finalCurrency,
+      manual: true,
     );
     await _saveCachedLocation(state);
   }
