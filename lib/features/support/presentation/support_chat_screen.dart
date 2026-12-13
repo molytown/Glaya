@@ -7,6 +7,7 @@ import '../../../../shared/services/notification_websocket_service.dart';
 import '../../../../shared/services/storage_service.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../auth/presentation/providers/auth_notifier.dart';
+import 'widgets/support_review_form.dart';
 
 class SupportChatScreen extends ConsumerStatefulWidget {
   final String? initialCategory;
@@ -26,6 +27,8 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
   bool _isLoading = true;
   String? _category;
   String? _ticketId;
+  String? _ticketStatus;
+  bool _reviewed = false;
   bool _categoryPromptShown = false;
 
   static const _categories = <String, String>{
@@ -99,6 +102,8 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
       if (ticket != null) {
         _ticketId = ticket['id'] as String?;
         _category = ticket['category'] as String?;
+        _ticketStatus = ticket['status'] as String?;
+        _reviewed = ticket['hasReview'] == true;
         await _loadTicketMessages();
         setState(() => _isLoading = false);
         if (_messages.isEmpty) _promptCategory();
@@ -225,6 +230,8 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
       final data = response.data['data'] as Map<String, dynamic>;
       setState(() {
         _messages = (data['messages'] as List).cast<Map<String, dynamic>>();
+        _ticketStatus = data['ticket']?['status'] as String? ?? _ticketStatus;
+        _reviewed = data['ticket']?['reviewed'] == true;
       });
       _scrollToBottom();
     } catch (_) {}
@@ -232,7 +239,11 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
 
   Future<void> _sendMessage() async {
     final content = _messageController.text.trim();
-    if (content.isEmpty || _userId == null) return;
+    if (content.isEmpty ||
+        _userId == null ||
+        _ticketStatus == 'closed') {
+      return;
+    }
 
     setState(() {
       _messageController.clear();
@@ -341,6 +352,38 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
                         },
                       ),
           ),
+          if (_ticketStatus == 'closed' && _ticketId != null)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF000000).withValues(alpha: 0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, -2),
+                  ),
+                ],
+              ),
+              child: _reviewed
+                  ? const Row(
+                      children: [
+                        Icon(Icons.check_circle,
+                            color: Color(0xFF2E7D32), size: 20),
+                        SizedBox(width: 8),
+                        Text(
+                          'Thanks for your feedback!',
+                          style: TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    )
+                  : SupportReviewForm(
+                      ticketId: _ticketId!,
+                      onSubmitted: () => setState(() => _reviewed = true),
+                    ),
+            )
+          else
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(

@@ -7,6 +7,7 @@ import '../../../../shared/services/notification_websocket_service.dart';
 import '../../../../shared/services/storage_service.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../auth/presentation/providers/auth_notifier.dart';
+import 'widgets/support_review_form.dart';
 
 class SupportTicketDetailScreen extends ConsumerStatefulWidget {
   final Map<String, dynamic> ticket;
@@ -28,6 +29,7 @@ class _SupportTicketDetailScreenState
   bool _isLoading = true;
   String? _status;
   String? _category;
+  bool _reviewed = false;
 
   String get _ticketId => widget.ticket['id'] as String;
 
@@ -68,6 +70,7 @@ class _SupportTicketDetailScreenState
       setState(() {
         _messages = (data['messages'] as List).cast<Map<String, dynamic>>();
         _status = data['ticket']?['status'] as String? ?? _status;
+        _reviewed = data['ticket']?['reviewed'] == true;
         _isLoading = false;
       });
       _scrollToBottom();
@@ -87,7 +90,7 @@ class _SupportTicketDetailScreenState
 
   Future<void> _sendMessage() async {
     final content = _messageController.text.trim();
-    if (content.isEmpty || _userId == null) return;
+    if (content.isEmpty || _userId == null || _status == 'closed') return;
 
     setState(() {
       _messageController.clear();
@@ -132,7 +135,6 @@ class _SupportTicketDetailScreenState
     final authState = ref.watch(authNotifierProvider);
     final user = authState.valueOrNull;
     final title = _categories[_category] ?? 'Support Ticket';
-    final isClosed = _status == 'resolved' || _status == 'closed';
 
     return Scaffold(
       appBar: AppBar(
@@ -142,14 +144,15 @@ class _SupportTicketDetailScreenState
       ),
       body: Column(
         children: [
-          if (isClosed)
+          if (_status == 'resolved' || _status == 'closed')
             Container(
               width: double.infinity,
               color: const Color(0xFFFFF8E1),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Text(
-                'This ticket is ${_status == 'resolved' ? 'resolved' : 'closed'}. '
-                'You can still reply — it will reopen the ticket.',
+                _status == 'resolved'
+                    ? 'This ticket is resolved. You can still reply — it will reopen the ticket.'
+                    : 'This ticket is closed.',
                 style: const TextStyle(fontSize: 12, color: Color(0xFF8D6E00)),
               ),
             ),
@@ -174,6 +177,38 @@ class _SupportTicketDetailScreenState
                         },
                       ),
           ),
+          if (_status == 'closed')
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF000000).withValues(alpha: 0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, -2),
+                  ),
+                ],
+              ),
+              child: _reviewed
+                  ? const Row(
+                      children: [
+                        Icon(Icons.check_circle,
+                            color: Color(0xFF2E7D32), size: 20),
+                        SizedBox(width: 8),
+                        Text(
+                          'Thanks for your feedback!',
+                          style: TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    )
+                  : SupportReviewForm(
+                      ticketId: _ticketId,
+                      onSubmitted: () => setState(() => _reviewed = true),
+                    ),
+            )
+          else
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
