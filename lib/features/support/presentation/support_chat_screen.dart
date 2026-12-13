@@ -69,13 +69,44 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
       _notificationService.connect(userId);
       _notificationService.notificationStream.listen(_onNewMessage);
       _notificationService.professionalMessageStream.listen(_onNewMessage);
-      if (!isNewTicket) {
-        await _loadMessages();
-        if (_messages.isEmpty) _promptCategory();
+      if (isNewTicket) {
+        // Fresh thread — greeting already added above.
+      } else {
+        await _loadTicketContext();
       }
     } else {
       setState(() => _isLoading = false);
     }
+  }
+
+  /// Opens the user's most recent active ticket thread so each ticket stays a
+  /// separate conversation. Falls back to the merged feed only when the user
+  /// has no tickets at all (legacy messages).
+  Future<void> _loadTicketContext() async {
+    try {
+      final res = await ApiService.dio.get('/support/tickets');
+      final tickets =
+          (res.data['data'] as List).cast<Map<String, dynamic>>();
+      Map<String, dynamic>? ticket;
+      for (final t in tickets) {
+        final s = t['status'] as String?;
+        if (s == 'open' || s == 'assigned') {
+          ticket = t;
+          break;
+        }
+      }
+      ticket ??= tickets.isNotEmpty ? tickets.first : null;
+      if (ticket != null) {
+        _ticketId = ticket['id'] as String?;
+        _category = ticket['category'] as String?;
+        await _loadTicketMessages();
+        setState(() => _isLoading = false);
+        if (_messages.isEmpty) _promptCategory();
+        return;
+      }
+    } catch (_) {}
+    await _loadMessages();
+    if (_messages.isEmpty) _promptCategory();
   }
 
   void _promptCategory() {
@@ -174,6 +205,12 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
     // In new-ticket mode, ignore socket messages until the ticket exists —
     // they may belong to older conversations.
     if (widget.initialCategory != null && _ticketId == null) return;
+    // When viewing a specific ticket, ignore messages from other tickets.
+    if (_ticketId != null &&
+        data['ticketId'] != null &&
+        data['ticketId'] != _ticketId) {
+      return;
+    }
     setState(() {
       _messages.add(data);
     });
