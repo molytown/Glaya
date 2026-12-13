@@ -133,7 +133,7 @@ class LocationRepository {
     try {
       final response = await http.get(
         Uri.parse(
-            'https://maps.googleapis.com/maps/api/place/autocomplete/json?searchtext=$text&key=$googleMapApiKey'),
+            'https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${Uri.encodeComponent(text)}&language=en&key=$googleMapApiKey'),
       );
       return response;
     } catch (e) {
