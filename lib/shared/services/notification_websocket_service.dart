@@ -166,6 +166,16 @@ class NotificationWebSocketService {
       _professionalMessageController.add(messageData);
     });
 
+    // Admin replies to support tickets / support chat arrive on the
+    // support:{userId} room. Normalize the payload so support screens can
+    // treat it like any other chat message.
+    _socket!.on('admin:message', (data) {
+      final messageData = Map<String, dynamic>.from(data as Map);
+      messageData['createdAt'] ??= messageData['timestamp'];
+      messageData['isOwn'] = false;
+      _professionalMessageController.add(messageData);
+    });
+
     _socket!.onDisconnect((_) {
     });
 

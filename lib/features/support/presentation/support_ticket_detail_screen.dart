@@ -77,6 +77,8 @@ class _SupportTicketDetailScreenState
   }
 
   void _onNewMessage(Map<String, dynamic> data) {
+    // Ignore non-message payloads (e.g. notification:new) — they have no content.
+    if (data['content'] == null) return;
     // Only append messages belonging to this ticket
     if (data['ticketId'] != null && data['ticketId'] != _ticketId) return;
     setState(() => _messages.add(data));

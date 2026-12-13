@@ -169,6 +169,8 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
   }
 
   void _onNewMessage(Map<String, dynamic> data) {
+    // Ignore non-message payloads (e.g. notification:new) — they have no content.
+    if (data['content'] == null) return;
     // In new-ticket mode, ignore socket messages until the ticket exists —
     // they may belong to older conversations.
     if (widget.initialCategory != null && _ticketId == null) return;

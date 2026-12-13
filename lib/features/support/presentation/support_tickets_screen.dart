@@ -168,10 +168,13 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
         backgroundColor: GlayaColors.berry,
         foregroundColor: Colors.white,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.add_comment_outlined),
-            tooltip: 'Create new ticket',
+          TextButton.icon(
             onPressed: _showCreateTicketSheet,
+            icon: const Icon(Icons.add, color: Colors.white, size: 18),
+            label: const Text(
+              'New ticket',
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
