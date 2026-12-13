@@ -52,15 +52,17 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
     final isNewTicket = widget.initialCategory != null &&
         _categories.containsKey(widget.initialCategory);
     if (isNewTicket) {
-      _category = widget.initialCategory;
-      _categoryPromptShown = true;
-      _isLoading = false;
-      _messages.add({
-        'content':
-            'Hi! Please explain your issue and our team will get back to you as soon as possible.',
-        'senderId': 'glaya-support',
-        'sender': {'name': 'Glaya Support', 'isAdmin': true},
-        'createdAt': DateTime.now().toIso8601String(),
+      setState(() {
+        _category = widget.initialCategory;
+        _categoryPromptShown = true;
+        _isLoading = false;
+        _messages.add({
+          'content':
+              'Hi! Please explain your issue and our team will get back to you as soon as possible.',
+          'senderId': 'glaya-support',
+          'sender': {'name': 'Glaya Support', 'isAdmin': true},
+          'createdAt': DateTime.now().toIso8601String(),
+        });
       });
     }
     if (userId != null) {
@@ -72,7 +74,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
         if (_messages.isEmpty) _promptCategory();
       }
     } else {
-      _isLoading = false;
+      setState(() => _isLoading = false);
     }
   }
 
