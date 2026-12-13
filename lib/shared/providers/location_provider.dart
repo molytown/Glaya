@@ -146,13 +146,23 @@ class LocationNotifier extends StateNotifier<LocationState> {
   static LocationState? seedState;
 
   LocationNotifier() : super(seedState ?? const LocationState(loading: true)) {
-    if (seedState != null) {
-      _fetchLocation();
-    } else {
+    _init();
+  }
+
+  Future<void> _init() async {
+    if (seedState == null) {
       // Restore the last known location FIRST so the initial provider fetches
       // are already zone-scoped — avoids a full second data cycle after GPS.
-      _restoreCachedLocation().then((_) => _fetchLocation());
+      await _restoreCachedLocation();
     }
+    // Every open re-resolves the zone for the effective location so zone
+    // boundary/currency changes are picked up. For manual locations this is
+    // the only zone refresh (_fetchLocation skips GPS override); for GPS
+    // locations _fetchLocation resolves it after acquiring a position.
+    if (state.manual && state.hasLocation) {
+      await resolveZoneContext();
+    }
+    await _fetchLocation();
   }
 
   Future<void> _restoreCachedLocation() async {
@@ -439,6 +449,10 @@ class LocationNotifier extends StateNotifier<LocationState> {
           ApiService.clearContentCache();
         } else if (zoneId != null) {
           ApiService.zoneKey = zoneId;
+        } else if (ApiService.zoneKey != null) {
+          // No zone at these coords — drop the stale zone tag + cache.
+          ApiService.zoneKey = null;
+          ApiService.clearContentCache();
         }
 
         return _ZoneContext(
