@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:socket_io_client/socket_io_client.dart' as IO;
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
@@ -82,7 +83,7 @@ class NotificationWebSocketService {
     // Play the in-app sound immediately (works in foreground)
     _playInAppSound();
 
-    if (Platform.isAndroid) {
+    if (!kIsWeb && Platform.isAndroid) {
       final androidDetails = AndroidNotificationDetails(
         'glaya_channel',
         'Glaya Notifications',

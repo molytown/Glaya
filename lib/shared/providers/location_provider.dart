@@ -25,6 +25,11 @@ class LocationState {
   /// override it on subsequent launches.
   final bool manual;
 
+  /// True while the location is the built-in Douala default rather than a
+  /// real GPS/manual position — the UI can still prompt the user to set
+  /// their actual location.
+  final bool isFallback;
+
   const LocationState({
     this.lat,
     this.lng,
@@ -38,6 +43,7 @@ class LocationState {
     this.zoneId,
     this.zoneName,
     this.manual = false,
+    this.isFallback = false,
   });
 
   bool get hasLocation => lat != null && lng != null;
@@ -55,6 +61,7 @@ class LocationState {
     String? zoneId,
     String? zoneName,
     bool? manual,
+    bool? isFallback,
   }) {
     return LocationState(
       lat: lat ?? this.lat,
@@ -69,6 +76,7 @@ class LocationState {
       zoneId: zoneId ?? this.zoneId,
       zoneName: zoneName ?? this.zoneName,
       manual: manual ?? this.manual,
+      isFallback: isFallback ?? this.isFallback,
     );
   }
 }
@@ -89,6 +97,19 @@ class _ZoneContext {
 
 const _locationCacheKey = 'glaya_cached_location';
 
+/// First-launch default: Douala zone content loads before the user grants
+/// location permission or picks a place. GPS/manual picks override it.
+LocationState doualaFallbackSeed() => const LocationState(
+      lat: LocationNotifier._webFallbackLat,
+      lng: LocationNotifier._webFallbackLng,
+      loading: false,
+      locationName: 'Douala, Cameroon',
+      countryCode: 'CM',
+      currency: 'XAF',
+      inServiceZone: true,
+      isFallback: true,
+    );
+
 /// Reads the persisted location WITHOUT touching any provider state.
 /// Called from main() before runApp so the very first provider builds are
 /// already zone-scoped — avoids a full second data-fetch cycle on launch.
@@ -107,7 +128,9 @@ Future<LocationState?> readCachedLocation() async {
       final lngStr = prefs.getString('user_longitude');
       final lat = double.tryParse(latStr ?? '');
       final lng = double.tryParse(lngStr ?? '');
-      if (lat == null || lng == null || (lat == 0 && lng == 0)) return null;
+      if (lat == null || lng == null || (lat == 0 && lng == 0)) {
+        return doualaFallbackSeed();
+      }
       j = {
         'lat': lat,
         'lng': lng,
@@ -117,7 +140,7 @@ Future<LocationState?> readCachedLocation() async {
     }
     final lat = (j['lat'] as num?)?.toDouble();
     final lng = (j['lng'] as num?)?.toDouble();
-    if (lat == null || lng == null) return null;
+    if (lat == null || lng == null) return doualaFallbackSeed();
     // Align the API cache zone key so cached content hits immediately.
     final zoneId = j['zoneId'] as String?;
     if (zoneId != null) ApiService.zoneKey = zoneId;
@@ -132,9 +155,10 @@ Future<LocationState?> readCachedLocation() async {
       availableCategories: (j['categories'] as List?)?.cast<String>(),
       inServiceZone: j['inServiceZone'] == true,
       manual: j['manual'] == true,
+      isFallback: j['isFallback'] == true,
     );
   } catch (_) {
-    return null;
+    return doualaFallbackSeed();
   }
 }
 
@@ -159,10 +183,54 @@ class LocationNotifier extends StateNotifier<LocationState> {
     // boundary/currency changes are picked up. For manual locations this is
     // the only zone refresh (_fetchLocation skips GPS override); for GPS
     // locations _fetchLocation resolves it after acquiring a position.
-    if (state.manual && state.hasLocation) {
+    // The seeded/cached default also resolves once so first-launch content
+    // is zone-scoped before GPS or a manual pick replaces it.
+    if (state.hasLocation && (state.manual || state.zoneId == null)) {
       await resolveZoneContext();
     }
-    await _fetchLocation();
+    // GPS permission prompts can hang indefinitely on web (especially
+    // inside iframes) — cap the wait so the fallback below still runs.
+    await _fetchLocation().timeout(
+      const Duration(seconds: 15),
+      onTimeout: () {},
+    );
+    // When GPS can't be acquired (denied, unavailable, timeout) fall back to
+    // Douala so zone-scoped content still loads instead of leaving the app
+    // stuck without a location.
+    if (!state.hasLocation) {
+      await _applyFallbackLocation();
+    }
+  }
+
+  /// Default location when GPS can't be acquired — Douala, Cameroon.
+  static const double _webFallbackLat = 4.0511;
+  static const double _webFallbackLng = 9.7679;
+
+  Future<void> _applyFallbackLocation() async {
+    const lat = _webFallbackLat;
+    const lng = _webFallbackLng;
+    final zoneFuture = _loadZoneContext(lat, lng);
+    final nameFuture = _getLocationName(lat, lng);
+    final countryFuture = _getCountryCode(lat, lng);
+    final zone = await zoneFuture;
+    final locationName = await nameFuture;
+    final countryCode = await countryFuture;
+    final currency =
+        countryCode != null ? _countryToCurrency[countryCode] : null;
+    state = LocationState(
+      lat: lat,
+      lng: lng,
+      loading: false,
+      locationName: locationName ?? 'Douala, Cameroon',
+      countryCode: countryCode,
+      currency: currency ?? zone?.currency ?? 'XAF',
+      zoneId: zone?.zoneId,
+      zoneName: zone?.zoneName,
+      availableCategories: zone?.categories,
+      inServiceZone: zone != null,
+      isFallback: true,
+    );
+    await _saveCachedLocation(state);
   }
 
   Future<void> _restoreCachedLocation() async {
@@ -187,6 +255,7 @@ class LocationNotifier extends StateNotifier<LocationState> {
             'categories': s.availableCategories,
             'inServiceZone': s.inServiceZone,
             'manual': s.manual,
+            'isFallback': s.isFallback,
           }));
     } catch (_) {}
   }
@@ -197,7 +266,7 @@ class LocationNotifier extends StateNotifier<LocationState> {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        state = const LocationState(error: 'Location services disabled');
+        _setLocationError('Location services disabled');
         return;
       }
 
@@ -205,14 +274,13 @@ class LocationNotifier extends StateNotifier<LocationState> {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          state = const LocationState(error: 'Location permission denied');
+          _setLocationError('Location permission denied');
           return;
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
-        state = const LocationState(
-            error: 'Location permission permanently denied');
+        _setLocationError('Location permission permanently denied');
         return;
       }
 
@@ -247,6 +315,7 @@ class LocationNotifier extends StateNotifier<LocationState> {
         zoneName: zone?.zoneName,
         availableCategories: zone?.categories ?? state.availableCategories,
         inServiceZone: zone != null,
+        isFallback: false,
       );
 
       // Only emit if something meaningful changed — GPS jitter of a few
@@ -267,8 +336,16 @@ class LocationNotifier extends StateNotifier<LocationState> {
       }
       await _saveCachedLocation(next);
     } catch (e) {
-      state = LocationState(error: e.toString());
+      _setLocationError(e.toString());
     }
+  }
+
+  /// Sets an error without discarding an already-resolved location
+  /// (cached/manual/web-fallback) — a late GPS failure must not wipe it.
+  void _setLocationError(String message) {
+    state = state.hasLocation
+        ? state.copyWith(loading: false, error: message)
+        : LocationState(error: message);
   }
 
   Future<String?> _getLocationName(double lat, double lng) async {
@@ -516,13 +593,20 @@ class LocationNotifier extends StateNotifier<LocationState> {
       countryCode: countryCode,
       currency: finalCurrency,
       manual: true,
+      isFallback: false,
     );
     await _saveCachedLocation(state);
   }
 
   Future<void> refresh() async {
     state = const LocationState(loading: true);
-    await _fetchLocation();
+    await _fetchLocation().timeout(
+      const Duration(seconds: 15),
+      onTimeout: () {},
+    );
+    if (!state.hasLocation) {
+      await _applyFallbackLocation();
+    }
   }
 }
 

@@ -5,6 +5,7 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/api_constants.dart';
 import 'storage_service.dart';
@@ -176,12 +177,14 @@ class ApiService {
   }
 
   static String _deviceType() {
+    if (kIsWeb) return 'web';
     if (Platform.isAndroid) return 'android';
     if (Platform.isIOS) return 'ios';
     return 'web';
   }
 
   static String _os() {
+    if (kIsWeb) return 'web';
     if (Platform.isAndroid) return 'android';
     if (Platform.isIOS) return 'ios';
     if (Platform.isWindows) return 'windows';
@@ -191,7 +194,7 @@ class ApiService {
   }
 
   static String _deviceKind() {
-    if (Platform.isAndroid || Platform.isIOS) {
+    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
       try {
         final views = ui.PlatformDispatcher.instance.views;
         if (views.isNotEmpty) {

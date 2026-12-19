@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -322,9 +323,7 @@ class _LocationPickerDialogContentState
           'format': 'json',
         },
         options: Options(
-          headers: {
-            'User-Agent': 'Glaya/1.0',
-          },
+          headers: kIsWeb ? null : const {'User-Agent': 'Glaya/1.0'},
         ),
       );
 
@@ -367,9 +366,7 @@ class _LocationPickerDialogContentState
           'limit': 1,
         },
         options: Options(
-          headers: {
-            'User-Agent': 'Glaya/1.0',
-          },
+          headers: kIsWeb ? null : const {'User-Agent': 'Glaya/1.0'},
         ),
       );
 
@@ -884,9 +881,7 @@ class _SimpleMapPickerState extends ConsumerState<SimpleMapPicker> {
           'format': 'json',
         },
         options: Options(
-          headers: {
-            'User-Agent': 'Glaya/1.0',
-          },
+          headers: kIsWeb ? null : const {'User-Agent': 'Glaya/1.0'},
         ),
       );
 
@@ -930,9 +925,7 @@ class _SimpleMapPickerState extends ConsumerState<SimpleMapPicker> {
           'limit': 1,
         },
         options: Options(
-          headers: {
-            'User-Agent': 'Glaya/1.0',
-          },
+          headers: kIsWeb ? null : const {'User-Agent': 'Glaya/1.0'},
         ),
       );
 
