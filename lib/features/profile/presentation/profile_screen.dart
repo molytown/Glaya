@@ -802,7 +802,7 @@ class _ProfessionalEditSheetState extends State<_ProfessionalEditSheet> {
 
   Future<void> _loadCategories() async {
     try {
-      final res = await ApiService.dio.get('/categories');
+      final res = await ApiService.dio.get('/categories/public');
       final data = res.data['data'] as List<dynamic>? ?? [];
       setState(() {
         _categories = data

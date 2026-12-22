@@ -12,6 +12,7 @@ import '../../../../shared/data/location_data.dart';
 import '../../../../shared/services/api_service.dart';
 import '../../../../shared/utils/responsive_helper.dart';
 import '../../../../shared/services/ambassador_attribution.dart';
+import '../../../home/models/category.dart';
 import '../../../home/presentation/screens/pick_map_screen.dart';
 import '../providers/auth_notifier.dart';
 
@@ -65,7 +66,7 @@ class _ProfessionalSignupScreenState
 
   Future<void> _loadCategories() async {
     try {
-      final response = await ApiService.dio.get('/categories');
+      final response = await ApiService.dio.get('/categories/public');
       if (response.data['success'] == true) {
         final List<dynamic> data = response.data['data'];
         setState(() {
@@ -866,8 +867,8 @@ class _ProfessionalSignupScreenState
                                   horizontal: 20, vertical: 12),
                               child: Row(
                                 children: [
-                                  Text(cat.icon ?? '✂️',
-                                      style: const TextStyle(fontSize: 22)),
+                                  Icon(HomeCategory.iconFor(cat.icon),
+                                      size: 22, color: const Color(0xFF5C3D2E)),
                                   const SizedBox(width: 14),
                                   Expanded(
                                     child: Text(
