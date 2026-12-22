@@ -9,6 +9,7 @@ import '../../controller/location_controller.dart';
 import '../../models/address_model.dart';
 import 'location_search_dialog.dart';
 import '../../../../shared/theme/colors.dart';
+import '../../../../shared/utils/platform_utils.dart';
 
 class PickMapScreen extends StatefulWidget {
   final bool fromSignUp;
@@ -182,63 +183,101 @@ class _PickMapScreenState extends State<PickMapScreen> {
         builder: (locationController) {
           return Stack(
             children: [
-              GoogleMap(
-                initialCameraPosition: CameraPosition(
-                  target: widget.fromAddAddress
-                      ? LatLng(
-                          locationController.position.latitude,
-                          locationController.position.longitude,
-                        )
-                      : _initialPosition,
-                  zoom: 16,
+              // Google Maps has no desktop implementation — on macOS/Windows/
+              // Linux show a branded fallback panel; search + GPS + confirm
+              // overlays below still work without a map.
+              if (isMapSupportedPlatform)
+                GoogleMap(
+                  initialCameraPosition: CameraPosition(
+                    target: widget.fromAddAddress
+                        ? LatLng(
+                            locationController.position.latitude,
+                            locationController.position.longitude,
+                          )
+                        : _initialPosition,
+                    zoom: 16,
+                  ),
+                  markers: _servicePointMarkers,
+                  minMaxZoomPreference: const MinMaxZoomPreference(0, 16),
+                  onMapCreated: (GoogleMapController mapController) {
+                    _mapController = mapController;
+                    if (!widget.fromAddAddress) {
+                      Get.find<LocationController>().getCurrentLocation(false,
+                          mapController: mapController);
+                    }
+                  },
+                  zoomControlsEnabled: false,
+                  onCameraMove: (CameraPosition cameraPosition) {
+                    _cameraPosition = cameraPosition;
+                  },
+                  onCameraMoveStarted: () {
+                    locationController.disableButton();
+                  },
+                  onCameraIdle: () {
+                    Get.find<LocationController>()
+                        .updatePosition(_cameraPosition, false);
+                    // Reload service points when camera stops
+                    if (_cameraPosition != null) {
+                      _loadNearbyServicePoints(_cameraPosition!.target);
+                    }
+                  },
+                )
+              else
+                Container(
+                  width: double.infinity,
+                  height: double.infinity,
+                  color: const Color(0xFFFDF2F8),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.location_on,
+                            size: 56, color: GlayaColors.berry),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Select your location',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: GlayaColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Use the search bar above or tap the location\nbutton to detect your current position.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Color(0xFF6B7280),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                markers: _servicePointMarkers,
-                minMaxZoomPreference: const MinMaxZoomPreference(0, 16),
-                onMapCreated: (GoogleMapController mapController) {
-                  _mapController = mapController;
-                  if (!widget.fromAddAddress) {
-                    Get.find<LocationController>().getCurrentLocation(false,
-                        mapController: mapController);
-                  }
-                },
-                zoomControlsEnabled: false,
-                onCameraMove: (CameraPosition cameraPosition) {
-                  _cameraPosition = cameraPosition;
-                },
-                onCameraMoveStarted: () {
-                  locationController.disableButton();
-                },
-                onCameraIdle: () {
-                  Get.find<LocationController>()
-                      .updatePosition(_cameraPosition, false);
-                  // Reload service points when camera stops
-                  if (_cameraPosition != null) {
-                    _loadNearbyServicePoints(_cameraPosition!.target);
-                  }
-                },
-              ),
-              Center(
-                child: !locationController.loading
-                    ? Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Color(0xFF000000).withValues(alpha: 0.3),
-                              spreadRadius: 2,
-                              blurRadius: 5,
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.location_on,
-                          size: 50,
-                          color: GlayaColors.berry,
-                        ),
-                      )
-                    : const CircularProgressIndicator(),
-              ),
+              if (isMapSupportedPlatform)
+                Center(
+                  child: !locationController.loading
+                      ? Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color(0xFF000000).withValues(alpha: 0.3),
+                                spreadRadius: 2,
+                                blurRadius: 5,
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            Icons.location_on,
+                            size: 50,
+                            color: GlayaColors.berry,
+                          ),
+                        )
+                      : const CircularProgressIndicator(),
+                ),
               Positioned(
                 top: 20,
                 left: 15,
@@ -246,8 +285,26 @@ class _PickMapScreenState extends State<PickMapScreen> {
                 child: InkWell(
                   onTap: () => showDialog(
                     context: context,
-                    builder: (context) =>
-                        LocationSearchDialog(mapController: _mapController),
+                    builder: (context) => LocationSearchDialog(
+                      mapController: _mapController,
+                      onLocationSelected: isMapSupportedPlatform
+                          ? null
+                          : (position) {
+                              // No map camera to drive zone/geocode refresh on
+                              // desktop — feed the picked coords through
+                              // updatePosition instead.
+                              locationController.updatePosition(
+                                CameraPosition(
+                                  target: LatLng(
+                                    position.latitude,
+                                    position.longitude,
+                                  ),
+                                  zoom: 16,
+                                ),
+                                false,
+                              );
+                            },
+                    ),
                   ),
                   child: Container(
                     height: 50,

@@ -11,7 +11,11 @@ import '../../../../shared/theme/colors.dart';
 class LocationSearchDialog extends StatefulWidget {
   final GoogleMapController? mapController;
 
-  const LocationSearchDialog({super.key, this.mapController});
+  /// Called with the picked position after a suggestion is selected.
+  /// Used by map-less platforms (desktop) to trigger zone/confirm refresh.
+  final void Function(Position position)? onLocationSelected;
+
+  const LocationSearchDialog({super.key, this.mapController, this.onLocationSelected});
 
   @override
   State<LocationSearchDialog> createState() => _LocationSearchDialogState();
@@ -148,6 +152,7 @@ class _LocationSearchDialogState extends State<LocationSearchDialog> {
                                 widget.mapController,
                               )
                                   .then((position) {
+                                widget.onLocationSelected?.call(position);
                                 Get.back();
                               });
                             },

@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/providers/location_provider.dart';
 import '../../../../shared/utils/marker_icon_helper.dart';
+import '../../../../shared/utils/platform_utils.dart';
 import '../../data/professional_model.dart';
 
 class LocationMapCard extends ConsumerStatefulWidget {
@@ -127,7 +128,7 @@ class _LocationMapCardState extends ConsumerState<LocationMapCard> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: hasCoords
+                child: hasCoords && isMapSupportedPlatform
                     ? Stack(
                         children: [
                           GoogleMap(

@@ -6,6 +6,7 @@ import '../../../discovery/data/professional_model.dart';
 import '../../../../shared/providers/location_provider.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/utils/marker_icon_helper.dart';
+import '../../../../shared/utils/platform_utils.dart';
 
 class NearbyProfessionalsMap extends ConsumerStatefulWidget {
   final List<ProfessionalModel> professionals;
@@ -212,6 +213,12 @@ class _NearbyProfessionalsMapState
       userLng = 11.5021;
     }
 
+    // Google Maps has no desktop implementation — show a tappable list of
+    // nearby professionals instead of a broken map on macOS/Windows/Linux.
+    if (!isMapSupportedPlatform) {
+      return _buildDesktopFallback(context);
+    }
+
     final mapWidget = GoogleMap(
       initialCameraPosition: CameraPosition(
         target: LatLng(userLat, userLng),
@@ -247,6 +254,125 @@ class _NearbyProfessionalsMapState
         child: mapWidget,
       ),
     );
+  }
+
+  /// Desktop fallback: horizontal (home) or vertical (full screen) list of
+  /// nearby professionals that opens the same detail sheet as map markers.
+  Widget _buildDesktopFallback(BuildContext context) {
+    final pros = widget.professionals
+        .where((p) =>
+            p.location != null &&
+            p.location!['lat'] != null &&
+            p.location!['lng'] != null)
+        .toList();
+
+    final content = pros.isEmpty
+        ? const Center(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('No nearby professionals with a location yet.'),
+            ),
+          )
+        : ListView.separated(
+            scrollDirection:
+                widget.isFullScreen ? Axis.vertical : Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            itemCount: pros.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final p = pros[index];
+              return InkWell(
+                onTap: () => _showProfessionalBottomSheet(p),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  width: 170,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFEEEEEE)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: p.photoUrl != null
+                                ? Image.network(
+                                    p.photoUrl!,
+                                    width: 36,
+                                    height: 36,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => Container(
+                                      width: 36,
+                                      height: 36,
+                                      color: Colors.grey[300],
+                                      child: const Icon(Icons.person,
+                                          size: 20),
+                                    ),
+                                  )
+                                : Container(
+                                    width: 36,
+                                    height: 36,
+                                    color: Colors.grey[300],
+                                    child: const Icon(Icons.person, size: 20),
+                                  ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              p.businessName ?? p.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          const Icon(Icons.star,
+                              color: Colors.amber, size: 14),
+                          const SizedBox(width: 4),
+                          Text(
+                            p.avgRating?.toStringAsFixed(1) ?? 'N/A',
+                            style: const TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '(${p.totalReviews})',
+                            style: TextStyle(
+                                fontSize: 11, color: Colors.grey[600]),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+
+    if (widget.isFullScreen) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Nearby Professionals'),
+          backgroundColor: Colors.white,
+          foregroundColor: Color(0xFF000000),
+          elevation: 0,
+        ),
+        body: content,
+      );
+    }
+
+    return SizedBox(height: 200, child: content);
   }
 
   @override

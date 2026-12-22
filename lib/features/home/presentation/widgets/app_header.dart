@@ -10,6 +10,7 @@ import '../../../../shared/services/config_service.dart';
 import '../../../../shared/widgets/notification_popup.dart';
 import '../../../../shared/providers/notification_provider.dart';
 import '../../../../shared/providers/location_provider.dart';
+import '../../../../shared/utils/platform_utils.dart';
 import '../../../auth/presentation/providers/auth_notifier.dart';
 
 class HomeAppHeader extends ConsumerWidget {
@@ -243,6 +244,17 @@ class _LocationPickerDialogContentState
     super.dispose();
   }
 
+  /// Requests location permission when needed. Returns true when the app may
+  /// read the device location (whileInUse/always).
+  Future<bool> _ensureLocationPermission() async {
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    return permission == LocationPermission.whileInUse ||
+        permission == LocationPermission.always;
+  }
+
   Future<void> _getCurrentLocation() async {
     setState(() => _isLocating = true);
     try {
@@ -267,7 +279,7 @@ class _LocationPickerDialogContentState
         if (_mapController != null) {
           _mapController!.animateCamera(CameraUpdate.newLatLngZoom(latLng, 14));
         }
-      } else {
+      } else if (await _ensureLocationPermission()) {
         final position = await Geolocator.getCurrentPosition(
           desiredAccuracy: LocationAccuracy.high,
         );
@@ -290,6 +302,8 @@ class _LocationPickerDialogContentState
         if (_mapController != null) {
           _mapController!.animateCamera(CameraUpdate.newLatLngZoom(latLng, 14));
         }
+      } else {
+        throw Exception('Location permission denied');
       }
     } catch (e) {
       setState(() {
@@ -377,7 +391,7 @@ class _LocationPickerDialogContentState
         final lat = double.tryParse(result['lat'] as String? ?? '');
         final lon = double.tryParse(result['lon'] as String? ?? '');
 
-        if (lat != null && lon != null && _mapController != null) {
+        if (lat != null && lon != null) {
           final newLocation = LatLng(lat, lon);
           setState(() {
             _selectedLocation = newLocation;
@@ -393,11 +407,14 @@ class _LocationPickerDialogContentState
               ),
             };
           });
-          await _mapController!.animateCamera(
-            CameraUpdate.newCameraPosition(
-              CameraPosition(target: newLocation, zoom: 16),
-            ),
-          );
+          if (_mapController != null) {
+            await _mapController!.animateCamera(
+              CameraUpdate.newCameraPosition(
+                CameraPosition(target: newLocation, zoom: 16),
+              ),
+            );
+          }
+          _reverseGeocode(newLocation);
         }
       }
     } catch (e) {
@@ -442,6 +459,9 @@ class _LocationPickerDialogContentState
   Future<void> _onUseCurrentLocation() async {
     setState(() => _isLocating = true);
     try {
+      if (!await _ensureLocationPermission()) {
+        throw Exception('Location permission denied');
+      }
       final position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
       );
@@ -494,6 +514,160 @@ class _LocationPickerDialogContentState
     }
   }
 
+  Widget _buildMapWithSearch() {
+    return SizedBox(
+      height: 350,
+      child: Stack(
+        children: [
+          if (_isLoading)
+            const Center(child: CircularProgressIndicator())
+          else
+            GoogleMap(
+              initialCameraPosition: CameraPosition(
+                target: _selectedLocation ?? const LatLng(3.848, 11.502),
+                zoom: 14,
+              ),
+              markers: _markers,
+              onMapCreated: (controller) {
+                _mapController = controller;
+                if (_selectedLocation != null) {
+                  controller.animateCamera(
+                    CameraUpdate.newLatLngZoom(_selectedLocation!, 14),
+                  );
+                }
+              },
+              onTap: _onMapTap,
+              myLocationEnabled: true,
+              myLocationButtonEnabled: false,
+              zoomControlsEnabled: true,
+            ),
+          // Search bar at top
+          Positioned(
+            top: 12,
+            right: 12,
+            left: 12,
+            child: Container(
+              height: 48,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF000000).withValues(alpha: 0.2),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.search, color: Colors.grey, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: const InputDecoration(
+                        hintText: 'Search location...',
+                        border: InputBorder.none,
+                        hintStyle: TextStyle(fontSize: 14),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      style: const TextStyle(fontSize: 14, color: Colors.black),
+                      onSubmitted: _searchLocation,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Desktop fallback (no Google Maps): GPS button + location search.
+  Widget _buildDesktopLocationPanel() {
+    return Container(
+      height: 350,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE5E7EB)),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.location_on, size: 48, color: GlayaColors.berry),
+          const SizedBox(height: 12),
+          const Text(
+            'Find services near you',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Use your current location or search for a city or area.',
+            style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          Container(
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF9FAFB),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFFE5E7EB)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.search, color: Colors.grey, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _searchController,
+                    decoration: const InputDecoration(
+                      hintText: 'Search location...',
+                      border: InputBorder.none,
+                      hintStyle: TextStyle(fontSize: 14),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                    style: const TextStyle(fontSize: 14, color: Colors.black),
+                    onSubmitted: _searchLocation,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _isLocating ? null : _onUseCurrentLocation,
+              icon: _isLocating
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.my_location, size: 18),
+              label: const Text('Use Current Location'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: GlayaColors.berry,
+                side: BorderSide(color: GlayaColors.berry),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -542,77 +716,11 @@ class _LocationPickerDialogContentState
             ),
           ),
 
-          // Map with search bar
-          SizedBox(
-            height: 350,
-            child: Stack(
-              children: [
-                if (_isLoading)
-                  const Center(child: CircularProgressIndicator())
-                else
-                  GoogleMap(
-                    initialCameraPosition: CameraPosition(
-                      target: _selectedLocation ?? const LatLng(3.848, 11.502),
-                      zoom: 14,
-                    ),
-                    markers: _markers,
-                    onMapCreated: (controller) {
-                      _mapController = controller;
-                      if (_selectedLocation != null) {
-                        controller.animateCamera(
-                          CameraUpdate.newLatLngZoom(_selectedLocation!, 14),
-                        );
-                      }
-                    },
-                    onTap: _onMapTap,
-                    myLocationEnabled: true,
-                    myLocationButtonEnabled: false,
-                    zoomControlsEnabled: true,
-                  ),
-                // Search bar at top
-                Positioned(
-                  top: 12,
-                  right: 12,
-                  left: 12,
-                  child: Container(
-                    height: 48,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF000000).withValues(alpha: 0.2),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.search, color: Colors.grey, size: 20),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
-                            controller: _searchController,
-                            decoration: const InputDecoration(
-                              hintText: 'Search location...',
-                              border: InputBorder.none,
-                              hintStyle: TextStyle(fontSize: 14),
-                              contentPadding: EdgeInsets.zero,
-                            ),
-                            style: const TextStyle(
-                                fontSize: 14, color: Colors.black),
-                            onSubmitted: _searchLocation,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          // Map with search bar — Google Maps has no desktop implementation,
+          // so macOS/Windows/Linux get a GPS + search fallback panel instead.
+          isMapSupportedPlatform
+              ? _buildMapWithSearch()
+              : _buildDesktopLocationPanel(),
 
           // Footer with selected address and buttons
           Container(
