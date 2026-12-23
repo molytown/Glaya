@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Helper class for responsive design decisions
@@ -11,7 +12,17 @@ class ResponsiveHelper {
   /// Returns true if the current screen width indicates a desktop device.
   /// Desktop gets the React-style web UI (top navbar, grid homepage, no
   /// mobile bottom nav / app header / footer).
+  ///
+  /// Gated to actual desktop/web platforms: iPad screens can exceed 1024px
+  /// in landscape but must keep the touch UI, not the desktop layout.
   static bool isDesktop(BuildContext context) {
+    if (!kIsWeb) {
+      final p = defaultTargetPlatform;
+      final isDesktopPlatform = p == TargetPlatform.macOS ||
+          p == TargetPlatform.windows ||
+          p == TargetPlatform.linux;
+      if (!isDesktopPlatform) return false;
+    }
     return MediaQuery.of(context).size.width >= 1024;
   }
 
