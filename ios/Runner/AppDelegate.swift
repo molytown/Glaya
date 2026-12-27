@@ -1,6 +1,5 @@
 import Flutter
 import UIKit
-import GoogleMaps
 import FirebaseCore
 import FirebaseMessaging
 
@@ -12,9 +11,6 @@ import FirebaseMessaging
   ) -> Bool {
     // Firebase is automatically configured by FlutterFire plugin
     // Do NOT call FirebaseApp.configure() here - it causes "Default app has already been configured" error
-
-    // Initialize Google Maps
-    GMSServices.provideAPIKey("AIzaSyAvKD0yvAYvbTgWGlkmVeAk0DdWmi5L-nc")
 
     // Set up notification delegate
     UNUserNotificationCenter.current().delegate = self
