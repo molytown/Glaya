@@ -5,8 +5,66 @@ import 'package:dio/dio.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'api_service.dart';
 
+/// Outcome of a one-shot GPS fix attempt.
+class GpsResult {
+  const GpsResult._(this.position, this.error);
+
+  final Position? position;
+  final String? error;
+
+  bool get ok => position != null;
+
+  factory GpsResult.success(Position position) => GpsResult._(position, null);
+  factory GpsResult.failure(String error) => GpsResult._(null, error);
+}
+
 class LocationService {
   static final Dio _dio = Dio();
+
+  /// Robust one-shot GPS fix: verifies services + permission, applies a
+  /// timeout, and falls back to a fresh last-known position so callers
+  /// never hang waiting on a cold GPS lock.
+  static Future<GpsResult> getReliablePosition({
+    Duration timeLimit = const Duration(seconds: 10),
+    LocationAccuracy accuracy = LocationAccuracy.high,
+  }) async {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      return GpsResult.failure(
+          'Location services are turned off. Enable them and try again.');
+    }
+
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    if (permission == LocationPermission.deniedForever) {
+      return GpsResult.failure(
+          'Location permission is permanently denied. Enable it in Settings.');
+    }
+    if (permission == LocationPermission.denied) {
+      return GpsResult.failure('Location permission denied.');
+    }
+
+    try {
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: accuracy,
+        timeLimit: timeLimit,
+      );
+      return GpsResult.success(position);
+    } catch (_) {
+      // GPS timed out or failed — use the last known fix if it's fresh
+      // enough to be meaningful (under 10 minutes old).
+      try {
+        final last = await Geolocator.getLastKnownPosition();
+        if (last != null &&
+            DateTime.now().difference(last.timestamp).inMinutes < 10) {
+          return GpsResult.success(last);
+        }
+      } catch (_) {}
+      return GpsResult.failure(
+          'Could not get your location. Move to an open area and try again.');
+    }
+  }
 
   /// Check if location permissions are granted
   static Future<bool> hasLocationPermission() async {
@@ -30,20 +88,10 @@ class LocationService {
     return true;
   }
 
-  /// Get current position
+  /// Get current position (null on any failure — services off, denied, timeout)
   static Future<Position?> getCurrentPosition() async {
-    try {
-      if (!await hasLocationPermission()) {
-        return null;
-      }
-
-      final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
-      return position;
-    } catch (e) {
-      return null;
-    }
+    final result = await getReliablePosition();
+    return result.position;
   }
 
   /// Get continuous position updates

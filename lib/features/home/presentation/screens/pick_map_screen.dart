@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../../shared/services/api_service.dart';
+import '../../../../shared/services/location_service.dart';
 import '../../../../shared/providers/location_provider.dart';
 import '../../controller/location_controller.dart';
 import '../../models/address_model.dart';
@@ -165,14 +166,15 @@ class _PickMapScreenState extends State<PickMapScreen> {
 
   Future<void> _getCurrentLocationOnLoad() async {
     try {
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
-      setState(() {
-        _initialPosition = LatLng(position.latitude, position.longitude);
-      });
-      // Load service points after getting location
-      _loadNearbyServicePoints(_initialPosition);
+      final result = await LocationService.getReliablePosition();
+      if (result.ok) {
+        final position = result.position!;
+        setState(() {
+          _initialPosition = LatLng(position.latitude, position.longitude);
+        });
+        // Load service points after getting location
+        _loadNearbyServicePoints(_initialPosition);
+      }
     } catch (e) {
       // Keep default position if location fetch fails
     }

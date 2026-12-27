@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
+import '../../../shared/services/location_service.dart';
 import '../repository/location_repository.dart';
 import '../models/address_model.dart';
 import '../models/zone_response_model.dart';
@@ -87,12 +88,10 @@ class LocationController extends GetxController implements GetxService {
     }
     AddressModel addressModel;
     Position myPosition;
-    try {
-      await Geolocator.requestPermission();
-      Position newLocalData = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high);
-      myPosition = newLocalData;
-    } catch (e) {
+    final gps = await LocationService.getReliablePosition();
+    if (gps.ok) {
+      myPosition = gps.position!;
+    } else {
       myPosition = Position(
         latitude: defaultLatLng != null ? defaultLatLng.latitude : 0,
         longitude: defaultLatLng != null ? defaultLatLng.longitude : 0,

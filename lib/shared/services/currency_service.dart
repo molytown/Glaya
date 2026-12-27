@@ -1,7 +1,7 @@
 import 'dart:io';
-import 'package:geolocator/geolocator.dart';
 import 'package:dio/dio.dart';
 import 'api_service.dart';
+import 'location_service.dart';
 
 class PriceConversion {
   final double converted;
@@ -21,22 +21,10 @@ class CurrencyService {
   /// Get user's currency based on geolocation and zone lookup
   static Future<String> getUserCurrency() async {
     try {
-      // Check location permission
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) {
-        return _getCurrencyFromLocale();
-      }
-
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        return _getCurrencyFromLocale();
-      }
-
-      // Get current position
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
+      // Get current position (null-safe, timeout + last-known fallback)
+      final gps = await LocationService.getReliablePosition();
+      if (!gps.ok) return _getCurrencyFromLocale();
+      final position = gps.position!;
 
       // Lookup zone from coordinates
       final response = await _dio.get(

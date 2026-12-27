@@ -284,10 +284,21 @@ class LocationNotifier extends StateNotifier<LocationState> {
         return;
       }
 
-      final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.medium,
-        timeLimit: const Duration(seconds: 10),
-      );
+      Position position;
+      try {
+        position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.medium,
+          timeLimit: const Duration(seconds: 10),
+        );
+      } catch (_) {
+        // GPS timed out — fall back to a fresh last-known fix if available.
+        final last = await Geolocator.getLastKnownPosition();
+        if (last == null ||
+            DateTime.now().difference(last.timestamp).inMinutes >= 10) {
+          rethrow;
+        }
+        position = last;
+      }
 
       // Resolve zone context, location name and country code in parallel,
       // then emit state ONCE — every emission rebuilds all providers that

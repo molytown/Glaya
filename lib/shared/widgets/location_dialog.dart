@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import '../theme/colors.dart';
 import '../services/api_service.dart';
+import '../services/location_service.dart';
 
 /// Desktop location dialog — 3:4 portrait map overlay with
 /// "Use current location" and "Confirm location" buttons.
@@ -47,9 +47,9 @@ class _LocationDialogState extends State<LocationDialog> {
   Future<void> _getCurrentLocation() async {
     setState(() => _isLocating = true);
     try {
-      final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
+      final result = await LocationService.getReliablePosition();
+      if (!result.ok) throw Exception(result.error);
+      final position = result.position!;
       final latLng = LatLng(position.latitude, position.longitude);
       setState(() {
         _selectedLocation = latLng;

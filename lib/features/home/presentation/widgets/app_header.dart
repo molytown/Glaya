@@ -9,6 +9,7 @@ import 'package:dio/dio.dart';
 import 'dart:async';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/services/config_service.dart';
+import '../../../../shared/services/location_service.dart';
 import '../../../../shared/widgets/notification_popup.dart';
 import '../../../../shared/providers/notification_provider.dart';
 import '../../../../shared/providers/location_provider.dart';
@@ -248,17 +249,6 @@ class _LocationPickerDialogContentState
     super.dispose();
   }
 
-  /// Requests location permission when needed. Returns true when the app may
-  /// read the device location (whileInUse/always).
-  Future<bool> _ensureLocationPermission() async {
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-    }
-    return permission == LocationPermission.whileInUse ||
-        permission == LocationPermission.always;
-  }
-
   Future<void> _getCurrentLocation() async {
     setState(() => _isLocating = true);
     try {
@@ -273,10 +263,10 @@ class _LocationPickerDialogContentState
         if (_mapController != null) {
           _mapController!.move(latLng, 14);
         }
-      } else if (await _ensureLocationPermission()) {
-        final position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high,
-        );
+      } else {
+        final result = await LocationService.getReliablePosition();
+        if (!result.ok) throw Exception(result.error);
+        final position = result.position!;
         final latLng = LatLng(position.latitude, position.longitude);
         setState(() {
           _selectedLocation = latLng;
@@ -286,8 +276,6 @@ class _LocationPickerDialogContentState
         if (_mapController != null) {
           _mapController!.move(latLng, 14);
         }
-      } else {
-        throw Exception('Location permission denied');
       }
     } catch (e) {
       setState(() {
@@ -417,12 +405,25 @@ class _LocationPickerDialogContentState
   Future<void> _onUseCurrentLocation() async {
     setState(() => _isLocating = true);
     try {
-      if (!await _ensureLocationPermission()) {
-        throw Exception('Location permission denied');
+      final result = await LocationService.getReliablePosition();
+      if (!result.ok) {
+        if (mounted) {
+          final error = result.error ?? 'Failed to get location';
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(error),
+              action: error.toLowerCase().contains('permission')
+                  ? SnackBarAction(
+                      label: 'Settings',
+                      onPressed: Geolocator.openAppSettings,
+                    )
+                  : null,
+            ),
+          );
+        }
+        return;
       }
-      final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
+      final position = result.position!;
       final latLng = LatLng(position.latitude, position.longitude);
       setState(() {
         _selectedLocation = latLng;
@@ -852,26 +853,16 @@ class _SimpleMapPickerState extends ConsumerState<SimpleMapPicker> {
         });
         await _getAddressFromCoordinates(lat, lng);
       } else {
-        // Try to get current location
-        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-        if (serviceEnabled) {
-          LocationPermission permission = await Geolocator.checkPermission();
-          if (permission == LocationPermission.denied) {
-            permission = await Geolocator.requestPermission();
-          }
-          if (permission == LocationPermission.whileInUse ||
-              permission == LocationPermission.always) {
-            final position = await Geolocator.getCurrentPosition(
-              desiredAccuracy: LocationAccuracy.high,
-            );
-            setState(() {
-              _selectedLocation = LatLng(position.latitude, position.longitude);
-              _isLoading = false;
-            });
-            await _getAddressFromCoordinates(
-                position.latitude, position.longitude);
-            return;
-          }
+        final result = await LocationService.getReliablePosition();
+        if (result.ok) {
+          final position = result.position!;
+          setState(() {
+            _selectedLocation = LatLng(position.latitude, position.longitude);
+            _isLoading = false;
+          });
+          await _getAddressFromCoordinates(
+              position.latitude, position.longitude);
+          return;
         }
         // Fallback to default location
         setState(() {

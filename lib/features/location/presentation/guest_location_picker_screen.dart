@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/providers/location_provider.dart';
+import '../../../../shared/services/location_service.dart';
 import '../../../../shared/utils/haptic_feedback.dart';
 
 class GuestLocationPickerScreen extends ConsumerStatefulWidget {
@@ -26,42 +27,17 @@ class _GuestLocationPickerScreenState
     });
 
     try {
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) {
-        setState(() {
-          _error =
-              'Location services are disabled. Please enable them in settings.';
-          _isLoading = false;
-        });
-        return;
-      }
-
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-        if (permission == LocationPermission.denied) {
-          setState(() {
-            _error =
-                'Location permission denied. Please enable it in settings.';
-            _isLoading = false;
-          });
-          return;
-        }
-      }
-
-      if (permission == LocationPermission.deniedForever) {
-        setState(() {
-          _error =
-              'Location permission permanently denied. Please enable it in settings.';
-          _isLoading = false;
-        });
-        return;
-      }
-
-      final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.medium,
-        timeLimit: const Duration(seconds: 10),
+      final result = await LocationService.getReliablePosition(
+        accuracy: LocationAccuracy.medium,
       );
+      if (!result.ok) {
+        setState(() {
+          _error = result.error ?? 'Failed to get location.';
+          _isLoading = false;
+        });
+        return;
+      }
+      final position = result.position!;
 
       // Update location provider
       await ref.read(locationProvider.notifier).setLocation(
