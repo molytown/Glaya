@@ -118,33 +118,12 @@ workflows:
           pod install --repo-update || pod install --repo-update || pod install --repo-update
       - name: Build iOS IPA
         script: xcode-project build-ipa --workspace "ios/Runner.xcworkspace" --scheme Runner
-      - name: Upload IPA and submit for App Store review
-        script: |
-          set -e
-          mkdir -p "$HOME/private_keys" "$CM_BUILD_DIR/asc_key"
-          KEY_FILE="$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_IDENTIFIER}.p8"
-          # Normalize the PEM: strip surrounding quotes/whitespace, convert
-          # literal \n and \r\n escapes to real newlines, drop empty lines.
-          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" \
-            | tr -d '\r' \
-            | sed -e 's/^["'"'"']//' -e 's/["'"'"']$//' \
-            | perl -pe 's/\\r\\n/\n/g; s/\\n/\n/g' \
-            | awk 'NF' > "$KEY_FILE"
-          echo "=== ASC key diagnostics ==="
-          echo "key_id=$APP_STORE_CONNECT_KEY_IDENTIFIER"
-          echo "issuer_id=$APP_STORE_CONNECT_ISSUER_ID"
-          wc -l "$KEY_FILE"
-          head -1 "$KEY_FILE"
-          tail -1 "$KEY_FILE"
-          grep -c "PRIVATE KEY" "$KEY_FILE" || true
-          echo "=== end diagnostics ==="
-          IPA=$(find build/ios/ipa -name "*.ipa" | head -1)
-          xcrun altool --upload-app -f "$IPA" -t ios \
-            --apiKey "$APP_STORE_CONNECT_KEY_IDENTIFIER" \
-            --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
 
   macos-simulator:
     name: macOS Simulator (.app debug)
@@ -366,15 +345,9 @@ workflows:
       - name: Upload package and submit for App Store review
         script: |
           set -e
-          mkdir -p "$HOME/private_keys"
-          KEY_FILE="$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_IDENTIFIER}.p8"
-          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" \
-            | tr -d '\r' \
-            | sed -e 's/^["'"'"']//' -e 's/["'"'"']$//' \
-            | perl -pe 's/\\r\\n/\n/g; s/\\n/\n/g' \
-            | awk 'NF' > "$KEY_FILE"
-          export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
-          export APP_STORE_CONNECT_KEY_FILE="$KEY_FILE"
+          # The integration materializes the real .p8 at
+          # ~/.appstoreconnect/private_keys/AuthKey_<KEYID>.p8 — altool
+          # discovers it automatically via --apiKey/--apiIssuer.
           PKG=$(find "$CM_BUILD_DIR/artifacts" -name "*.pkg" | head -1)
           xcrun altool --upload-package "$PKG" --type osx \
             --apiKey "$APP_STORE_CONNECT_KEY_IDENTIFIER" \
