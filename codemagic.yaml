@@ -81,6 +81,8 @@ workflows:
     name: iOS App Store
     instance_type: mac_mini_m2
     max_build_duration: 120
+    integrations:
+      app_store_connect: Glaya Ios
     triggering:
       events:
         - tag
@@ -281,6 +283,8 @@ workflows:
     name: macOS App Store
     instance_type: mac_mini_m2
     max_build_duration: 120
+    integrations:
+      app_store_connect: Glaya Ios
     triggering:
       events:
         - tag
