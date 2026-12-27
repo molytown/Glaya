@@ -284,6 +284,10 @@ workflows:
       - name: Fetch Mac app distribution certificate
         script: |
           export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
+          # CERTIFICATE_PRIVATE_KEY may be stored base64-encoded (paste-safe).
+          if [ -n "$CERTIFICATE_PRIVATE_KEY_B64" ]; then
+            export CERTIFICATE_PRIVATE_KEY=$(printf '%s' "$CERTIFICATE_PRIVATE_KEY_B64" | base64 -d)
+          fi
           # Reuse the existing cert when present (create would 409 on rebuilds);
           # --certificate-key ensures we only save certs paired with our key.
           app-store-connect certificates list --type MAC_APP_DISTRIBUTION --certificate-key="@env:CERTIFICATE_PRIVATE_KEY" --save || \
@@ -293,11 +297,19 @@ workflows:
       - name: Fetch installer distribution certificate
         script: |
           export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
+          # CERTIFICATE_PRIVATE_KEY may be stored base64-encoded (paste-safe).
+          if [ -n "$CERTIFICATE_PRIVATE_KEY_B64" ]; then
+            export CERTIFICATE_PRIVATE_KEY=$(printf '%s' "$CERTIFICATE_PRIVATE_KEY_B64" | base64 -d)
+          fi
           app-store-connect certificates list --type MAC_INSTALLER_DISTRIBUTION --certificate-key="@env:CERTIFICATE_PRIVATE_KEY" --save || \
           app-store-connect certificates create --type MAC_INSTALLER_DISTRIBUTION --certificate-key="@env:CERTIFICATE_PRIVATE_KEY" --save
       - name: Fetch signing files
         script: |
           export APP_STORE_CONNECT_KEY_ID="$APP_STORE_CONNECT_KEY_IDENTIFIER"
+          # CERTIFICATE_PRIVATE_KEY may be stored base64-encoded (paste-safe).
+          if [ -n "$CERTIFICATE_PRIVATE_KEY_B64" ]; then
+            export CERTIFICATE_PRIVATE_KEY=$(printf '%s' "$CERTIFICATE_PRIVATE_KEY_B64" | base64 -d)
+          fi
           # Delete existing Mac App Store profiles first — a profile created before
           # the current signing cert existed is reused as-is and fails at build time.
           app-store-connect profiles list --type MAC_APP_STORE --json > /tmp/mac_profiles.json || true
