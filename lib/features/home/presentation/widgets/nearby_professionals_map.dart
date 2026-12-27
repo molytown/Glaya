@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:latlong2/latlong.dart';
 import '../../../discovery/data/professional_model.dart';
 import '../../../../shared/providers/location_provider.dart';
 import '../../../../shared/theme/colors.dart';
-import '../../../../shared/utils/marker_icon_helper.dart';
-import '../../../../shared/utils/platform_utils.dart';
 
 class NearbyProfessionalsMap extends ConsumerStatefulWidget {
   final List<ProfessionalModel> professionals;
@@ -25,69 +24,80 @@ class NearbyProfessionalsMap extends ConsumerStatefulWidget {
 
 class _NearbyProfessionalsMapState
     extends ConsumerState<NearbyProfessionalsMap> {
-  GoogleMapController? _mapController;
-  Set<Marker> _markers = {};
 
-  @override
-  void initState() {
-    super.initState();
-    _initializeMarkers();
-  }
+  List<Marker> _buildMarkers(double userLat, double userLng) {
+    final markers = <Marker>[
+      // User location dot (replaces Google Maps' myLocationEnabled layer)
+      Marker(
+        point: LatLng(userLat, userLng),
+        width: 22,
+        height: 22,
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFF1E88E5),
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2.5),
+            boxShadow: const [
+              BoxShadow(color: Colors.black26, blurRadius: 4),
+            ],
+          ),
+        ),
+      ),
+    ];
 
-  @override
-  void didUpdateWidget(NearbyProfessionalsMap oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.professionals != widget.professionals) {
-      _initializeMarkers();
-    }
-  }
-
-  Future<void> _initializeMarkers() async {
-    final locationState = ref.read(locationProvider);
-    double userLat;
-    double userLng;
-
-    if (locationState.hasLocation) {
-      userLat = locationState.lat!;
-      userLng = locationState.lng!;
-    } else {
-      // Fallback to Douala, Cameroon
-      userLat = 3.8480;
-      userLng = 11.5021;
-    }
-
-
-    final professionalsWithLocation = widget.professionals
-        .where((p) =>
-            p.location != null &&
-            p.location!['lat'] != null &&
-            p.location!['lng'] != null)
-        .toList();
-
-
-    final markers = (await Future.wait(professionalsWithLocation.map((p) async {
-      final icon = await MarkerIconHelper.getIcon(p.photoUrl, name: p.name);
-      return Marker(
-        markerId: MarkerId(p.id),
-        position: LatLng(p.location!['lat'], p.location!['lng']),
-        icon: icon ?? BitmapDescriptor.defaultMarker,
-        infoWindow: InfoWindow(
-          title: p.businessName ?? p.name,
-          snippet:
-              'Rating: ${p.avgRating?.toStringAsFixed(1) ?? 'N/A'} (${p.totalReviews} reviews)',
-          onTap: () {
-            context.push('/professional/${p.id}');
-          },
+    for (final p in widget.professionals) {
+      final location = p.location;
+      if (location == null ||
+          location['lat'] == null ||
+          location['lng'] == null) {
+        continue;
+      }
+      final lat = double.tryParse(location['lat'].toString());
+      final lng = double.tryParse(location['lng'].toString());
+      if (lat == null || lng == null) continue;
+      final point = LatLng(lat, lng);
+      markers.add(
+        Marker(
+          point: point,
+          width: 52,
+          height: 52,
+          child: GestureDetector(
+            onTap: () => _showProfessionalBottomSheet(p),
+            child: Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2.5),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black26,
+                    blurRadius: 4,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: ClipOval(
+                child: p.photoUrl != null
+                    ? Image.network(
+                        p.photoUrl!,
+                        width: 52,
+                        height: 52,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: Colors.grey[300],
+                          child: const Icon(Icons.person, size: 26),
+                        ),
+                      )
+                    : Container(
+                        color: Colors.grey[300],
+                        child: const Icon(Icons.person, size: 26),
+                      ),
+              ),
+            ),
+          ),
         ),
       );
-    })))
-        .toSet();
-
-    if (!mounted) return;
-    setState(() {
-      _markers = markers;
-    });
-
+    }
+    return markers;
   }
 
   void _showProfessionalBottomSheet(ProfessionalModel professional) {
@@ -213,26 +223,24 @@ class _NearbyProfessionalsMapState
       userLng = 11.5021;
     }
 
-    // Google Maps has no desktop implementation — show a tappable list of
-    // nearby professionals instead of a broken map on macOS/Windows/Linux.
-    if (!isMapSupportedPlatform) {
-      return _buildDesktopFallback(context);
-    }
-
-    final mapWidget = GoogleMap(
-      initialCameraPosition: CameraPosition(
-        target: LatLng(userLat, userLng),
-        zoom: 12,
+    final mapWidget = FlutterMap(
+      options: MapOptions(
+        initialCenter: LatLng(userLat, userLng),
+        initialZoom: 12,
+        interactionOptions: const InteractionOptions(
+          flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+        ),
       ),
-      markers: _markers,
-      onMapCreated: (controller) {
-        _mapController = controller;
-      },
-      myLocationEnabled: true,
-      myLocationButtonEnabled: true,
-      zoomControlsEnabled: true,
-      compassEnabled: false,
-      mapToolbarEnabled: false,
+      children: [
+        TileLayer(
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          userAgentPackageName: 'com.glayatech.glaya',
+        ),
+        MarkerLayer(markers: _buildMarkers(userLat, userLng)),
+        const SimpleAttributionWidget(
+          source: Text('OpenStreetMap contributors'),
+        ),
+      ],
     );
 
     if (widget.isFullScreen) {
@@ -256,128 +264,4 @@ class _NearbyProfessionalsMapState
     );
   }
 
-  /// Desktop fallback: horizontal (home) or vertical (full screen) list of
-  /// nearby professionals that opens the same detail sheet as map markers.
-  Widget _buildDesktopFallback(BuildContext context) {
-    final pros = widget.professionals
-        .where((p) =>
-            p.location != null &&
-            p.location!['lat'] != null &&
-            p.location!['lng'] != null)
-        .toList();
-
-    final content = pros.isEmpty
-        ? const Center(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('No nearby professionals with a location yet.'),
-            ),
-          )
-        : ListView.separated(
-            scrollDirection:
-                widget.isFullScreen ? Axis.vertical : Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            itemCount: pros.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
-            itemBuilder: (context, index) {
-              final p = pros[index];
-              return InkWell(
-                onTap: () => _showProfessionalBottomSheet(p),
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  width: 170,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFEEEEEE)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: p.photoUrl != null
-                                ? Image.network(
-                                    p.photoUrl!,
-                                    width: 36,
-                                    height: 36,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => Container(
-                                      width: 36,
-                                      height: 36,
-                                      color: Colors.grey[300],
-                                      child: const Icon(Icons.person,
-                                          size: 20),
-                                    ),
-                                  )
-                                : Container(
-                                    width: 36,
-                                    height: 36,
-                                    color: Colors.grey[300],
-                                    child: const Icon(Icons.person, size: 20),
-                                  ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              p.businessName ?? p.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          const Icon(Icons.star,
-                              color: Colors.amber, size: 14),
-                          const SizedBox(width: 4),
-                          Text(
-                            p.avgRating?.toStringAsFixed(1) ?? 'N/A',
-                            style: const TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w600),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            '(${p.totalReviews})',
-                            style: TextStyle(
-                                fontSize: 11, color: Colors.grey[600]),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          );
-
-    if (widget.isFullScreen) {
-      return Scaffold(
-        appBar: AppBar(
-          title: const Text('Nearby Professionals'),
-          backgroundColor: Colors.white,
-          foregroundColor: Color(0xFF000000),
-          elevation: 0,
-        ),
-        body: content,
-      );
-    }
-
-    return SizedBox(height: 200, child: content);
-  }
-
-  @override
-  void dispose() {
-    _mapController?.dispose();
-    super.dispose();
-  }
 }

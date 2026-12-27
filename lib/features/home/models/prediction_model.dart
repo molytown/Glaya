@@ -6,6 +6,8 @@ class PredictionModel {
   StructuredFormatting? structuredFormatting;
   List<Term>? terms;
   List<String>? types;
+  double? latitude;
+  double? longitude;
 
   PredictionModel({
     this.description,
@@ -15,6 +17,8 @@ class PredictionModel {
     this.structuredFormatting,
     this.terms,
     this.types,
+    this.latitude,
+    this.longitude,
   });
 
   factory PredictionModel.fromJson(Map<String, dynamic> json) {

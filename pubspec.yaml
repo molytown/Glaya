@@ -1,5 +1,5 @@
 name: glaya
-version: 1.1.0+13
+version: 1.1.0+14
 publish_to: 'none'
 description: Glaya - A two-sided beauty marketplace for Android and iOS.
 
@@ -24,7 +24,6 @@ dependencies:
   firebase_core: ^3.0.0
   firebase_messaging: ^15.0.0
   flutter_local_notifications: ^17.0.0
-  google_maps_flutter: ^2.5.0
   geolocator: ^11.0.0
   geocoding: ^5.0.0
   image_picker: ^1.0.7
@@ -56,6 +55,8 @@ dependencies:
   http_mock_adapter: ^0.4.4
   audioplayers: ^6.8.1
   firebase_remote_config: ^5.5.0
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
 
 dev_dependencies:
   flutter_test:

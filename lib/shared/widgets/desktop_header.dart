@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:latlong2/latlong.dart';
 import '../../../features/auth/presentation/providers/auth_notifier.dart';
 import '../../../features/booking/presentation/bookings_list_screen.dart';
 import '../../../features/discovery/presentation/stylist_profile_page.dart';

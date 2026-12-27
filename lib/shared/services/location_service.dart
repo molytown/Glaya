@@ -1,5 +1,5 @@
 import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -87,22 +87,29 @@ class LocationService {
     );
   }
 
-  /// Geocode address to coordinates using Google Maps API
+  /// Geocode address to coordinates using OpenStreetMap Nominatim (free)
   static Future<LatLng?> geocodeAddress(String address) async {
     try {
       final response = await _dio.get(
-        'https://maps.googleapis.com/maps/api/geocode/json',
+        'https://nominatim.openstreetmap.org/search',
         queryParameters: {
-          'address': address,
-          'key': await _getGoogleMapsApiKey(),
+          'q': address,
+          'format': 'json',
+          'limit': 1,
         },
+        options: Options(
+          headers: kIsWeb ? null : const {'User-Agent': 'GlayaApp/1.0 (https://glaya.space)'},
+        ),
       );
 
-      if (response.statusCode == 200 && response.data['status'] == 'OK') {
-        final results = response.data['results'] as List;
+      if (response.statusCode == 200 && response.data is List) {
+        final results = response.data as List;
         if (results.isNotEmpty) {
-          final location = results[0]['geometry']['location'];
-          return LatLng(location['lat'], location['lng']);
+          final lat = double.tryParse(results[0]['lat']?.toString() ?? '');
+          final lng = double.tryParse(results[0]['lon']?.toString() ?? '');
+          if (lat != null && lng != null) {
+            return LatLng(lat, lng);
+          }
         }
       }
       return null;
@@ -111,38 +118,30 @@ class LocationService {
     }
   }
 
-  /// Reverse geocode coordinates to address using Google Maps API
+  /// Reverse geocode coordinates to address using OpenStreetMap Nominatim (free)
   static Future<String?> reverseGeocode(double lat, double lng) async {
     try {
       final response = await _dio.get(
-        'https://maps.googleapis.com/maps/api/geocode/json',
+        'https://nominatim.openstreetmap.org/reverse',
         queryParameters: {
-          'latlng': '$lat,$lng',
-          'key': await _getGoogleMapsApiKey(),
+          'lat': lat,
+          'lon': lng,
+          'format': 'json',
         },
+        options: Options(
+          headers: kIsWeb ? null : const {'User-Agent': 'GlayaApp/1.0 (https://glaya.space)'},
+        ),
       );
 
-      if (response.statusCode == 200 && response.data['status'] == 'OK') {
-        final results = response.data['results'] as List;
-        if (results.isNotEmpty) {
-          return results[0]['formatted_address'] as String;
+      if (response.statusCode == 200 && response.data != null) {
+        final displayName = response.data['display_name'];
+        if (displayName != null && displayName.toString().isNotEmpty) {
+          return displayName.toString();
         }
       }
       return null;
     } catch (e) {
       return null;
-    }
-  }
-
-  /// Get Google Maps API key from backend config
-  static Future<String> _getGoogleMapsApiKey() async {
-    try {
-      final response = await ApiService.dio.get('/config/location/default');
-      final location = response.data['data'];
-      // For now, return empty string - the API key should be configured in backend
-      return '';
-    } catch (e) {
-      return '';
     }
   }
 

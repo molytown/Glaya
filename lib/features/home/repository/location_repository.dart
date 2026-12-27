@@ -1,33 +1,22 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:http/http.dart' as http;
 import '../../../../shared/constants/app_constants.dart';
-import '../../../../shared/services/config_service.dart';
 import '../models/zone_response_model.dart';
 import '../models/address_model.dart';
 
 class LocationRepository {
   final String baseUrl;
-  final String _googleMapApiKey;
 
   LocationRepository({
     required this.baseUrl,
-    required String googleMapApiKey,
-  }) : _googleMapApiKey = googleMapApiKey;
-
-  // Read live so the key fetched during background bootstrap is picked up
-  // even though the repository is constructed before config finishes loading.
-  String get googleMapApiKey {
-    final live = ConfigService().googleMapsApiKey;
-    return live.isNotEmpty ? live : _googleMapApiKey;
-  }
+  });
 
   static LocationRepository? _instance;
   static LocationRepository get instance {
     _instance ??= LocationRepository(
       baseUrl: AppConstants.baseUrl,
-      googleMapApiKey: AppConstants.googleMapsApiKey,
     );
     return _instance!;
   }
@@ -117,11 +106,16 @@ class LocationRepository {
     }
   }
 
+  // Nominatim (OpenStreetMap) requires a descriptive User-Agent; requests
+  // without one are rejected with 403.
+  static const _nominatimHeaders = {'User-Agent': 'GlayaApp/1.0 (https://glaya.space)'};
+
   Future<http.Response> getAddressFromGeocode(LatLng latLng) async {
     try {
       final response = await http.get(
         Uri.parse(
-            'https://maps.googleapis.com/maps/api/geocode/json?latlng=${latLng.latitude},${latLng.longitude}&key=$googleMapApiKey'),
+            'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latLng.latitude}&lon=${latLng.longitude}&zoom=18&addressdetails=1'),
+        headers: _nominatimHeaders,
       );
       return response;
     } catch (e) {
@@ -133,19 +127,8 @@ class LocationRepository {
     try {
       final response = await http.get(
         Uri.parse(
-            'https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${Uri.encodeComponent(text)}&language=en&key=$googleMapApiKey'),
-      );
-      return response;
-    } catch (e) {
-      return http.Response('Error: $e', 500);
-    }
-  }
-
-  Future<http.Response> getPlaceDetails(String? placeID) async {
-    try {
-      final response = await http.get(
-        Uri.parse(
-            'https://maps.googleapis.com/maps/api/place/details/json?placeid=$placeID&key=$googleMapApiKey'),
+            'https://nominatim.openstreetmap.org/search?q=${Uri.encodeComponent(text)}&format=json&limit=5&addressdetails=1'),
+        headers: _nominatimHeaders,
       );
       return response;
     } catch (e) {

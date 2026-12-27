@@ -1,9 +1,9 @@
 import 'dart:convert';
-import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:get/get.dart';
+import 'package:latlong2/latlong.dart';
 import '../repository/location_repository.dart';
 import '../models/address_model.dart';
 import '../models/zone_response_model.dart';
@@ -41,7 +41,6 @@ class LocationController extends GetxController implements GetxService {
   bool _loading = false;
   String? _address = '';
   String? _pickAddress = '';
-  final List<Marker> _markers = <Marker>[];
   List<AddressModel>? _addressList;
   late List<AddressModel> _allAddressList;
   int _addressTypeIndex = 0;
@@ -51,7 +50,7 @@ class LocationController extends GetxController implements GetxService {
   int _zoneID = 0;
   bool _buttonDisabled = true;
   bool _changeAddress = true;
-  GoogleMapController? _mapController;
+  MapController? _mapController;
   List<PredictionModel> _predictionList = [];
   bool _updateAddAddressData = true;
   bool _showLocationSuggestion = true;
@@ -63,14 +62,13 @@ class LocationController extends GetxController implements GetxService {
   Position get pickPosition => _pickPosition;
   String? get address => _address;
   String? get pickAddress => _pickAddress;
-  List<Marker> get markers => _markers;
   List<AddressModel>? get addressList => _addressList;
   List<String?> get addressTypeList => _addressTypeList;
   int get addressTypeIndex => _addressTypeIndex;
   bool get inZone => _inZone;
   int get zoneID => _zoneID;
   bool get buttonDisabled => _buttonDisabled;
-  GoogleMapController? get mapController => _mapController;
+  MapController? get mapController => _mapController;
   bool get showLocationSuggestion => _showLocationSuggestion;
 
   void hideSuggestedLocation() {
@@ -79,7 +77,7 @@ class LocationController extends GetxController implements GetxService {
   }
 
   Future<AddressModel> getCurrentLocation(bool fromAddress,
-      {GoogleMapController? mapController,
+      {MapController? mapController,
       LatLng? defaultLatLng,
       bool notify = true,
       bool showSnackBar = false}) async {
@@ -116,11 +114,8 @@ class LocationController extends GetxController implements GetxService {
     }
 
     if (mapController != null) {
-      mapController.animateCamera(CameraUpdate.newCameraPosition(
-        CameraPosition(
-            target: LatLng(myPosition.latitude, myPosition.longitude),
-            zoom: 16),
-      ));
+      mapController.move(
+          LatLng(myPosition.latitude, myPosition.longitude), 16);
     }
 
     String addressFromGeocode = await getAddressFromGeocode(
@@ -262,15 +257,15 @@ class LocationController extends GetxController implements GetxService {
     return responseModel;
   }
 
-  void updatePosition(CameraPosition? position, bool fromAddress) async {
+  void updatePosition(LatLng? target, bool fromAddress) async {
     if (_updateAddAddressData) {
       _loading = true;
       update();
       try {
         if (fromAddress) {
           _position = Position(
-            latitude: position!.target.latitude,
-            longitude: position.target.longitude,
+            latitude: target!.latitude,
+            longitude: target.longitude,
             timestamp: DateTime.now(),
             heading: 1,
             accuracy: 1,
@@ -282,8 +277,8 @@ class LocationController extends GetxController implements GetxService {
           );
         } else {
           _pickPosition = Position(
-            latitude: position!.target.latitude,
-            longitude: position.target.longitude,
+            latitude: target!.latitude,
+            longitude: target.longitude,
             timestamp: DateTime.now(),
             heading: 1,
             accuracy: 1,
@@ -296,15 +291,14 @@ class LocationController extends GetxController implements GetxService {
         }
 
         ZoneResponseModel responseModel = await getZone(
-            position.target.latitude.toString(),
-            position.target.longitude.toString(),
+            target.latitude.toString(),
+            target.longitude.toString(),
             true);
 
         _buttonDisabled = !responseModel.isSuccess;
 
         if (_changeAddress) {
-          String addressFromGeocode = await getAddressFromGeocode(
-              LatLng(position.target.latitude, position.target.longitude));
+          String addressFromGeocode = await getAddressFromGeocode(target);
           fromAddress
               ? _address = addressFromGeocode
               : _pickAddress = addressFromGeocode;
@@ -343,28 +337,10 @@ class LocationController extends GetxController implements GetxService {
     }
   }
 
-  Future<Position> setLocation(String? placeID, String? address,
-      GoogleMapController? mapController) async {
+  Future<Position> setLocation(LatLng latLng, String? address,
+      MapController? mapController) async {
     _loading = true;
     update();
-
-    LatLng latLng = const LatLng(0, 0);
-    final response = await locationRepository.getPlaceDetails(placeID);
-
-    if (response.statusCode == 200) {
-      try {
-        final body = jsonDecode(response.body);
-        if (body['status'] == 'OK' && body['result'] != null) {
-          final geometry = body['result']['geometry'];
-          final location = geometry['location'];
-          latLng = LatLng(
-              double.tryParse(location['lat']?.toString() ?? '0') ?? 0,
-              double.tryParse(location['lng']?.toString() ?? '0') ?? 0);
-        }
-      } catch (e) {
-        // Handle JSON decode error
-      }
-    }
 
     _pickPosition = Position(
       latitude: latLng.latitude,
@@ -383,8 +359,7 @@ class LocationController extends GetxController implements GetxService {
     _changeAddress = false;
 
     if (mapController != null) {
-      mapController.animateCamera(CameraUpdate.newCameraPosition(
-          CameraPosition(target: latLng, zoom: 16)));
+      mapController.move(latLng, 16);
     }
     _loading = false;
     update();
@@ -427,7 +402,7 @@ class LocationController extends GetxController implements GetxService {
     _pickAddress = _address;
   }
 
-  void setMapController(GoogleMapController mapController) {
+  void setMapController(MapController mapController) {
     _mapController = mapController;
   }
 
@@ -437,19 +412,10 @@ class LocationController extends GetxController implements GetxService {
     if (response.statusCode == 200) {
       try {
         final body = jsonDecode(response.body);
-        if (body['status'] == 'OK') {
-          final results = body['results'];
-          if (results != null && results is List && results.isNotEmpty) {
-            address = results[0]['formatted_address'].toString();
-          }
-        } else if (body['status'] != 'ZERO_RESULTS') {
-          final errorMessage =
-              body['error_message']?.toString() ?? 'Failed to get address';
-          try {
-            Get.snackbar('Error', errorMessage);
-          } catch (_) {
-            // Snackbar can fail if no overlay context is available
-          }
+        // Nominatim reverse geocoding returns { display_name, address, ... }
+        final displayName = body['display_name'];
+        if (displayName != null && displayName.toString().isNotEmpty) {
+          address = displayName.toString();
         }
       } catch (e) {
         // Handle JSON decode error
@@ -465,21 +431,20 @@ class LocationController extends GetxController implements GetxService {
       if (response.statusCode == 200) {
         try {
           final body = jsonDecode(response.body);
-          if (body['status'] == 'OK') {
-            _predictionList = [];
-            final predictions = body['predictions'];
-            if (predictions != null && predictions is List) {
-              for (var prediction in predictions) {
-                _predictionList.add(PredictionModel.fromJson(prediction));
-              }
-            }
-          } else {
-            final errorMessage = body['error_message']?.toString() ??
-                'Failed to search location';
-            try {
-              Get.snackbar('Error', errorMessage);
-            } catch (_) {
-              // Snackbar can fail if no overlay context is available
+          // Nominatim search returns a top-level list of results; lat/lon are
+          // strings, so no separate place-details call is needed.
+          _predictionList = [];
+          if (body is List) {
+            for (var item in body) {
+              if (item is! Map<String, dynamic>) continue;
+              final lat = double.tryParse(item['lat']?.toString() ?? '');
+              final lon = double.tryParse(item['lon']?.toString() ?? '');
+              _predictionList.add(PredictionModel(
+                description: item['display_name']?.toString(),
+                placeId: item['place_id']?.toString(),
+                latitude: lat,
+                longitude: lon,
+              ));
             }
           }
         } catch (e) {

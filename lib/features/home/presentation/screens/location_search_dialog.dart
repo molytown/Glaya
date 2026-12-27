@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:dio/dio.dart';
+import 'package:latlong2/latlong.dart';
 import '../../controller/location_controller.dart';
 import '../../models/prediction_model.dart';
 import '../../../../shared/theme/colors.dart';
 
 class LocationSearchDialog extends StatefulWidget {
-  final GoogleMapController? mapController;
+  final MapController? mapController;
 
   /// Called with the picked position after a suggestion is selected.
   /// Used by map-less platforms (desktop) to trigger zone/confirm refresh.
@@ -145,10 +145,17 @@ class _LocationSearchDialogState extends State<LocationSearchDialog> {
                               style: const TextStyle(color: Color(0xFF000000)),
                             ),
                             onTap: () {
+                              final prediction = _predictionList[index];
+                              if (prediction.latitude == null ||
+                                  prediction.longitude == null) {
+                                return;
+                              }
                               Get.find<LocationController>()
                                   .setLocation(
-                                _predictionList[index].placeId,
-                                _predictionList[index].description,
+                                LatLng(
+                                    prediction.latitude!,
+                                    prediction.longitude!),
+                                prediction.description,
                                 widget.mapController,
                               )
                                   .then((position) {

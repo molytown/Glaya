@@ -1,22 +1,23 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:latlong2/latlong.dart';
 import '../../../../shared/services/api_service.dart';
 import '../../../../shared/providers/location_provider.dart';
 import '../../controller/location_controller.dart';
 import '../../models/address_model.dart';
 import 'location_search_dialog.dart';
 import '../../../../shared/theme/colors.dart';
-import '../../../../shared/utils/platform_utils.dart';
 
 class PickMapScreen extends StatefulWidget {
   final bool fromSignUp;
   final bool fromAddAddress;
   final bool canRoute;
   final String? route;
-  final GoogleMapController? googleMapController;
+  final MapController? googleMapController;
 
   const PickMapScreen({
     super.key,
@@ -32,12 +33,12 @@ class PickMapScreen extends StatefulWidget {
 }
 
 class _PickMapScreenState extends State<PickMapScreen> {
-  GoogleMapController? _mapController;
-  CameraPosition? _cameraPosition;
+  final MapController _mapController = MapController();
+  LatLng? _cameraCenter;
   late LatLng _initialPosition;
-  Set<Marker> _servicePointMarkers = {};
-  List<Map<String, dynamic>> _servicePoints = [];
+  List<Marker> _servicePointMarkers = [];
   bool _isLoadingServicePoints = false;
+  Timer? _positionDebounce;
 
   @override
   void initState() {
@@ -90,25 +91,31 @@ class _PickMapScreenState extends State<PickMapScreen> {
 
       if (mounted) {
         setState(() {
-          _servicePoints = servicePoints;
           _servicePointMarkers = servicePoints
               .map((sp) {
                 final location = sp['location'] as Map<String, dynamic>?;
                 if (location == null) return null;
 
+                final point = LatLng(
+                  (location['lat'] as num?)?.toDouble() ?? 0,
+                  (location['lng'] as num?)?.toDouble() ?? 0,
+                );
                 return Marker(
-                  markerId: MarkerId(sp['id'] as String),
-                  position: LatLng(
-                    (location['lat'] as num?)?.toDouble() ?? 0,
-                    (location['lng'] as num?)?.toDouble() ?? 0,
+                  point: point,
+                  width: 44,
+                  height: 44,
+                  child: GestureDetector(
+                    onTap: () => _showServicePointInfo(sp),
+                    child: const Icon(
+                      Icons.location_on,
+                      size: 44,
+                      color: Color(0xFF1E88E5),
+                    ),
                   ),
-                  icon: BitmapDescriptor.defaultMarkerWithHue(
-                      BitmapDescriptor.hueAzure),
-                  onTap: () => _showServicePointInfo(sp),
                 );
               })
               .whereType<Marker>()
-              .toSet();
+              .toList();
         });
       }
     } catch (e) {
@@ -171,6 +178,35 @@ class _PickMapScreenState extends State<PickMapScreen> {
     }
   }
 
+  void _onPositionChanged(MapCamera camera, bool hasGesture) {
+    _cameraCenter = camera.center;
+    if (hasGesture) {
+      Get.find<LocationController>().disableButton();
+    }
+    // Debounce: treat ~600ms of no camera movement as "idle" (equivalent to
+    // Google Maps' onCameraIdle) before refreshing zone/address/markers.
+    _positionDebounce?.cancel();
+    _positionDebounce = Timer(const Duration(milliseconds: 600), () {
+      final center = _cameraCenter;
+      if (center == null) return;
+      Get.find<LocationController>().updatePosition(center, false);
+      _loadNearbyServicePoints(center);
+    });
+  }
+
+  void _onMapReady() {
+    if (!widget.fromAddAddress) {
+      Get.find<LocationController>()
+          .getCurrentLocation(false, mapController: _mapController);
+    }
+  }
+
+  @override
+  void dispose() {
+    _positionDebounce?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -183,80 +219,37 @@ class _PickMapScreenState extends State<PickMapScreen> {
         builder: (locationController) {
           return Stack(
             children: [
-              // Google Maps has no desktop implementation — on macOS/Windows/
-              // Linux show a branded fallback panel; search + GPS + confirm
-              // overlays below still work without a map.
-              if (isMapSupportedPlatform)
-                GoogleMap(
-                  initialCameraPosition: CameraPosition(
-                    target: widget.fromAddAddress
-                        ? LatLng(
-                            locationController.position.latitude,
-                            locationController.position.longitude,
-                          )
-                        : _initialPosition,
-                    zoom: 16,
-                  ),
-                  markers: _servicePointMarkers,
-                  minMaxZoomPreference: const MinMaxZoomPreference(0, 16),
-                  onMapCreated: (GoogleMapController mapController) {
-                    _mapController = mapController;
-                    if (!widget.fromAddAddress) {
-                      Get.find<LocationController>().getCurrentLocation(false,
-                          mapController: mapController);
-                    }
-                  },
-                  zoomControlsEnabled: false,
-                  onCameraMove: (CameraPosition cameraPosition) {
-                    _cameraPosition = cameraPosition;
-                  },
-                  onCameraMoveStarted: () {
-                    locationController.disableButton();
-                  },
-                  onCameraIdle: () {
-                    Get.find<LocationController>()
-                        .updatePosition(_cameraPosition, false);
-                    // Reload service points when camera stops
-                    if (_cameraPosition != null) {
-                      _loadNearbyServicePoints(_cameraPosition!.target);
-                    }
-                  },
-                )
-              else
-                Container(
-                  width: double.infinity,
-                  height: double.infinity,
-                  color: const Color(0xFFFDF2F8),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.location_on,
-                            size: 56, color: GlayaColors.berry),
-                        const SizedBox(height: 12),
-                        Text(
-                          'Select your location',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: GlayaColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Use the search bar above or tap the location\nbutton to detect your current position.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Color(0xFF6B7280),
-                          ),
-                        ),
-                      ],
-                    ),
+              FlutterMap(
+                mapController: _mapController,
+                options: MapOptions(
+                  initialCenter: widget.fromAddAddress
+                      ? LatLng(
+                          locationController.position.latitude,
+                          locationController.position.longitude,
+                        )
+                      : _initialPosition,
+                  initialZoom: 16,
+                  minZoom: 0,
+                  maxZoom: 16,
+                  onPositionChanged: _onPositionChanged,
+                  onMapReady: _onMapReady,
+                  interactionOptions: const InteractionOptions(
+                    flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
                   ),
                 ),
-              if (isMapSupportedPlatform)
-                Center(
+                children: [
+                  TileLayer(
+                    urlTemplate:
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    userAgentPackageName: 'com.glayatech.glaya',
+                  ),
+                  MarkerLayer(markers: _servicePointMarkers),
+                  const SimpleAttributionWidget(
+                    source: Text('OpenStreetMap contributors'),
+                  ),
+                ],
+              ),
+              Center(
                   child: !locationController.loading
                       ? Container(
                           decoration: BoxDecoration(
@@ -287,23 +280,6 @@ class _PickMapScreenState extends State<PickMapScreen> {
                     context: context,
                     builder: (context) => LocationSearchDialog(
                       mapController: _mapController,
-                      onLocationSelected: isMapSupportedPlatform
-                          ? null
-                          : (position) {
-                              // No map camera to drive zone/geocode refresh on
-                              // desktop — feed the picked coords through
-                              // updatePosition instead.
-                              locationController.updatePosition(
-                                CameraPosition(
-                                  target: LatLng(
-                                    position.latitude,
-                                    position.longitude,
-                                  ),
-                                  zoom: 16,
-                                ),
-                                false,
-                              );
-                            },
                     ),
                   ),
                   child: Container(
@@ -389,18 +365,14 @@ class _PickMapScreenState extends State<PickMapScreen> {
                                 locationController.pickAddress!.isNotEmpty) {
                               if (widget.fromAddAddress) {
                                 if (widget.googleMapController != null) {
-                                  widget.googleMapController!.moveCamera(
-                                    CameraUpdate.newCameraPosition(
-                                      CameraPosition(
-                                        target: LatLng(
-                                          locationController
-                                              .pickPosition.latitude,
-                                          locationController
-                                              .pickPosition.longitude,
-                                        ),
-                                        zoom: 17,
-                                      ),
+                                  widget.googleMapController!.move(
+                                    LatLng(
+                                      locationController
+                                          .pickPosition.latitude,
+                                      locationController
+                                          .pickPosition.longitude,
                                     ),
+                                    17,
                                   );
                                   locationController.setAddAddressData();
                                 }

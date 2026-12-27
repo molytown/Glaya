@@ -1,12 +1,11 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/providers/location_provider.dart';
-import '../../../../shared/utils/marker_icon_helper.dart';
-import '../../../../shared/utils/platform_utils.dart';
 import '../../data/professional_model.dart';
 
 class LocationMapCard extends ConsumerStatefulWidget {
@@ -19,52 +18,7 @@ class LocationMapCard extends ConsumerStatefulWidget {
 }
 
 class _LocationMapCardState extends ConsumerState<LocationMapCard> {
-  Set<Marker> _markers = {};
-  bool _iconLoading = true;
-
   ProfessionalModel get professional => widget.professional;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadMarker();
-  }
-
-  @override
-  void didUpdateWidget(LocationMapCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.professional.id != widget.professional.id ||
-        oldWidget.professional.photoUrl != widget.professional.photoUrl ||
-        oldWidget.professional.location != widget.professional.location) {
-      _loadMarker();
-    }
-  }
-
-  Future<void> _loadMarker() async {
-    final loc = professional.location;
-    final lat = loc?['lat'];
-    final lng = loc?['lng'];
-    if (lat == null || lng == null) {
-      if (mounted) setState(() => _iconLoading = false);
-      return;
-    }
-
-    final icon = await MarkerIconHelper.getIcon(professional.photoUrl);
-    if (!mounted) return;
-    setState(() {
-      _markers = {
-        Marker(
-          markerId: const MarkerId('pro_location'),
-          position: LatLng((lat as num).toDouble(), (lng as num).toDouble()),
-          icon: icon ?? BitmapDescriptor.defaultMarker,
-          infoWindow: InfoWindow(
-            title: professional.businessName ?? professional.name,
-          ),
-        ),
-      };
-      _iconLoading = false;
-    });
-  }
 
   double _calculateDistance(
       double lat1, double lng1, double lat2, double lng2) {
@@ -86,15 +40,21 @@ class _LocationMapCardState extends ConsumerState<LocationMapCard> {
     final loc = professional.location;
     final proLat = loc?['lat'];
     final proLng = loc?['lng'];
-    final hasCoords = proLat != null && proLng != null;
+    final proLatNum = proLat != null
+        ? double.tryParse(proLat.toString())
+        : null;
+    final proLngNum = proLng != null
+        ? double.tryParse(proLng.toString())
+        : null;
+    final hasCoords = proLatNum != null && proLngNum != null;
 
     String distanceText = '';
     if (hasCoords && locationState.hasLocation) {
       final distance = _calculateDistance(
         locationState.lat!,
         locationState.lng!,
-        (proLat as num).toDouble(),
-        (proLng as num).toDouble(),
+        proLatNum,
+        proLngNum,
       );
       if (distance < 1) {
         distanceText = '${(distance * 1000).round()} m';
@@ -128,36 +88,78 @@ class _LocationMapCardState extends ConsumerState<LocationMapCard> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: hasCoords && isMapSupportedPlatform
+                child: hasCoords
                     ? Stack(
                         children: [
-                          GoogleMap(
-                            initialCameraPosition: CameraPosition(
-                              target: LatLng(
-                                (proLat as num).toDouble(),
-                                (proLng as num).toDouble(),
+                          FlutterMap(
+                            options: MapOptions(
+                              initialCenter: LatLng(
+                                proLatNum,
+                                proLngNum,
                               ),
-                              zoom: 14,
+                              initialZoom: 14,
+                              interactionOptions: const InteractionOptions(
+                                flags: InteractiveFlag.none,
+                              ),
                             ),
-                            markers: _markers,
-                            zoomControlsEnabled: false,
-                            mapToolbarEnabled: false,
-                            compassEnabled: false,
-                            myLocationButtonEnabled: false,
-                            scrollGesturesEnabled: false,
-                            zoomGesturesEnabled: false,
-                            rotateGesturesEnabled: false,
-                            tiltGesturesEnabled: false,
+                            children: [
+                              TileLayer(
+                                urlTemplate:
+                                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                userAgentPackageName: 'com.glayatech.glaya',
+                              ),
+                              MarkerLayer(
+                                markers: [
+                                  Marker(
+                                    point: LatLng(
+                                      proLatNum,
+                                      proLngNum,
+                                    ),
+                                    width: 52,
+                                    height: 52,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                            color: Colors.white, width: 2.5),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: Colors.black26,
+                                            blurRadius: 4,
+                                            offset: Offset(0, 2),
+                                          ),
+                                        ],
+                                      ),
+                                      child: ClipOval(
+                                        child: professional.photoUrl != null
+                                            ? Image.network(
+                                                professional.photoUrl!,
+                                                width: 52,
+                                                height: 52,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, __, ___) =>
+                                                    Container(
+                                                  color: Colors.grey[300],
+                                                  child: const Icon(
+                                                      Icons.person,
+                                                      size: 26),
+                                                ),
+                                              )
+                                            : Container(
+                                                color: Colors.grey[300],
+                                                child: const Icon(
+                                                    Icons.person, size: 26),
+                                              ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SimpleAttributionWidget(
+                                source: Text('OpenStreetMap contributors'),
+                              ),
+                            ],
                           ),
-                          if (_iconLoading)
-                            const Center(
-                              child: SizedBox(
-                                width: 24,
-                                height: 24,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2),
-                              ),
-                            ),
                           if (distanceText.isNotEmpty)
                             Positioned(
                               bottom: 8,

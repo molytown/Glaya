@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../shared/theme/colors.dart';
 import '../../../../shared/providers/location_provider.dart';
 import '../../../../shared/utils/haptic_feedback.dart';
-import 'pick_map_screen.dart';
 
 class GuestLocationPickerScreen extends ConsumerStatefulWidget {
   const GuestLocationPickerScreen({super.key});

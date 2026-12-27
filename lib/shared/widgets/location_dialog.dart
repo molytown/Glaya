@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:latlong2/latlong.dart';
 import '../theme/colors.dart';
 import '../services/api_service.dart';
 
@@ -23,12 +24,13 @@ class LocationDialog extends StatefulWidget {
 }
 
 class _LocationDialogState extends State<LocationDialog> {
-  GoogleMapController? _mapController;
+  final MapController _mapControllerInstance = MapController();
+  MapController? _mapController;
+  final GlobalKey _mapKey = GlobalKey();
   LatLng? _selectedLocation;
   String? _selectedAddress;
   bool _isLoading = true;
   bool _isLocating = false;
-  Set<Marker> _markers = {};
 
   @override
   void initState() {
@@ -36,16 +38,6 @@ class _LocationDialogState extends State<LocationDialog> {
     _selectedLocation = widget.initialLocation;
     _selectedAddress = widget.initialAddress;
     if (_selectedLocation != null) {
-      _markers = {
-        Marker(
-          markerId: const MarkerId('selected'),
-          position: _selectedLocation!,
-          draggable: true,
-          onDragEnd: (position) {
-            _onMarkerDragged(position);
-          },
-        ),
-      };
       _isLoading = false;
     } else {
       _getCurrentLocation();
@@ -61,21 +53,11 @@ class _LocationDialogState extends State<LocationDialog> {
       final latLng = LatLng(position.latitude, position.longitude);
       setState(() {
         _selectedLocation = latLng;
-        _markers = {
-          Marker(
-            markerId: const MarkerId('selected'),
-            position: latLng,
-            draggable: true,
-            onDragEnd: (position) {
-              _onMarkerDragged(position);
-            },
-          ),
-        };
         _isLoading = false;
       });
       _reverseGeocode(latLng);
       if (_mapController != null) {
-        _mapController!.animateCamera(CameraUpdate.newLatLngZoom(latLng, 14));
+        _mapController!.move(latLng, 14);
       }
     } catch (e) {
       setState(() {
@@ -116,16 +98,6 @@ class _LocationDialogState extends State<LocationDialog> {
   void _onMarkerDragged(LatLng position) {
     setState(() {
       _selectedLocation = position;
-      _markers = {
-        Marker(
-          markerId: const MarkerId('selected'),
-          position: position,
-          draggable: true,
-          onDragEnd: (pos) {
-            _onMarkerDragged(pos);
-          },
-        ),
-      };
     });
     _reverseGeocode(position);
   }
@@ -133,18 +105,26 @@ class _LocationDialogState extends State<LocationDialog> {
   void _onMapTap(LatLng position) {
     setState(() {
       _selectedLocation = position;
-      _markers = {
-        Marker(
-          markerId: const MarkerId('selected'),
-          position: position,
-          draggable: true,
-          onDragEnd: (pos) {
-            _onMarkerDragged(pos);
-          },
-        ),
-      };
     });
     _reverseGeocode(position);
+  }
+
+  /// Converts a global pointer position to the map's [LatLng] so the pin
+  /// marker can be dragged like a Google Maps marker.
+  LatLng? _globalToMapLatLng(Offset globalPosition) {
+    final controller = _mapController;
+    final renderObject = _mapKey.currentContext?.findRenderObject();
+    if (controller == null || renderObject is! RenderBox) return null;
+    final local = renderObject.globalToLocal(globalPosition);
+    final camera = controller.camera;
+    return camera.unprojectAtZoom(local + camera.pixelOrigin);
+  }
+
+  void _onPinDragUpdate(Offset globalPosition) {
+    final latLng = _globalToMapLatLng(globalPosition);
+    if (latLng != null) {
+      _onMarkerDragged(latLng);
+    }
   }
 
   void _onUseCurrentLocation() {
@@ -231,24 +211,58 @@ class _LocationDialogState extends State<LocationDialog> {
                         child: CircularProgressIndicator(),
                       )
                     else
-                      GoogleMap(
-                        initialCameraPosition: CameraPosition(
-                          target: _selectedLocation ?? const LatLng(4.0511, 9.7679),
-                          zoom: 14,
+                      KeyedSubtree(
+                        key: _mapKey,
+                        child: FlutterMap(
+                          mapController: _mapControllerInstance,
+                          options: MapOptions(
+                            initialCenter: _selectedLocation ??
+                                const LatLng(4.0511, 9.7679),
+                            initialZoom: 14,
+                            onMapReady: () {
+                              _mapController = _mapControllerInstance;
+                              if (_selectedLocation != null) {
+                                _mapController!
+                                    .move(_selectedLocation!, 14);
+                              }
+                            },
+                            onTap: (_, latLng) => _onMapTap(latLng),
+                            interactionOptions: const InteractionOptions(
+                              flags: InteractiveFlag.all &
+                                  ~InteractiveFlag.rotate,
+                            ),
+                          ),
+                          children: [
+                            TileLayer(
+                              urlTemplate:
+                                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                              userAgentPackageName: 'com.glayatech.glaya',
+                            ),
+                            if (_selectedLocation != null)
+                              MarkerLayer(
+                                markers: [
+                                  Marker(
+                                    point: _selectedLocation!,
+                                    width: 48,
+                                    height: 48,
+                                    child: GestureDetector(
+                                      onPanUpdate: (details) =>
+                                          _onPinDragUpdate(
+                                              details.globalPosition),
+                                      child: Icon(
+                                        Icons.location_on,
+                                        size: 48,
+                                        color: GlayaColors.berry,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            const SimpleAttributionWidget(
+                              source: Text('OpenStreetMap contributors'),
+                            ),
+                          ],
                         ),
-                        markers: _markers,
-                        onMapCreated: (controller) {
-                          _mapController = controller;
-                          if (_selectedLocation != null) {
-                            controller.animateCamera(
-                              CameraUpdate.newLatLngZoom(_selectedLocation!, 14),
-                            );
-                          }
-                        },
-                        onTap: _onMapTap,
-                        myLocationEnabled: true,
-                        myLocationButtonEnabled: false,
-                        zoomControlsEnabled: true,
                       ),
                     // Current location button
                     Positioned(

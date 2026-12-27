@@ -38,9 +38,6 @@ import 'features/auth/presentation/providers/auth_notifier.dart';
 import 'features/reels/data/models/reel_model.dart';
 import 'features/reels/presentation/reel_screen.dart';
 
-// Conditional import for web-specific Google Maps script loading
-import 'google_maps_web_loader.dart'
-    if (dart.library.io) 'google_maps_stub.dart';
 import 'features/home/repository/location_repository.dart';
 
 String _deviceType() {
@@ -369,7 +366,6 @@ Future<void> main() async {
   // Initialize GetX LocationController
   final locationRepository = LocationRepository(
     baseUrl: ApiConstants.baseUrl,
-    googleMapApiKey: ApiConstants.googleMapsApiKey,
   );
   Get.put(
     LocationController(locationRepository: locationRepository),
@@ -400,9 +396,6 @@ Future<void> _bootstrap() async {
 
   // Update Dio base URL after config is loaded
   ApiService.updateBaseUrl();
-
-  // Load Google Maps script dynamically after config is loaded
-  loadGoogleMapsScript(ConfigService().googleMapsApiKey);
 
   if (!kIsWeb) {
     try {
