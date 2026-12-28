@@ -236,6 +236,8 @@ class _LocationPickerDialogContentState
   bool _isLoading = true;
   bool _isLocating = false;
   final TextEditingController _searchController = TextEditingController();
+  List<Map<String, dynamic>> _searchResults = [];
+  Timer? _searchDebounce;
 
   @override
   void initState() {
@@ -245,6 +247,7 @@ class _LocationPickerDialogContentState
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -329,8 +332,64 @@ class _LocationPickerDialogContentState
     }
   }
 
+  void _onSearchChanged(String query) {
+    _searchDebounce?.cancel();
+    if (query.trim().length < 3) {
+      setState(() => _searchResults = []);
+      return;
+    }
+    _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+      _fetchSuggestions(query.trim());
+    });
+  }
+
+  Future<void> _fetchSuggestions(String query) async {
+    try {
+      final dio = Dio();
+      final response = await dio.get(
+        'https://nominatim.openstreetmap.org/search',
+        queryParameters: {
+          'q': query,
+          'format': 'json',
+          'limit': 5,
+        },
+        options: Options(
+          headers: kIsWeb ? null : const {'User-Agent': 'Glaya/1.0'},
+        ),
+      );
+      if (!mounted) return;
+      if (response.data is List) {
+        setState(() {
+          _searchResults = (response.data as List)
+              .whereType<Map<String, dynamic>>()
+              .toList();
+        });
+      }
+    } catch (e) {
+      // Silently fail — submit still works
+    }
+  }
+
+  void _selectSuggestion(Map<String, dynamic> result) {
+    final lat = double.tryParse(result['lat'] as String? ?? '');
+    final lon = double.tryParse(result['lon'] as String? ?? '');
+    if (lat == null || lon == null) return;
+    final newLocation = LatLng(lat, lon);
+    setState(() {
+      _selectedLocation = newLocation;
+      _selectedAddress = result['display_name'] as String?;
+      _searchResults = [];
+      _searchController.clear();
+    });
+    if (_mapController != null) {
+      _mapController!.move(newLocation, 16);
+    }
+    _reverseGeocode(newLocation);
+  }
+
   Future<void> _searchLocation(String query) async {
     if (query.isEmpty) return;
+    setState(() => _searchResults = []);
 
     try {
       final dio = Dio();
@@ -554,6 +613,7 @@ class _LocationPickerDialogContentState
                         contentPadding: EdgeInsets.zero,
                       ),
                       style: const TextStyle(fontSize: 14, color: Colors.black),
+                      onChanged: _onSearchChanged,
                       onSubmitted: _searchLocation,
                     ),
                   ),
@@ -561,6 +621,47 @@ class _LocationPickerDialogContentState
               ),
             ),
           ),
+          // Live suggestions while typing (Nominatim, debounced)
+          if (_searchResults.isNotEmpty)
+            Positioned(
+              top: 64,
+              right: 12,
+              left: 12,
+              child: Container(
+                constraints: const BoxConstraints(maxHeight: 220),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF000000).withValues(alpha: 0.2),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  itemCount: _searchResults.length,
+                  itemBuilder: (context, index) {
+                    final result = _searchResults[index];
+                    return ListTile(
+                      dense: true,
+                      leading: const Icon(Icons.location_on,
+                          size: 18, color: Colors.grey),
+                      title: Text(
+                        result['display_name'] as String? ?? '',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                      onTap: () => _selectSuggestion(result),
+                    );
+                  },
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -814,6 +915,8 @@ class _SimpleMapPickerState extends ConsumerState<SimpleMapPicker> {
   final TextEditingController _searchController = TextEditingController();
   String? _selectedAddress;
   Timer? _positionDebounce;
+  List<Map<String, dynamic>> _searchResults = [];
+  Timer? _searchDebounce;
 
   @override
   void initState() {
@@ -824,6 +927,7 @@ class _SimpleMapPickerState extends ConsumerState<SimpleMapPicker> {
   @override
   void dispose() {
     _positionDebounce?.cancel();
+    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -922,8 +1026,64 @@ class _SimpleMapPickerState extends ConsumerState<SimpleMapPicker> {
     }
   }
 
+  void _onSearchChanged(String query) {
+    _searchDebounce?.cancel();
+    if (query.trim().length < 3) {
+      setState(() => _searchResults = []);
+      return;
+    }
+    _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+      _fetchSuggestions(query.trim());
+    });
+  }
+
+  Future<void> _fetchSuggestions(String query) async {
+    try {
+      final dio = Dio();
+      final response = await dio.get(
+        'https://nominatim.openstreetmap.org/search',
+        queryParameters: {
+          'q': query,
+          'format': 'json',
+          'limit': 5,
+        },
+        options: Options(
+          headers: kIsWeb ? null : const {'User-Agent': 'Glaya/1.0'},
+        ),
+      );
+      if (!mounted) return;
+      if (response.data is List) {
+        setState(() {
+          _searchResults = (response.data as List)
+              .whereType<Map<String, dynamic>>()
+              .toList();
+        });
+      }
+    } catch (e) {
+      // Silently fail — submit still works
+    }
+  }
+
+  void _selectSuggestion(Map<String, dynamic> result) {
+    final lat = double.tryParse(result['lat'] as String? ?? '');
+    final lon = double.tryParse(result['lon'] as String? ?? '');
+    if (lat == null || lon == null) return;
+    final newLocation = LatLng(lat, lon);
+    setState(() {
+      _selectedLocation = newLocation;
+      _selectedAddress = result['display_name'] as String?;
+      _searchResults = [];
+      _searchController.clear();
+    });
+    if (_mapController != null) {
+      _mapController!.move(newLocation, 16);
+    }
+    _getAddressFromCoordinates(lat, lon);
+  }
+
   Future<void> _searchLocation(String query) async {
     if (query.isEmpty) return;
+    setState(() => _searchResults = []);
 
     try {
       final dio = Dio();
@@ -1048,6 +1208,7 @@ class _SimpleMapPickerState extends ConsumerState<SimpleMapPicker> {
                       hintStyle: TextStyle(fontSize: 16),
                     ),
                     style: const TextStyle(fontSize: 16),
+                    onChanged: _onSearchChanged,
                     onSubmitted: _searchLocation,
                   ),
                 ),
@@ -1064,6 +1225,47 @@ class _SimpleMapPickerState extends ConsumerState<SimpleMapPicker> {
             ),
           ),
         ),
+        // Live suggestions while typing (Nominatim, debounced)
+        if (_searchResults.isNotEmpty)
+          Positioned(
+            top: 76,
+            left: 15,
+            right: 15,
+            child: Container(
+              constraints: const BoxConstraints(maxHeight: 220),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0xFF000000).withValues(alpha: 0.2),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: ListView.builder(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                itemCount: _searchResults.length,
+                itemBuilder: (context, index) {
+                  final result = _searchResults[index];
+                  return ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.location_on,
+                        size: 18, color: Colors.grey),
+                    title: Text(
+                      result['display_name'] as String? ?? '',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                    onTap: () => _selectSuggestion(result),
+                  );
+                },
+              ),
+            ),
+          ),
         Positioned(
           bottom: 20,
           left: 15,
