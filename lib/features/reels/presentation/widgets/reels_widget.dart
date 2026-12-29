@@ -22,12 +22,17 @@ class ReelsWidget extends StatefulWidget {
   /// Horizontal padding for the header and the card track. Defaults to 16.
   final EdgeInsetsGeometry? contentPadding;
 
+  /// Desktop home: shrink the "View all" tap target so the header row
+  /// matches _SectionHeader height and tops align across columns.
+  final bool compactHeader;
+
   const ReelsWidget({
     super.key,
     required this.reels,
     this.forceVerticalLayout = false,
     this.cardWidth,
     this.contentPadding,
+    this.compactHeader = false,
   });
 
   @override
@@ -165,17 +170,23 @@ class _ReelsWidgetState extends State<ReelsWidget> {
                     TextSpan(
                       text: 'Glam ',
                       style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontSize: widget.compactHeader ? 15 : 18,
+                        fontWeight: widget.compactHeader
+                            ? FontWeight.w700
+                            : FontWeight.w800,
                         color: GlayaColors.textPrimary,
+                        letterSpacing: widget.compactHeader ? -0.1 : 0,
                       ),
                     ),
                     TextSpan(
                       text: 'Reels',
                       style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontSize: widget.compactHeader ? 15 : 18,
+                        fontWeight: widget.compactHeader
+                            ? FontWeight.w700
+                            : FontWeight.w800,
                         color: GlayaColors.accentPurple,
+                        letterSpacing: widget.compactHeader ? -0.1 : 0,
                       ),
                     ),
                   ],
@@ -183,11 +194,19 @@ class _ReelsWidgetState extends State<ReelsWidget> {
               ),
               TextButton(
                 onPressed: () => context.push('/reels'),
+                style: widget.compactHeader
+                    ? TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      )
+                    : null,
                 child: Text(
                   'View all',
                   style: TextStyle(
                     color: GlayaColors.berry,
                     fontWeight: FontWeight.w600,
+                    fontSize: widget.compactHeader ? 13 : null,
                   ),
                 ),
               ),

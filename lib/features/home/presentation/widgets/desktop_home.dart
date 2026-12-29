@@ -196,6 +196,7 @@ class DesktopHomeBody extends ConsumerWidget {
                       reels: reels,
                       cardWidth: cardW,
                       contentPadding: EdgeInsets.zero,
+                      compactHeader: true,
                     );
                   },
                 ),
