@@ -46,8 +46,9 @@ String _formatPrice(double price, String? currency) {
 class BookingFlowScreen extends ConsumerStatefulWidget {
   final String professionalId;
   final String? initialServiceId;
+  final String? salonId;
   const BookingFlowScreen(
-      {super.key, required this.professionalId, this.initialServiceId});
+      {super.key, required this.professionalId, this.initialServiceId, this.salonId});
 
   @override
   _BookingFlowScreenState createState() => _BookingFlowScreenState();
@@ -174,6 +175,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
         'serviceId': _selectedService!['id'],
         'locationType': _locationType,
         'status': 'requested',
+        if (widget.salonId != null) 'salonId': widget.salonId,
         if (_selectedTime != null)
           'scheduledAt': DateTime(
             _selectedDate!.year,

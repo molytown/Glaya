@@ -28,6 +28,7 @@ abstract class AuthRepository {
     String? city,
     String? neighborhood,
     String? photoUrl,
+    String? salonId,
     bool? rememberMe,
   }) {
     return registerImpl(
@@ -48,6 +49,7 @@ abstract class AuthRepository {
       city: city,
       neighborhood: neighborhood,
       photoUrl: photoUrl,
+      salonId: salonId,
       rememberMe: rememberMe,
     );
   }
@@ -71,6 +73,7 @@ abstract class AuthRepository {
     String? city,
     String? neighborhood,
     String? photoUrl,
+    String? salonId,
     bool? rememberMe,
   });
 }

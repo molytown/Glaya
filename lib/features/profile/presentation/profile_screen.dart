@@ -4949,6 +4949,8 @@ class _CustomerProfileViewState extends State<_CustomerProfileView> {
             _divider(),
             _row('Payment methods', onTap: () => openSlideOutAwareRoute(context, '/wallet')),
             _divider(),
+            _row('Salons', onTap: () => openSlideOutAwareRoute(context, '/salons')),
+            _divider(),
             _row('Ambassador Program',
                 onTap: () => openSlideOutAwareRoute(context, '/ambassador')),
             _divider(),

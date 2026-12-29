@@ -63,6 +63,9 @@ import '../../features/support/presentation/gigi_chat_screen.dart';
 import '../../ui/screens/home_glaya2.dart';
 import '../../ui/screens/discover_glaya2.dart';
 import '../widgets/splash_screen.dart';
+import '../../features/salon/presentation/salons_screen.dart';
+import '../../features/salon/presentation/salon_detail_screen.dart';
+import '../../features/salon/presentation/salon_dashboard_screen.dart';
 
 bool _matchesRoute(String routePattern, String path) {
   if (!routePattern.contains(':')) {
@@ -152,6 +155,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/category/:slug',
         '/all-galleries',
         '/nearby-professionals-map',
+        '/salons',
+        '/salons/:id',
       ];
       final isPublicRoute = publicRoutes.any(
         (route) =>
@@ -186,6 +191,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/all-galleries',
         '/boost',
         '/boost/analytics',
+        '/salon/dashboard',
       ];
       final isProfessionalOnlyRoute = professionalOnlyRoutes.any(
         (route) =>
@@ -257,7 +263,21 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => BookingFlowScreen(
               professionalId: state.pathParameters['professionalId']!,
               initialServiceId: state.extra as String?,
+              salonId: state.uri.queryParameters['salon'],
             ),
+          ),
+          GoRoute(
+            path: '/salons',
+            builder: (context, state) => const SalonsScreen(),
+          ),
+          GoRoute(
+            path: '/salons/:id',
+            builder: (context, state) =>
+                SalonDetailScreen(salonId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/salon/dashboard',
+            builder: (context, state) => const SalonDashboardScreen(),
           ),
           GoRoute(
             path: '/bookings',

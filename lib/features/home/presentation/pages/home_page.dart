@@ -33,6 +33,7 @@ import '../../../../shared/utils/responsive_helper.dart';
 import '../widgets/photo_reels_widget.dart';
 import '../widgets/side_by_side_section.dart';
 import '../widgets/how_it_works_section.dart';
+import '../../../salon/presentation/widgets/salons_section.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -360,6 +361,15 @@ class _HomePageState extends ConsumerState<HomePage> {
                         ),
                       ),
                       const SliverToBoxAdapter(child: SizedBox(height: 20)),
+                      // Salons strip
+                      SliverToBoxAdapter(
+                        child: _boxSection(
+                          title: 'Salons',
+                          onSeeAll: () => context.push('/salons'),
+                          child: const SalonsSection(),
+                        ),
+                      ),
+                      const SliverToBoxAdapter(child: SizedBox(height: 20)),
                       // Glam Photos - photo reels vertical
                       SliverToBoxAdapter(
                         child: const PhotoReelsWidget(),
@@ -580,6 +590,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                         ),
                       ),
                       const SliverToBoxAdapter(child: JustFinishedSection()),
+                      _section(
+                        title: 'Salons',
+                        onSeeAll: () => context.push('/salons'),
+                        child: const SalonsSection(),
+                      ),
                       _section(
                         title: 'Popular Services',
                         onSeeAll: () => context.push('/services/popular'),

@@ -67,6 +67,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<User?>> {
     String? city,
     String? neighborhood,
     String? photoUrl,
+    String? salonId,
     bool? rememberMe,
   }) async {
     state = const AsyncValue.loading();
@@ -89,6 +90,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<User?>> {
         city: city,
         neighborhood: neighborhood,
         photoUrl: photoUrl,
+        salonId: salonId,
         rememberMe: rememberMe,
       );
       state = AsyncValue.data(user);

@@ -77,6 +77,7 @@ class AuthRepositoryImpl implements AuthRepository {
     String? city,
     String? neighborhood,
     String? photoUrl,
+    String? salonId,
     bool? rememberMe,
   }) {
     return registerImpl(
@@ -97,6 +98,7 @@ class AuthRepositoryImpl implements AuthRepository {
       city: city,
       neighborhood: neighborhood,
       photoUrl: photoUrl,
+      salonId: salonId,
       rememberMe: rememberMe,
     );
   }
@@ -121,6 +123,7 @@ class AuthRepositoryImpl implements AuthRepository {
     String? city,
     String? neighborhood,
     String? photoUrl,
+    String? salonId,
     bool? rememberMe,
   }) async {
     final fcmToken = await _getFcmToken();
@@ -146,6 +149,7 @@ class AuthRepositoryImpl implements AuthRepository {
       if (city != null) 'city': city,
       if (neighborhood != null) 'neighborhood': neighborhood,
       if (photoUrl != null) 'photoUrl': photoUrl,
+      if (salonId != null) 'salonId': salonId,
       if (rememberMe != null) 'rememberMe': rememberMe,
     };
 

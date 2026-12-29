@@ -14,6 +14,8 @@ import '../../../../shared/utils/responsive_helper.dart';
 import '../../../../shared/services/ambassador_attribution.dart';
 import '../../../home/models/category.dart';
 import '../../../home/presentation/screens/pick_map_screen.dart';
+import '../../../salon/data/salon_api.dart';
+import '../../../salon/data/salon_model.dart';
 import '../providers/auth_notifier.dart';
 
 // ── Category option data ──────────────────────────────────────────────────────
@@ -53,6 +55,9 @@ class _ProfessionalSignupScreenState
   File? _profilePhotoFile;
   String? _uploadedPhotoUrl;
   List<_CategoryOption> _categories = [];
+  List<Salon> _salons = [];
+  Salon? _selectedSalon;
+  final _salonSearchCtrl = TextEditingController();
 
   // Location picker data
   LatLng? _selectedLocation;
@@ -62,6 +67,16 @@ class _ProfessionalSignupScreenState
   void initState() {
     super.initState();
     _loadCategories();
+    _loadSalons();
+  }
+
+  Future<void> _loadSalons() async {
+    try {
+      final salons = await SalonApi.list(const {});
+      if (mounted) setState(() => _salons = salons);
+    } catch (_) {
+      // Salon picker is optional — ignore failures
+    }
   }
 
   Future<void> _loadCategories() async {
@@ -91,6 +106,7 @@ class _ProfessionalSignupScreenState
     _emailController.dispose();
     _passwordController.dispose();
     _neighborhoodController.dispose();
+    _salonSearchCtrl.dispose();
     super.dispose();
   }
 
@@ -223,6 +239,7 @@ class _ProfessionalSignupScreenState
             longitude: _selectedLocation?.longitude,
             fullAddress: _selectedAddress,
             photoUrl: photoUrlToUse,
+            salonId: _selectedSalon?.id,
             ambassadorCode: ambassadorCode,
           );
       await clearAmbassadorCode();
@@ -396,6 +413,64 @@ class _ProfessionalSignupScreenState
                               _businessNameController,
                               'Business Name (optional)',
                               Icons.business_outlined),
+                          const SizedBox(height: 12),
+                          // ── Optional salon affiliation ──
+                          GestureDetector(
+                            onTap: _openSalonSheet,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 14),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF9F9F9),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                    color: const Color(0xFFE0E0E0)),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.storefront_outlined,
+                                      size: 20, color: Color(0xFF757575)),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      _selectedSalon == null
+                                          ? 'Part of a salon? (optional)'
+                                          : _selectedSalon!.name,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: _selectedSalon == null
+                                            ? const Color(0xFF757575)
+                                            : const Color(0xFF1A1A2E),
+                                        fontWeight: _selectedSalon == null
+                                            ? FontWeight.w400
+                                            : FontWeight.w600,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  if (_selectedSalon != null)
+                                    GestureDetector(
+                                      onTap: () => setState(
+                                          () => _selectedSalon = null),
+                                      child: const Icon(Icons.close,
+                                          size: 18, color: Color(0xFF757575)),
+                                    )
+                                  else
+                                    const Icon(Icons.keyboard_arrow_down,
+                                        size: 20, color: Color(0xFF757575)),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (_selectedSalon != null)
+                            const Padding(
+                              padding: EdgeInsets.only(top: 6, left: 4),
+                              child: Text(
+                                'The salon owner will review your affiliation request.',
+                                style: TextStyle(
+                                    fontSize: 11, color: Color(0xFFD4AF37)),
+                              ),
+                            ),
                           const SizedBox(height: 12),
 
                           // ── Phone with country code ──
@@ -922,6 +997,206 @@ class _ProfessionalSignupScreenState
                                 ? 'Done'
                                 : 'Done (${_selectedCategoryIds.length} selected)',
                             style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _openSalonSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            final query = _salonSearchCtrl.text.trim().toLowerCase();
+            final filtered = _salons.where((s) {
+              if (query.isEmpty) return true;
+              return s.name.toLowerCase().contains(query) ||
+                  (s.city ?? '').toLowerCase().contains(query);
+            }).toList();
+            Widget tile(Salon? salon) {
+              final isSelected = salon == null
+                  ? _selectedSalon == null
+                  : salon.id == _selectedSalon?.id;
+              final subtitle = salon == null
+                  ? 'Register independently'
+                  : [salon.city, salon.address]
+                      .whereType<String>()
+                      .where((e) => e.isNotEmpty)
+                      .join(' · ');
+              return InkWell(
+                onTap: () {
+                  setState(() => _selectedSalon = salon);
+                  Navigator.pop(sheetContext);
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 20, vertical: 12),
+                  child: Row(
+                    children: [
+                      Icon(
+                        salon == null
+                            ? Icons.person_outline
+                            : Icons.storefront_outlined,
+                        size: 22,
+                        color: const Color(0xFF5C3D2E),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              salon == null ? 'Independent — no salon' : salon.name,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF1A1A2E),
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            if (subtitle.isNotEmpty)
+                              Text(
+                                subtitle,
+                                style: const TextStyle(
+                                    fontSize: 12, color: Color(0xFF757575)),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (isSelected)
+                        const Icon(Icons.check_circle,
+                            color: Color(0xFFD4AF37), size: 20)
+                      else
+                        Container(
+                          width: 22,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                                color: const Color(0xFFE0E0E0), width: 1.5),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            return SafeArea(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(height: 10),
+                    Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE0E0E0),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Part of a Salon?',
+                          style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF1A1A2E)),
+                        ),
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Choose your salon — the owner will review your request',
+                          style:
+                              TextStyle(fontSize: 13, color: Color(0xFF757575)),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 4),
+                      child: TextField(
+                        controller: _salonSearchCtrl,
+                        onChanged: (_) => setSheetState(() {}),
+                        decoration: InputDecoration(
+                          hintText: 'Search salons…',
+                          prefixIcon:
+                              const Icon(Icons.search, size: 20),
+                          isDense: true,
+                          filled: true,
+                          fillColor: const Color(0xFFF9F9F9),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide:
+                                const BorderSide(color: Color(0xFFE0E0E0)),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Flexible(
+                      child: filtered.isEmpty
+                          ? const Padding(
+                              padding: EdgeInsets.all(32),
+                              child: Center(
+                                child: Text(
+                                  'No salons found',
+                                  style: TextStyle(
+                                      fontSize: 14, color: Color(0xFF757575)),
+                                ),
+                              ),
+                            )
+                          : ListView(
+                              shrinkWrap: true,
+                              children: [
+                                tile(null),
+                                ...filtered.map((s) => tile(s)),
+                              ],
+                            ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFD4AF37),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(24)),
+                          ),
+                          onPressed: () => Navigator.pop(sheetContext),
+                          child: const Text(
+                            'Done',
+                            style: TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700),
                           ),

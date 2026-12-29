@@ -16,6 +16,7 @@ import '../../payments/presentation/widgets/top_up_sheet.dart';
 import '../../payments/presentation/widgets/withdraw_sheet.dart';
 import '../../shared/presentation/widgets/address_editor.dart';
 import '../../../shared/theme/colors.dart';
+import '../../salon/presentation/widgets/salon_card.dart';
 
 // ── Currency helper ──────────────────────────────────────────────────────────
 String _currencySym() {
@@ -340,6 +341,9 @@ class _ProfessionalDashboardScreenState
                       const SizedBox(height: 20),
                       // Subscription card
                       _buildSubscriptionCard(currentPlan),
+                      const SizedBox(height: 20),
+                      // Salon affiliation / owner dashboard
+                      const SalonCard(),
                       const SizedBox(height: 20),
                       // Quick actions
                       _buildQuickActions(context),
@@ -1190,6 +1194,7 @@ class _ProfessionalDashboardScreenState
       (Icons.photo_library_outlined, 'Portfolio', '/portfolio'),
       (Icons.campaign_outlined, 'Promotions', '/promotions'),
       (Icons.workspace_premium_outlined, 'Subscription', '/subscription'),
+      (Icons.storefront_outlined, 'My Salon', '/salon/dashboard'),
     ];
 
     return _card(
