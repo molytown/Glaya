@@ -10,6 +10,7 @@ import '../../../discovery/presentation/discovery_provider.dart';
 import '../../controller/home_controller.dart';
 import '../../models/category.dart';
 import '../widgets/app_header.dart';
+import '../widgets/billboard.dart';
 import '../widgets/categories.dart';
 import '../widgets/exclusive_offers.dart';
 import '../widgets/hero_banner.dart';
@@ -278,12 +279,22 @@ class _HomePageState extends ConsumerState<HomePage> {
                   slivers: [
                     const SliverToBoxAdapter(child: SizedBox(height: 12)),
                     SliverToBoxAdapter(
-                      child: heroAsync.when(
-                        data: (slides) => HomeHeroBanner(slides: slides),
-                        loading: () =>
-                            const HomeLoadingPlaceholder(height: 200),
-                        error: (_, __) => const HomeHeroBanner(slides: []),
-                      ),
+                      child: user == null && !isTablet
+                          ? const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 16),
+                              child: AspectRatio(
+                                aspectRatio: 1,
+                                child: HomeBillboard(),
+                              ),
+                            )
+                          : heroAsync.when(
+                              data: (slides) =>
+                                  HomeHeroBanner(slides: slides),
+                              loading: () => const HomeLoadingPlaceholder(
+                                  height: 200),
+                              error: (_, __) =>
+                                  const HomeHeroBanner(slides: []),
+                            ),
                     ),
                     const SliverToBoxAdapter(child: SizedBox(height: 20)),
                     SliverToBoxAdapter(
