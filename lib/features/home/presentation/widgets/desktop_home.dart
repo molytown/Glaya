@@ -541,10 +541,12 @@ class _RightColumn extends ConsumerWidget {
     final topRatedAsync = ref.watch(topRatedProfessionalsProvider);
 
     // React: featuredPros.slice(0,3) else topRated slice(0,3)
+    // Guests see 4 items; logged-in users see 3.
     final featured = recommendedAsync.valueOrNull;
+    final count = user == null ? 4 : 3;
     final pros = (featured != null && featured.isNotEmpty)
-        ? featured.take(3).toList()
-        : (topRatedAsync.valueOrNull ?? []).take(3).toList();
+        ? featured.take(count).toList()
+        : (topRatedAsync.valueOrNull ?? []).take(count).toList();
 
     final isPro = user?.role == 'professional' || user?.role == 'both';
 
