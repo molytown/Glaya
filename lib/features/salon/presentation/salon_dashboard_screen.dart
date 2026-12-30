@@ -11,6 +11,23 @@ import '../data/salon_model.dart';
 
 final mySalonProvider = FutureProvider<Salon?>((ref) => SalonApi.mySalon());
 
+final salonMembershipProvider =
+    FutureProvider<SalonMembership?>((ref) => SalonApi.membership());
+
+/// Combined provider: owned salon + (when not owner) salon membership,
+/// used to gate the dashboard to owners only.
+final dashboardSalonProvider =
+    FutureProvider<({Salon? salon, SalonMembership? membership})>((ref) async {
+  final salon = await ref.watch(mySalonProvider.future);
+  SalonMembership? membership;
+  if (salon == null) {
+    try {
+      membership = await ref.watch(salonMembershipProvider.future);
+    } catch (_) {}
+  }
+  return (salon: salon, membership: membership);
+});
+
 class SalonDashboardScreen extends ConsumerStatefulWidget {
   const SalonDashboardScreen({super.key});
 
@@ -37,7 +54,7 @@ class _SalonDashboardScreenState extends ConsumerState<SalonDashboardScreen>
 
   @override
   Widget build(BuildContext context) {
-    final salonAsync = ref.watch(mySalonProvider);
+    final salonAsync = ref.watch(dashboardSalonProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F7FA),
@@ -51,7 +68,7 @@ class _SalonDashboardScreenState extends ConsumerState<SalonDashboardScreen>
             icon: const Icon(Icons.open_in_new, size: 20),
             tooltip: 'View public page',
             onPressed: () {
-              final salon = salonAsync.valueOrNull;
+              final salon = salonAsync.valueOrNull?.salon;
               if (salon != null) {
                 launchUrl(Uri.parse('https://glaya.space/salons/${salon.id}'),
                     mode: LaunchMode.externalApplication);
@@ -59,7 +76,7 @@ class _SalonDashboardScreenState extends ConsumerState<SalonDashboardScreen>
             },
           ),
         ],
-        bottom: salonAsync.valueOrNull != null
+        bottom: salonAsync.valueOrNull?.salon != null
             ? TabBar(
                 controller: _tabController,
                 labelColor: GlayaColors.berry,
@@ -81,9 +98,21 @@ class _SalonDashboardScreenState extends ConsumerState<SalonDashboardScreen>
           title: 'Could not load your salon',
           subtitle: '$e',
         ),
-        data: (salon) => salon == null
-            ? const _CreateSalonView()
-            : TabBarView(
+        data: (data) {
+          final salon = data.salon;
+          final membership = data.membership;
+          if (salon == null && membership?.membership != null) {
+            final salonName = membership?.salon?.name;
+            return _message(
+              icon: Icons.lock_outline,
+              title: 'Owners only',
+              subtitle: 'The Salon Dashboard is for salon owners only.'
+                  '${salonName != null ? ' You\'re a ${membership!.membership == 'invited' ? 'pending invite' : 'staff member'} of "$salonName".' : ''}',
+            );
+          }
+          return salon == null
+              ? const _CreateSalonView()
+              : TabBarView(
                 controller: _tabController,
                 children: [
                   _OverviewTab(salon: salon),
@@ -91,7 +120,8 @@ class _SalonDashboardScreenState extends ConsumerState<SalonDashboardScreen>
                   _StaffTab(salon: salon),
                   _BookingsTab(salon: salon),
                 ],
-              ),
+              );
+        },
       ),
     );
   }
@@ -899,6 +929,7 @@ class _StaffTabState extends ConsumerState<_StaffTab> {
                 : null;
             final rating = m['rating'];
             final isActive = membership == 'active';
+            final isOwner = m['isOwner'] == true;
             return Container(
               margin: const EdgeInsets.only(bottom: 8),
               padding:
@@ -945,36 +976,42 @@ class _StaffTabState extends ConsumerState<_StaffTab> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: isActive
-                          ? const Color(0xFFDCFCE7)
-                          : const Color(0xFFFEF3C7),
+                      color: isOwner
+                          ? GlayaColors.berry.withValues(alpha: 0.12)
+                          : isActive
+                              ? const Color(0xFFDCFCE7)
+                              : const Color(0xFFFEF3C7),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      isActive ? 'Active' : 'Invited',
+                      isOwner ? 'Owner' : (isActive ? 'Active' : 'Invited'),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: isActive
-                            ? const Color(0xFF16A34A)
-                            : const Color(0xFFD97706),
+                        color: isOwner
+                            ? GlayaColors.berry
+                            : isActive
+                                ? const Color(0xFF16A34A)
+                                : const Color(0xFFD97706),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  if (!isActive)
+                  if (!isOwner) ...[
+                    const SizedBox(width: 8),
+                    if (!isActive)
+                      IconButton(
+                        icon: const Icon(Icons.check_circle_outline,
+                            color: Color(0xFF16A34A), size: 20),
+                        tooltip: 'Approve',
+                        onPressed: () => _approve(id),
+                      ),
                     IconButton(
-                      icon: const Icon(Icons.check_circle_outline,
-                          color: Color(0xFF16A34A), size: 20),
-                      tooltip: 'Approve',
-                      onPressed: () => _approve(id),
+                      icon: const Icon(Icons.delete_outline,
+                          color: Color(0xFFDC2626), size: 20),
+                      tooltip: 'Remove',
+                      onPressed: () => _remove(id),
                     ),
-                  IconButton(
-                    icon: const Icon(Icons.delete_outline,
-                        color: Color(0xFFDC2626), size: 20),
-                    tooltip: 'Remove',
-                    onPressed: () => _remove(id),
-                  ),
+                  ],
                 ],
               ),
             );

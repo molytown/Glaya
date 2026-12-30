@@ -113,6 +113,7 @@ class SalonStaff {
   final double? rating;
   final int reviews;
   final String? membership;
+  final bool isOwner;
 
   SalonStaff({
     required this.id,
@@ -124,6 +125,7 @@ class SalonStaff {
     this.rating,
     this.reviews = 0,
     this.membership,
+    this.isOwner = false,
   });
 
   factory SalonStaff.fromJson(Map<String, dynamic> j) => SalonStaff(
@@ -136,6 +138,7 @@ class SalonStaff {
         rating: j['rating'] == null ? null : double.tryParse('${j['rating']}'),
         reviews: int.tryParse('${j['reviews'] ?? 0}') ?? 0,
         membership: j['membership']?.toString(),
+        isOwner: j['isOwner'] == true,
       );
 }
 
