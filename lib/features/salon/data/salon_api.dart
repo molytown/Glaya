@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../../../shared/services/api_service.dart';
+import '../../reels/data/models/reel_model.dart';
 import 'salon_model.dart';
 
 /// Thin wrapper over the salon endpoints.
@@ -35,6 +36,26 @@ class SalonApi {
           .toList();
     }
     return const [];
+  }
+
+  /// Aggregated reels + portfolio gallery across the salon's active staff.
+  static Future<({List<Reel> reels, List<Map<String, dynamic>> gallery})>
+      media(String salonId) async {
+    final res = await _dio.get('/salons/$salonId/media');
+    final raw = res.data['data'];
+    final data = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+    final reelsRaw = data['reels'] is List ? data['reels'] as List : const [];
+    final galleryRaw = data['gallery'] is List ? data['gallery'] as List : const [];
+    return (
+      reels: reelsRaw
+          .whereType<Map>()
+          .map((e) => Reel.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+      gallery: galleryRaw
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList(),
+    );
   }
 
   // ── Owner ───────────────────────────────────────────────────────────────

@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../shared/services/config_service.dart';
 import '../../../shared/theme/colors.dart';
+import '../../reels/data/models/reel_model.dart';
+import '../../reels/presentation/widgets/reels_widget.dart';
 import '../data/salon_api.dart';
 import '../data/salon_model.dart';
 
@@ -11,10 +14,22 @@ final salonDetailProvider =
     FutureProvider.family<Map<String, dynamic>, String>((ref, id) async {
   final salon = await SalonApi.getById(id);
   List<SalonService> services = const [];
+  List<Reel> reels = const [];
+  List<Map<String, dynamic>> gallery = const [];
   try {
     services = await SalonApi.services(id);
   } catch (_) {}
-  return {'salon': salon, 'services': services};
+  try {
+    final media = await SalonApi.media(id);
+    reels = media.reels;
+    gallery = media.gallery;
+  } catch (_) {}
+  return {
+    'salon': salon,
+    'services': services,
+    'reels': reels,
+    'gallery': gallery,
+  };
 });
 
 class SalonDetailScreen extends ConsumerWidget {
@@ -40,6 +55,8 @@ class SalonDetailScreen extends ConsumerWidget {
         data: (data) {
           final salon = data['salon'] as Salon;
           final services = data['services'] as List<SalonService>;
+          final reels = data['reels'] as List<Reel>;
+          final gallery = data['gallery'] as List<Map<String, dynamic>>;
           return CustomScrollView(
             slivers: [
               // Cover hero
@@ -83,6 +100,18 @@ class SalonDetailScreen extends ConsumerWidget {
                         _sectionTitle(Icons.group_outlined, 'Our Team'),
                         const SizedBox(height: 10),
                         _staffGrid(context, salon),
+                        const SizedBox(height: 16),
+                      ],
+                      // Glam Reels — aggregated from staff (widget has own header)
+                      if (reels.isNotEmpty) ...[
+                        ReelsWidget(reels: reels, contentPadding: EdgeInsets.zero),
+                        const SizedBox(height: 16),
+                      ],
+                      // Gallery — portfolio media aggregated from staff
+                      if (gallery.isNotEmpty) ...[
+                        _sectionTitle(Icons.photo_library_outlined, 'Gallery'),
+                        const SizedBox(height: 10),
+                        _galleryGrid(context, gallery),
                         const SizedBox(height: 16),
                       ],
                       // Services
@@ -338,6 +367,90 @@ class SalonDetailScreen extends ConsumerWidget {
             style: const TextStyle(
                 fontWeight: FontWeight.w700, fontSize: 16, color: Color(0xFF1A1A1A))),
       ],
+    );
+  }
+
+  String _resolveMediaUrl(dynamic url) {
+    if (url == null) return '';
+    final str = url.toString();
+    if (str.isEmpty) return '';
+    if (str.startsWith('http')) {
+      return ConfigService().replaceLocalhost(str);
+    }
+    return '${ConfigService().socketUrl}$str';
+  }
+
+  Widget _galleryGrid(
+      BuildContext context, List<Map<String, dynamic>> gallery) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+      ),
+      itemCount: gallery.length,
+      itemBuilder: (context, i) {
+        final item = gallery[i];
+        final thumb = _resolveMediaUrl(
+            item['thumbnailUrl'] ?? item['mediaUrl']);
+        final full = _resolveMediaUrl(item['mediaUrl']);
+        final isVideo = item['mediaType']?.toString() == 'video';
+        final credit = item['professionalName']?.toString();
+        return GestureDetector(
+          onTap: full.isEmpty
+              ? null
+              : () => launchUrl(Uri.parse(full),
+                  mode: LaunchMode.externalApplication),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (thumb.isNotEmpty)
+                  Image.network(thumb,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                          color: Colors.grey.shade200,
+                          child: const Icon(Icons.broken_image_outlined,
+                              color: Colors.grey)))
+                else
+                  Container(color: Colors.grey.shade200),
+                if (isVideo)
+                  const Center(
+                    child: Icon(Icons.play_circle_fill,
+                        color: Colors.white70, size: 28),
+                  ),
+                if (credit != null && credit.isNotEmpty)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 3),
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.transparent, Colors.black54],
+                        ),
+                      ),
+                      child: Text(credit,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
