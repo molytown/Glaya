@@ -34,6 +34,7 @@ import '../widgets/photo_reels_widget.dart';
 import '../widgets/side_by_side_section.dart';
 import '../widgets/how_it_works_section.dart';
 import '../../../salon/presentation/widgets/salons_section.dart';
+import '../../../salon/presentation/salons_screen.dart' show salonsProvider;
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -199,6 +200,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     final recommendedAsync = ref.watch(recommendedProfessionalsProvider);
     final recentlyViewedAsync = ref.watch(recentlyViewedProvider);
     final upcomingAsync = ref.watch(upcomingBookingProvider);
+    final hasSalons =
+        ref.watch(salonsProvider).valueOrNull?.isNotEmpty ?? false;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -362,14 +365,16 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                       const SliverToBoxAdapter(child: SizedBox(height: 20)),
                       // Salons strip
-                      SliverToBoxAdapter(
-                        child: _boxSection(
-                          title: 'Salons',
-                          onSeeAll: () => context.push('/salons'),
-                          child: const SalonsSection(),
+                      if (hasSalons) ...[
+                        SliverToBoxAdapter(
+                          child: _boxSection(
+                            title: 'Salons',
+                            onSeeAll: () => context.push('/salons'),
+                            child: const SalonsSection(),
+                          ),
                         ),
-                      ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 20)),
+                        const SliverToBoxAdapter(child: SizedBox(height: 20)),
+                      ],
                       // Glam Photos - photo reels vertical
                       SliverToBoxAdapter(
                         child: const PhotoReelsWidget(),
@@ -590,11 +595,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                         ),
                       ),
                       const SliverToBoxAdapter(child: JustFinishedSection()),
-                      _section(
-                        title: 'Salons',
-                        onSeeAll: () => context.push('/salons'),
-                        child: const SalonsSection(),
-                      ),
+                      if (hasSalons)
+                        _section(
+                          title: 'Salons',
+                          onSeeAll: () => context.push('/salons'),
+                          child: const SalonsSection(),
+                        ),
                       _section(
                         title: 'Popular Services',
                         onSeeAll: () => context.push('/services/popular'),
